@@ -267,6 +267,7 @@ const OPIS_WIDOKI = [
 ];
 async function sprawdzOpis(przegladarka, sciezka, viewport) {
   const bledy = [];
+  let zapas = null;
   const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce' });
   await kontekst.route('**/*', (trasa) =>
     new URL(trasa.request().url()).origin === BAZA ? trasa.continue() : trasa.abort('blockedbyclient'),
@@ -314,6 +315,7 @@ async function sprawdzOpis(przegladarka, sciezka, viewport) {
       return { nachodzi, odstep: przycisk.top - r.bottom, tytul: getComputedStyle(document.querySelector('.tytul__nazwa')).opacity };
     });
     if (pomiar.nachodzi.length) bledy.push(`widoczny tekst nachodzi na ramkę: ${pomiar.nachodzi.join(' | ')}`);
+    zapas = pomiar.odstep;
     if (pomiar.odstep < 0) bledy.push(`ramka zachodzi na „OTWÓRZ MAPĘ” o ${(-pomiar.odstep).toFixed(1)} px`);
     if (pomiar.tytul !== '0') bledy.push(`duży napis przy otwartym opisie ma opacity ${pomiar.tytul} (powinno być 0)`);
     // Kliknięcie w tekst ramki – zostaje otwarta.
@@ -335,7 +337,7 @@ async function sprawdzOpis(przegladarka, sciezka, viewport) {
   } finally {
     await kontekst.close();
   }
-  return bledy;
+  return { bledy, zapas };
 }
 
 let serwer;
@@ -366,8 +368,9 @@ try {
   }
   for (const sciezka of ['/', '/en/']) {
     for (const viewport of OPIS_WIDOKI) {
-      const bledy = await sprawdzOpis(przegladarka, sciezka, viewport);
-      console.log(`${bledy.length ? '✗' : '✓'} opis     ${sciezka} ${viewport.width}×${viewport.height}`);
+      const { bledy, zapas } = await sprawdzOpis(przegladarka, sciezka, viewport);
+      const opisZapasu = zapas === null ? '' : `  (zapas ramka → „OTWÓRZ MAPĘ”: ${zapas.toFixed(1)} px)`;
+      console.log(`${bledy.length ? '✗' : '✓'} opis     ${sciezka} ${viewport.width}×${viewport.height}${opisZapasu}`);
       for (const b of bledy) console.log(`    ${b}`);
       if (bledy.length) czerwone++;
     }
