@@ -254,6 +254,90 @@ async function sprawdzStrone(przegladarka, widok, sciezka) {
   return bledy;
 }
 
+// Strona tytułowa, „OPIS ▾” / „ABOUT ▾” (wariant C, decyzja Ani 28.11.2026): po otwarciu ramki żaden widoczny tekst
+// spoza ramki nie nachodzi na nią (duży napis jest wtedy przezroczysty), ramka nie zachodzi na „OTWÓRZ MAPĘ” (telefony
+// 360–390 px, telefon poziomo, komputer; węższe ekrany – znany wyjątek w BEZPIECZENSTWO.md), aria-expanded zgodne
+// ze stanem, zamykanie klawiszem Esc (fokus wraca na przycisk) i kliknięciem poza ramką; kliknięcie w ramkę jej nie zamyka.
+const OPIS_WIDOKI = [
+  { width: 360, height: 780 },
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1280, height: 800 },
+];
+async function sprawdzOpis(przegladarka, sciezka, viewport) {
+  const bledy = [];
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce' });
+  await kontekst.route('**/*', (trasa) =>
+    new URL(trasa.request().url()).origin === BAZA ? trasa.continue() : trasa.abort('blockedbyclient'),
+  );
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  try {
+    await strona.goto(BAZA + sciezka, { waitUntil: 'load', timeout: 30_000 });
+    await strona.evaluate(() => document.fonts.ready);
+    const stan = () =>
+      strona.evaluate(() => ({
+        aria: document.getElementById('opis-przycisk').getAttribute('aria-expanded'),
+        ukryta: document.getElementById('opis-panel').hidden,
+        fokus: document.activeElement?.id || '',
+      }));
+    let s = await stan();
+    if (s.aria !== 'false' || !s.ukryta) bledy.push(`na starcie: aria-expanded=${s.aria}, ramka ukryta=${s.ukryta}`);
+    await strona.locator('#opis-przycisk').click();
+    s = await stan();
+    if (s.aria !== 'true' || s.ukryta) bledy.push(`po kliknięciu: aria-expanded=${s.aria}, ramka ukryta=${s.ukryta}`);
+    const pomiar = await strona.evaluate(() => {
+      const panel = document.getElementById('opis-panel');
+      const r = panel.getBoundingClientRect();
+      const widoczny = (el) => {
+        for (let e = el; e; e = e.parentElement) {
+          const st = getComputedStyle(e);
+          if (st.opacity === '0' || st.visibility === 'hidden' || st.display === 'none') return false;
+        }
+        return true;
+      };
+      const nachodzi = [];
+      const chodzik = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let w = chodzik.nextNode(); w; w = chodzik.nextNode()) {
+        if (!w.textContent.trim() || panel.contains(w) || !widoczny(w.parentElement)) continue;
+        const zakres = document.createRange();
+        zakres.selectNodeContents(w);
+        for (const p of zakres.getClientRects()) {
+          if (p.right > r.left && p.left < r.right && p.bottom > r.top && p.top < r.bottom) {
+            nachodzi.push(w.textContent.trim().slice(0, 30));
+            break;
+          }
+        }
+      }
+      const przycisk = document.querySelector('.tytul .przycisk--glowny').getBoundingClientRect();
+      return { nachodzi, odstep: przycisk.top - r.bottom, tytul: getComputedStyle(document.querySelector('.tytul__nazwa')).opacity };
+    });
+    if (pomiar.nachodzi.length) bledy.push(`widoczny tekst nachodzi na ramkę: ${pomiar.nachodzi.join(' | ')}`);
+    if (pomiar.odstep < 0) bledy.push(`ramka zachodzi na „OTWÓRZ MAPĘ” o ${(-pomiar.odstep).toFixed(1)} px`);
+    if (pomiar.tytul !== '0') bledy.push(`duży napis przy otwartym opisie ma opacity ${pomiar.tytul} (powinno być 0)`);
+    // Kliknięcie w tekst ramki – zostaje otwarta.
+    await strona.locator('#opis-panel p').click();
+    if ((await stan()).ukryta) bledy.push('kliknięcie w ramkę ją zamyka');
+    // Esc – zamyka, fokus na przycisku.
+    await strona.keyboard.press('Escape');
+    s = await stan();
+    if (s.aria !== 'false' || !s.ukryta || s.fokus !== 'opis-przycisk') bledy.push(`Esc: aria-expanded=${s.aria}, ramka ukryta=${s.ukryta}, fokus=${s.fokus}`);
+    const tytulPo = await strona.evaluate(() => getComputedStyle(document.querySelector('.tytul__nazwa')).opacity);
+    if (tytulPo === '0') bledy.push('po zamknięciu opisu duży napis dalej niewidoczny');
+    // Kliknięcie poza ramką (przy prawej krawędzi, w połowie wysokości – samo tło) – zamyka.
+    await strona.locator('#opis-przycisk').click();
+    await strona.mouse.click(viewport.width - 4, Math.round(viewport.height / 2));
+    s = await stan();
+    if (s.aria !== 'false' || !s.ukryta) bledy.push(`kliknięcie poza ramką: aria-expanded=${s.aria}, ramka ukryta=${s.ukryta}`);
+  } catch (blad) {
+    bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return bledy;
+}
+
 let serwer;
 try {
   serwer = await uruchomSerwer();
@@ -280,13 +364,21 @@ try {
       if (bledy.length) czerwone++;
     }
   }
+  for (const sciezka of ['/', '/en/']) {
+    for (const viewport of OPIS_WIDOKI) {
+      const bledy = await sprawdzOpis(przegladarka, sciezka, viewport);
+      console.log(`${bledy.length ? '✗' : '✓'} opis     ${sciezka} ${viewport.width}×${viewport.height}`);
+      for (const b of bledy) console.log(`    ${b}`);
+      if (bledy.length) czerwone++;
+    }
+  }
 } finally {
   await przegladarka?.close();
   serwer.kill();
 }
 
 if (czerwone) {
-  console.error(`\nPrzeglądarka: ${czerwone} z ${STRONY.length * WIDOKI.length} sprawdzeń z błędem.`);
+  console.error(`\nPrzeglądarka: ${czerwone} z ${STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length} sprawdzeń z błędem.`);
   process.exit(1);
 }
-console.log(`\nPrzeglądarka: ${STRONY.length * WIDOKI.length} sprawdzeń bez błędu.`);
+console.log(`\nPrzeglądarka: ${STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length} sprawdzeń bez błędu.`);
