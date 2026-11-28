@@ -351,13 +351,15 @@ body.tytulowa {
   outline-offset: 3px;
 }
 
-/* Panel z pełnym opisem pod „OPIS ▾”. */
+/* Panel z pełnym opisem pod „OPIS ▾”. Odstęp góra/dół 12 px (wcześniej 14 px; decyzja Ani 28.11.2026) – przy telefonie
+   poziomo 844×390 ramka kończy się nad „OTWÓRZ MAPĘ” (na serwerze GitHuba zachodziła o 0,3 px). Zamknięta ramka jest
+   ukryta, więc zmiana dotyczy tylko otwartej. Telefon do 640 px – własne odstępy (8/10 px, koniec pliku). */
 .opis-panel {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   width: 380px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 300;
@@ -817,3 +819,29 @@ body.tytulowa {
   }
 }
 
+
+/* ── Otwarty opis (wariant C, decyzja Ani 28.11.2026) – wszystkie rozmiary ekranu, bez nowego progu ──
+   Ramka opisu „wisi” pod przyciskiem OPIS (position: absolute) w górnym pasku, a duży napis leży w tym samym miejscu
+   ekranu. Pasek i blok napisu mają tę samą warstwę (z-index 2), więc napis – późniejszy w kodzie – był rysowany NA
+   ramce. Teraz, tylko gdy ramka jest otwarta: pasek z ramką idzie warstwę wyżej, ramka ma pełne (nieprzezroczyste)
+   tło, a duży napis jest przezroczysty. Tylko opacity – napis zostaje dla czytników ekranu i wyszukiwarek. Bez
+   animacji. Zamknięty opis – wszystko dokładnie jak wcześniej (reguły działają wyłącznie przy otwartej ramce). */
+.gora:has(.opis-panel:not([hidden])) {
+  z-index: 3;
+}
+
+.opis-panel:not([hidden]) {
+  background: rgb(11, 18, 32);
+}
+
+.bohater:has(.opis-panel:not([hidden])) .tytul__nazwa {
+  opacity: 0;
+}
+
+/* Telefon (ten sam próg 640 px): mniejsze odstępy wewnątrz ramki – przy 360 px ramka kończy się nad przyciskiem
+   „OTWÓRZ MAPĘ” (wcześniej zachodziła na niego o 17 px). Tekst i jego rozmiar bez zmian. */
+@media (max-width: 640px) {
+  .opis-panel {
+    padding: 8px 10px;
+  }
+}

@@ -18,14 +18,26 @@ maplibregl.setWorkerUrl(workerUrl);
 
 const BEZ_RUCHU = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ── „OPIS ▾” w prawym górnym rogu: rozwija panel z pełnym opisem (aria-expanded) ──
+// ── „OPIS ▾” w lewym górnym rogu: rozwija panel z pełnym opisem (aria-expanded) ──
+// Zamykanie także klawiszem Esc (fokus wraca na przycisk OPIS) i kliknięciem albo dotknięciem poza ramką
+// (decyzja Ani 28.11.2026). Kliknięcie w tekst ramki jej nie zamyka (można zaznaczyć tekst). „pointerdown”, a nie
+// „click” – Safari na iPhonie nie wysyła „click” po dotknięciu zwykłego (nieklikalnego) miejsca strony.
 const opisPrzycisk = document.getElementById('opis-przycisk');
 const opisPanel = document.getElementById('opis-panel');
-opisPrzycisk.addEventListener('click', () => {
-  const otwarty = opisPrzycisk.getAttribute('aria-expanded') === 'true';
-  opisPrzycisk.setAttribute('aria-expanded', String(!otwarty));
-  opisPrzycisk.querySelector('span').textContent = otwarty ? '▾' : '▴';
-  opisPanel.hidden = otwarty;
+function ustawOpis(otwarty) {
+  opisPrzycisk.setAttribute('aria-expanded', String(otwarty));
+  opisPrzycisk.querySelector('span').textContent = otwarty ? '▴' : '▾';
+  opisPanel.hidden = !otwarty;
+}
+opisPrzycisk.addEventListener('click', () => ustawOpis(opisPrzycisk.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || opisPanel.hidden) return;
+  ustawOpis(false);
+  opisPrzycisk.focus();
+});
+document.addEventListener('pointerdown', (e) => {
+  if (opisPanel.hidden || opisPanel.contains(e.target) || opisPrzycisk.contains(e.target)) return;
+  ustawOpis(false);
 });
 
 // ── Zegar „CZAS WARSZAWA” / „WARSAW TIME” (strefa Europe/Warsaw, niezależnie od strefy komputera) ──
