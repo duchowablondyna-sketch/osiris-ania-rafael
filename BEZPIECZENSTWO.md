@@ -115,6 +115,32 @@
 - Ustawienie potrzebne do tworzenia PR: Settings → Actions → General → Workflow permissions → „Allow GitHub Actions to create and approve pull requests” (decyzja Ani: włączy sama). Zatwierdzanie: autor PR (robot) nie może zatwierdzić własnego PR, a ruleset wymaga dziś 0 zatwierdzeń – decyzja o „1 wymaganym zatwierdzeniu” odłożona (Ania, 21.11.2026).
 - Przy budowaniu strony (Cloudflare) `scripts/pse-moce/sprawdzono.mjs` pyta publiczne API GitHuba (api.github.com, bez tokena) o datę ostatniego potwierdzenia przez robota. To połączenie serwera budującego, nie przeglądarki widza.
 
+## Robot źródeł – Sejm, ELI, Ministerstwo Energii (od 2.12.2026; automatyzacja krok 3)
+
+- **Co robi:** zwykły skrypt bez AI (`scripts/robot-zrodla/`). Raz dziennie o 04:23 UTC (05:23 zimą, 06:23 latem) sprawdza API Sejmu (procesy legislacyjne), ELI (zmiany w Dzienniku Ustaw i Monitorze Polskim) i aktualności Ministerstwa Energii, wybiera sprawy energetyczne (`filtr.mjs`) i dopisuje je do dziennika na gałęzi `robot-dane`. Ręcznie: Actions → „Robot źródeł – Sejm, ELI, Ministerstwo Energii” → Run workflow (tryb `normalny` albo `proba` – tylko podsumowanie z pełną listą odrzuconych, nic nie zapisuje).
+- **Nic nie trafia na main ani na stronę.** Robot nie otwiera PR i nigdy nic nie scala. Gałąź `robot-dane` nie ma wspólnej historii z `main` i nie jest stroną. W dzienniku tylko: data, źródło, tytuł, link, status (nowy/zmiana), wynik filtra – bez treści dokumentów; na początku każdego pliku miesiąca – źródła i licencje.
+- **Uprawnienia:** workflow `.github/workflows/robot-zrodla.yml`, domyślnie `permissions: {}`. Zadanie „Czytaj źródła” (czyta treści z zewnątrz) – bez żadnych uprawnień i bez tokena. Zadanie „Zapisz na robot-dane” – `contents: write` i `issues: write`. `contents: write` pozwalałby pisać na każdą gałąź poza `main` (main chroni ruleset „ochrona-main”), dlatego jedyny push podaje gałąź jawnie: `git push origin HEAD:refs/heads/robot-dane`; test w `scripts/robot-zrodla/testy.mjs` pilnuje, że innego push nie ma. Bez sekretów (źródła są publiczne). Akcje: tylko `actions/upload-artifact` i `actions/download-artifact`, przypięte do pełnego SHA.
+- **Połączenia:** tylko `https://api.sejm.gov.pl` i `https://www.gov.pl`, sprawdzane przed każdym połączeniem, także po przekierowaniu (przekierowania prowadzi sam robot – z obcym hostem w ogóle się nie łączy). Jedno połączenie naraz, przerwa 1,5 s, 30 s na zapytanie, odpowiedź do 5 MB (JSON) / 2 MB (HTML). User-Agent: `SOURCE-robot/0.1 (+https://energysourcemap.com)` (adres z `ADRES_SERWISU`).
+- **Błąd albo zmiana wyglądu strony** (zły kod HTTP, niepoprawny JSON, brak pól, inna budowa spisu ME): robot zapisuje dla tego źródła „nie mogę odczytać: …”, niczego nie zgaduje i nie przesuwa daty „ostatnio widziany” – następny przebieg spróbuje od tego samego miejsca. Po **2 błędach z rzędu** jednego źródła zadanie „Zapisz” otwiera issue „[Robot źródeł] Problem z danymi: …” przypisane do właścicielki repo (drugiego, gdy pierwsze jest otwarte, nie otwiera). Co zrobić z takim issue: otworzyć źródło, porównać z komunikatem, poprawić odczyt (`scripts/robot-zrodla/`, testy) albo opisać zmianę u źródła; issue zamknąć ręcznie.
+- **Push na `robot-dane` nie uruchamia żadnego workflow** („Sprawdzian PR” reaguje tylko na PR do `main`) – `branches-ignore` niepotrzebne (sprawdzone 2.12.2026 w plikach workflow).
+
+**Kroki dla Ani – przed pierwszym przebiegiem w trybie `normalny`** (tryb `proba` można uruchomić wcześniej – niczego nie zapisuje):
+
+1. **Cloudflare – bez podglądu dla `robot-dane`.** Według dokumentacji Cloudflare (odczyt 2.12.2026) Pages buduje podgląd z każdego commita na każdej gałęzi; na `robot-dane` nie ma strony, więc budowanie kończyłoby się błędem.
+   1. Panel Cloudflare → **Workers & Pages** → projekt `osiris-ania-rafael`.
+   2. **Settings** → **Build** → **Branch control**.
+   3. **Production branch** (`main`) i przełącznik „Enable automatic production branch deployments” – bez zmian.
+   4. **Preview branch control:** **Custom branches**.
+   5. **Include Preview branches:** `*`.
+   6. **Exclude Preview branches:** `robot-dane` (najpierw sprawdzane są wykluczenia). **Nie wpisywać `*` w wykluczeniach** – wyłączyłoby podglądy wszystkich gałęzi, także PR.
+   7. Zapisz. Nazwy przepisane z dokumentacji, nie z ekranu – w panelu mogą się trochę różnić.
+2. **GitHub – ruleset dla `robot-dane`** (zakaz usuwania i nadpisywania; robot tylko dopisuje). Nazwy pól z ogólnej znajomości GitHuba, nie z dzisiejszego ekranu:
+   1. Repo → **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
+   2. Nazwa: `ochrona-robot-dane`; **Enforcement status:** Active; **Bypass list:** pusta.
+   3. **Target branches** → Add target → **Include by pattern** → `robot-dane`.
+   4. Zaznaczone tylko: **Restrict deletions** i **Block force pushes**. **Nie zaznaczać** „Restrict creations” (robot nie założyłby gałęzi), „Restrict updates” ani „Require a pull request before merging” (robot nie mógłby dopisywać).
+   5. **Create.** Ruleset można dodać, zanim gałąź powstanie.
+
 ## Połączenia przeglądarki widza z zewnętrznymi serwerami
 
 - Od etapu „Wygląd 1” (19.11.2026) przeglądarka widza pobiera kafelki tła satelitarnego z serwera NASA GIBS (`gibs.earthdata.nasa.gov`), więc NASA widzi adres IP odwiedzającego. Od etapu „Prąd nocą” (20.11.2026) dotyczy to obu teł: Blue Marble (Dzień) i VIIRS_Black_Marble (Noc). Od etapu „Strona tytułowa” (20.11.2026) do 21.11.2026 także strona tytułowa (/) pobierała kafelki Black Marble do globusa z NASA. **Od 21.11.2026 globus na stronie tytułowej korzysta z naszej kopii kafelków** (`public/kafelki/black-marble-2016`, przybliżenia 0–3, sumy SHA-256 obok) – strona tytułowa nie łączy już widza z NASA; połączenie z NASA zaczyna się dopiero na /mapa/. Dane PSE nadal są pobierane tylko przy budowaniu strony.
@@ -184,3 +210,4 @@
 - [ ] (28.11.2026) Strona tytułowa: na najwęższych telefonach (320–355 px) i w niskich oknach 645–700 px (do ok. 365 px wysokości) przy otwartym opisie ramka zachodzi na „OTWÓRZ MAPĘ” (pomiar 28.11.2026: 320 px PL – o 30,7 px; EN 320–325 px – o 1–2 px; okna 645–700 px – o 0,4–6,4 px); złagodzone zamykaniem opisu dotknięciem poza ramką i klawiszem Esc (wariant 1, decyzja Ani 28.11.2026).
 - [ ] (2.12.2026) Overpass: robots.txt Disallow: /api/ vs wiki (»regular scripts«) – rozstrzygnąć przed kolejnym pobraniem linii/lokalizacji stacji (zasady FOSSGIS i karty `osm-*` w `zrodla/katalog.json`).
 - [ ] (2.12.2026) Osobny etap „stopka i podpis robota”: dosłowne zdanie podpisu EMODnet z metadanych („This data was downloaded from the EMODnet Portal … The data originator is CETMAR.”), link fixthemap przy OSM (wymóg FOSSGIS) i nowy User-Agent skryptów (SOURCE + adres strony zamiast `osiris-map-build/0.1`).
+- [ ] (2.12.2026) Robot źródeł: linki w dzienniku prowadzą do API (api.sejm.gov.pl) – dodać linki dla ludzi (eli.gov.pl, sejm.gov.pl) razem z kartami tych hostów; po kilku tygodniach przejrzeć fałszywe trafienia filtra (klimat, emisj, dystrybu, taryf).

@@ -530,10 +530,10 @@
       "rodzaj": "api",
       "odczyt": {
         "format": "json",
-        "sposob": "/processes z modifiedSince (data i godzina), limit, offset; sortowanie po lastModified – do potwierdzenia (opis ze streszczenia); /prints – bez filtra dat",
+        "sposob": "/processes z modifiedSince (data i godzina, czas lokalny), limit (domyślnie 50), offset; sortowanie nie działa wg changeDate – robot używa modifiedSince + stronicowania (offset) do pustej listy; /prints – bez filtra dat",
         "kiedy": "robot",
-        "skrypt": null,
-        "wynik": null,
+        "skrypt": "scripts/robot-zrodla/robot.mjs",
+        "wynik": ["gałąź robot-dane: dziennik/RRRR-MM.jsonl","gałąź robot-dane: stan.json"],
         "pomijaj": []
       },
       "licencja": {
@@ -544,13 +544,13 @@
       },
       "warunki_url": null,
       "robots": { "url": "https://api.sejm.gov.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-agent: * / Allow: /" },
-      "czestotliwosc": "do ustalenia w kroku 3 (robot)",
+      "czestotliwosc": "raz dziennie, 04:23 UTC (.github/workflows/robot-zrodla.yml)",
       "ostatnio_widziany": null,
-      "poziom_weryfikacji": 0,
+      "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-12-02",
       "uzywane_w": ["robot"],
       "zrodla_md": "sejm-api",
-      "uwagi": "Dokumentacja przeczytana częściowo (część w streszczeniu); poziom 1 dopiero po przeczytaniu w całości części /processes – przed krokiem 3 (robot). Bez klucza API; limitów zapytań nie podano. Obecna kadencja wg dokumentacji: term10. Wydawca: api.sejm.gov.pl podaje tylko „Kontakt: Kancelaria Sejmu” (2.12.2026) – to kontakt, nie wskazanie prowadzącego API."
+      "uwagi": "Część /processes opisu OpenAPI (ścieżka, parametry, schemat ProcessHeader) przeczytana w całości 2.12.2026; próba 2.12.2026: sortowanie nie działa wg changeDate – robot używa modifiedSince + stronicowania (offset) do pustej listy. Bez klucza API; limitów zapytań nie podano. Obecna kadencja wg dokumentacji: term10. Wydawca: api.sejm.gov.pl podaje tylko „Kontakt: Kancelaria Sejmu” (2.12.2026) – to kontakt, nie wskazanie prowadzącego API."
     },
     {
       "id": "eli",
@@ -565,10 +565,10 @@
         "format": "json",
         "sposob": "/eli/changes/acts?since=RRRR-MM-DDTHH:mm:ss (zmienione akty, sortowane po dacie zmiany, maks. 500); metadane /eli/acts/{DU|MP}/{rok}/{pozycja}; tekst …/text.pdf i …/text.html; filtr energetyki – po tytule i słowach kluczowych (/eli/keywords)",
         "kiedy": "robot",
-        "skrypt": null,
-        "wynik": null,
+        "skrypt": "scripts/robot-zrodla/robot.mjs",
+        "wynik": ["gałąź robot-dane: dziennik/RRRR-MM.jsonl","gałąź robot-dane: stan.json"],
         "wydawcy": ["DU", "MP"],
-        "pomijaj": []
+        "pomijaj": ["w sprawie maksymalnej ceny paliw ciekłych"]
       },
       "licencja": {
         "status": "nie podana",
@@ -578,13 +578,13 @@
       },
       "warunki_url": null,
       "robots": { "url": "https://api.sejm.gov.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-agent: * / Allow: /; isap.sejm.gov.pl – Disallow: / dla robotów innych niż Googlebot i Nekstbot (tylko API, nie strony ISAP)" },
-      "czestotliwosc": "do ustalenia w kroku 3 (robot)",
+      "czestotliwosc": "raz dziennie, 04:23 UTC (.github/workflows/robot-zrodla.yml)",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-12-02",
       "uzywane_w": ["robot"],
       "zrodla_md": "eli",
-      "uwagi": "Opis OpenAPI ELI przeczytany w całości; eli_pl.html – częściowo. Bez klucza API; limitów zapytań nie podano. Kategorii „energetyka” brak. Wydawca: strony dokumentacji ELI i eli.gov.pl go nie podają (na eli.gov.pl tylko logo Ministerstwa Cyfryzacji, 2.12.2026)."
+      "uwagi": "Opis OpenAPI ELI przeczytany w całości; eli_pl.html – częściowo. Bez klucza API; limitów zapytań nie podano. Kategorii „energetyka” brak. Wydawca: strony dokumentacji ELI i eli.gov.pl go nie podają (na eli.gov.pl tylko logo Ministerstwa Cyfryzacji, 2.12.2026). MP jest w /changes/acts (próba 2.12.2026: 36 z 212 zmian od 25.11.2026). Na liście są też stare akty ze zmienionym opisem – robot oznacza je jako „zmiana”. Obwieszczenia Ministra Energii o maksymalnej cenie paliw ciekłych (MP, prawie codziennie) – pomijane."
     },
     {
       "id": "me-aktualnosci",
@@ -598,8 +598,8 @@
         "format": "html",
         "sposob": "spis wpisów (data DD.MM.RRRR, tytuł z linkiem, krótki opis), 10 na stronę, kolejne strony ?page=N&size=10",
         "kiedy": "robot",
-        "skrypt": null,
-        "wynik": null,
+        "skrypt": "scripts/robot-zrodla/robot.mjs",
+        "wynik": ["gałąź robot-dane: dziennik/RRRR-MM.jsonl","gałąź robot-dane: stan.json"],
         "pomijaj": ["Maksymalna cena detaliczna paliw"]
       },
       "licencja": {
@@ -610,7 +610,7 @@
       },
       "warunki_url": "https://www.gov.pl/web/gov/prawa-autorskie",
       "robots": { "url": "https://www.gov.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-Agent: * / Allow: /" },
-      "czestotliwosc": "do ustalenia w kroku 3 (robot)",
+      "czestotliwosc": "raz dziennie, 04:23 UTC (.github/workflows/robot-zrodla.yml)",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-12-02",

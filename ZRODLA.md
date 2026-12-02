@@ -640,20 +640,20 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 
 ## Źródła dla robota (od 2.12.2026)
 
-Źródła, które ma sprawdzać robot (krok 3 automatyzacji). Na razie nic z nich nie pobieramy – przeczytane były tylko strony dokumentacji, warunki i robots.txt. Karty: `zrodla/katalog.json`.
+Źródła, które sprawdza robot źródeł (krok 3 automatyzacji, `.github/workflows/robot-zrodla.yml`, raz dziennie): w dzienniku na gałęzi `robot-dane` zapisuje tylko datę, źródło, tytuł, link, status i wynik filtra – bez treści dokumentów. Karty: `zrodla/katalog.json`.
 
 ### API Sejmu RP: prace Sejmu (procesy legislacyjne, druki)
 <!-- zrodlo: sejm-api -->
 
 - **Co:** API Sejmu – procesy legislacyjne, druki, posiedzenia, interpelacje. Obecna kadencja według dokumentacji: `term10`.
 - **Adres:** https://api.sejm.gov.pl/sejm/term10 · dokumentacja: https://api.sejm.gov.pl/sejm.html, https://api.sejm.gov.pl/sejm/openapi/
-- **Sposób odczytu (wg dokumentacji):** JSON, bez klucza API. `/processes` z `modifiedSince` (data i godzina), `limit` (domyślnie 50), `offset`; sortowanie po `lastModified` – do potwierdzenia (opis ze streszczenia). `/prints` – bez filtra dat. Limitów zapytań dokumentacja nie podaje.
+- **Sposób odczytu (wg dokumentacji):** JSON, bez klucza API. `/processes` z `modifiedSince` (data i godzina), `limit` (domyślnie 50), `offset`. Sortowanie nie działa wg `changeDate` (próba 2.12.2026) – robot używa `modifiedSince` + stronicowania (`offset`) do pustej listy. `/prints` – bez filtra dat. Limitów zapytań dokumentacja nie podaje.
 - **Wydawca:** do potwierdzenia (strona API podaje kontakt do Kancelarii Sejmu).
 - **Licencja:** nie podana na stronach dokumentacji.
 - **robots.txt** (https://api.sejm.gov.pl/robots.txt, 2.12.2026): `User-agent: *` / `Allow: /`.
-- **Uwaga:** dokumentacja przeczytana częściowo (część w streszczeniu); poziom 1 dopiero po przeczytaniu w całości części `/processes` – przed krokiem 3 (robot).
+- **Uwaga:** część `/processes` opisu OpenAPI (ścieżka, parametry, schemat odpowiedzi `ProcessHeader`) przeczytana w całości 2.12.2026; reszta dokumentacji – nie. Korzysta z niego robot źródeł (`scripts/robot-zrodla/`, raz dziennie).
 - **Data sprawdzenia:** 2.12.2026
-- **Poziom weryfikacji:** 0
+- **Poziom weryfikacji:** 1
 
 ### ELI: akty prawne – Dziennik Ustaw i Monitor Polski
 <!-- zrodlo: eli -->

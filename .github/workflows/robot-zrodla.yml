@@ -1,0 +1,148 @@
+name: Robot źródeł – Sejm, ELI, Ministerstwo Energii
+
+# Automatyzacja krok 3 (decyzje Ani 2.12.2026). Zwykły skrypt bez AI: raz dziennie sprawdza API Sejmu (procesy),
+# ELI (Dziennik Ustaw i Monitor Polski) i aktualności Ministerstwa Energii, a sprawy energetyczne dopisuje
+# do dziennika na gałęzi robot-dane. Nie pisze na main, nie otwiera PR i nigdy nic nie scala.
+# Bez sekretów (źródła są publiczne). Opis i kroki dla Ani: BEZPIECZENSTWO.md → „Robot źródeł”.
+on:
+  schedule:
+    # 04:23 UTC = 05:23 zimą, 06:23 latem czasu polskiego. Minuta nieokrągła – GitHub mniej opóźnia.
+    # Zgubiony przebieg nie szkodzi: następny pyta od ostatnio widzianej zmiany.
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: "normalny – sprawdź i zapisz na robot-dane; proba – tylko podsumowanie (z listą odrzuconych), nic nie zapisuje"
+        type: choice
+        options: [normalny, proba]
+        default: normalny
+
+# Domyślnie żadnych uprawnień – każde zadanie dostaje tylko to, czego potrzebuje.
+permissions: {}
+
+concurrency:
+  group: robot-zrodla
+  cancel-in-progress: false
+
+jobs:
+  czytaj:
+    name: Czytaj źródła
+    # Czyta treści z zewnątrz – bez żadnych uprawnień i bez tokena.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Pobierz kod repo (publiczne, bez tokena)
+        run: |
+          git init -q repo
+          git -C repo fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git -C repo checkout -q FETCH_HEAD
+          node --version
+
+      - name: Poprzedni stan z gałęzi robot-dane (bez tokena)
+        run: |
+          ADRES="https://github.com/${GITHUB_REPOSITORY}.git"
+          mkdir -p "${RUNNER_TEMP}/poprzedni"
+          # ls-remote: 0 – gałąź jest, 2 – gałęzi nie ma (pierwszy przebieg), inny kod – błąd (czerwony przebieg,
+          # żeby awaria sieci nie wyglądała jak pierwszy przebieg).
+          if git ls-remote --exit-code --heads "$ADRES" robot-dane > /dev/null; then
+            git -C repo fetch -q --depth 1 "$ADRES" robot-dane
+            git -C repo show FETCH_HEAD:stan.json > "${RUNNER_TEMP}/poprzedni/stan.json"
+            echo "Poprzedni stan: z gałęzi robot-dane."
+          else
+            KOD=$?
+            [ "$KOD" = 2 ] || exit "$KOD"
+            echo "Gałęzi robot-dane jeszcze nie ma – pierwszy przebieg (ostatnie 7 dni)."
+          fi
+
+      - name: Testy robota
+        working-directory: repo
+        run: node --test scripts/robot-zrodla/testy.mjs
+
+      - name: Robot – Sejm, ELI, Ministerstwo Energii
+        working-directory: repo
+        env:
+          # Przebieg z harmonogramu nie ma wyboru trybu – wtedy zawsze „normalny”.
+          TRYB: ${{ inputs.tryb || 'normalny' }}
+        run: |
+          FLAGI=""
+          if [ "$TRYB" = "proba" ]; then FLAGI="--proba"; fi
+          node scripts/robot-zrodla/robot.mjs --stan "${RUNNER_TEMP}/poprzedni/stan.json" --wyjscie "${RUNNER_TEMP}/wynik" $FLAGI
+          cat "${RUNNER_TEMP}/wynik/podsumowanie.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Przekaż wynik do zadania „Zapisz”
+        if: inputs.tryb != 'proba'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wynik-robota-zrodel
+          path: ${{ runner.temp }}/wynik/
+          if-no-files-found: error
+          retention-days: 7
+
+  zapisz:
+    name: Zapisz na robot-dane
+    needs: czytaj
+    if: inputs.tryb != 'proba'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Tylko to, co potrzebne: zapis na gałąź robot-dane (contents) i issue po 2 błędach z rzędu (issues).
+    # contents: write pozwala pisać na każdą gałąź poza main – dlatego jedyny push niżej podaje gałąź jawnie
+    # (test w scripts/robot-zrodla/testy.mjs pilnuje, że innego push nie ma).
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Odbierz wynik z zadania „Czytaj źródła”
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wynik-robota-zrodel
+          path: ${{ runner.temp }}/wynik
+
+      - name: Pobierz kod repo (publiczne, bez tokena)
+        run: |
+          git init -q repo
+          git -C repo fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git -C repo checkout -q FETCH_HEAD
+
+      - name: Dopisz dziennik i stan, wypchnij tylko na robot-dane
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          ADRES="https://github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$ADRES" robot-dane > /dev/null; then
+            git clone -q --depth 1 --branch robot-dane "$ADRES" dane
+          else
+            KOD=$?
+            [ "$KOD" = 2 ] || exit "$KOD"
+            # Pierwszy raz: gałąź bez wspólnej historii z main.
+            git init -q dane
+            git -C dane checkout -q --orphan robot-dane
+            git -C dane remote add origin "$ADRES"
+          fi
+          node repo/scripts/robot-zrodla/zapisz.mjs dziennik --wynik "${RUNNER_TEMP}/wynik" --dane dane
+          git -C dane config user.name "github-actions[bot]"
+          git -C dane config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C dane add -A
+          if git -C dane diff --cached --quiet; then
+            echo "Nic do zapisania."
+          else
+            git -C dane commit -q -m "[Robot źródeł] Dziennik $(date -u +%Y-%m-%d)"
+            git -C dane push origin HEAD:refs/heads/robot-dane
+          fi
+
+      - name: Issue po 2 błędach z rzędu (bez duplikatów)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WLASCICIEL: ${{ github.repository_owner }}
+          PRZEBIEG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          Z="${RUNNER_TEMP}/zgloszenia"
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json title > "${RUNNER_TEMP}/otwarte.json"
+          node repo/scripts/robot-zrodla/zapisz.mjs zgloszenia --wynik "${RUNNER_TEMP}/wynik" --otwarte "${RUNNER_TEMP}/otwarte.json" --przebieg "$PRZEBIEG" --wyjscie "$Z"
+          for PLIK in "$Z"/*.json; do
+            [ -e "$PLIK" ] || continue
+            gh issue create --repo "$GITHUB_REPOSITORY" --assignee "$WLASCICIEL" \
+              --title "$(node -p 'require(process.argv[1]).tytul' "$PLIK")" \
+              --body "$(node -p 'require(process.argv[1]).tresc' "$PLIK")"
+          done
