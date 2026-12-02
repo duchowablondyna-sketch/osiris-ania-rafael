@@ -1,0 +1,150 @@
+{
+ "count": 8,
+ "items": [
+  {
+   "ELI": "DU/2026/1577",
+   "publisher": "DU",
+   "title": "Rozporządzenie Ministra Energii z dnia 27 listopada 2026 r. w sprawie wysokości stawki opłaty kogeneracyjnej na rok 2027",
+   "changeDate": "2026-12-01T10:36:03",
+   "announcementDate": "2026-11-27",
+   "promulgation": "2026-11-30",
+   "status": "akt jednorazowy",
+   "keywords": [
+    "energetyczna gospodarka",
+    "stawki",
+    "energetyka",
+    "opłaty"
+   ],
+   "keywordsNames": [],
+   "releasedBy": [
+    "MIN. ENERGII"
+   ]
+  },
+  {
+   "ELI": "DU/2026/1557",
+   "publisher": "DU",
+   "title": "Obwieszczenie Marszałka Sejmu Rzeczypospolitej Polskiej z dnia 3 listopada 2026 r. w sprawie ogłoszenia jednolitego tekstu ustawy o promowaniu wytwarzania energii elektrycznej w morskich farmach wiatrowych",
+   "changeDate": "2026-11-27T08:12:49",
+   "announcementDate": "2026-11-03",
+   "promulgation": "2026-11-25",
+   "status": "obowiązujący",
+   "keywords": [
+    "energetyczna gospodarka",
+    "energetyka",
+    "odnawialne źródła energii"
+   ],
+   "keywordsNames": [],
+   "releasedBy": [
+    "MARSZAŁEK SEJMU"
+   ]
+  },
+  {
+   "ELI": "DU/2026/1584",
+   "publisher": "DU",
+   "title": "Ustawa z dnia 5 listopada 2026 r. o wsparciu przedsiębiorców sektorów energochłonnych z tytułu ponoszenia kosztów energii elektrycznej",
+   "changeDate": "2026-12-01T11:36:16",
+   "announcementDate": "2026-11-05",
+   "promulgation": "2026-11-30",
+   "status": "obowiązujący",
+   "keywords": [
+    "energetyczna gospodarka",
+    "działalność gospodarcza",
+    "energetyka",
+    "podatek dochodowy od osób prawnych"
+   ],
+   "keywordsNames": [],
+   "releasedBy": [
+    "SEJM"
+   ]
+  },
+  {
+   "ELI": "MP/2026/1194",
+   "publisher": "MP",
+   "title": "Obwieszczenie Ministra Energii z dnia 1 grudnia 2026 r. w sprawie maksymalnej ceny paliw ciekłych na stacji paliw",
+   "changeDate": "2026-12-02T10:59:03",
+   "announcementDate": "2026-12-01",
+   "promulgation": "2026-12-01",
+   "status": "bez statusu",
+   "keywords": [
+    "paliwa",
+    "ceny"
+   ],
+   "keywordsNames": [],
+   "releasedBy": [
+    "MIN. ENERGII"
+   ]
+  },
+  {
+   "ELI": "DU/2026/1556",
+   "publisher": "DU",
+   "title": "Ustawa z dnia 22 października 2026 r. o asystencji osobistej osób z niepełnosprawnościami",
+   "changeDate": "2026-11-30T10:14:13",
+   "announcementDate": "2026-10-22",
+   "promulgation": "2026-11-25",
+   "status": "obowiązujący",
+   "keywords": [
+    "asystencja osobista",
+    "niepełnosprawni"
+   ],
+   "keywordsNames": [],
+   "releasedBy": [
+    "SEJM"
+   ]
+  },
+  {
+   "ELI": "MP/2026/1185",
+   "publisher": "MP",
+   "title": "Obwieszczenie Ministra Infrastruktury z dnia 24 listopada 2026 r. w sprawie wysokości stawek opłaty elektronicznej na rok 2027",
+   "changeDate": "2026-11-30T10:54:07",
+   "announcementDate": "2026-11-24",
+   "promulgation": "2026-11-27",
+   "status": "bez statusu",
+   "keywords": [
+    "opłaty elektroniczne",
+    "drogi publiczne",
+    "opłaty"
+   ],
+   "keywordsNames": [],
+   "releasedBy": [
+    "MIN. INFRASTRUKTURY"
+   ]
+  },
+  {
+   "ELI": "MP/2026/1191",
+   "publisher": "MP",
+   "title": "Postanowienie Prezydenta Rzeczypospolitej Polskiej z dnia 30 listopada 2026 r. o użyciu oddziałów i pododdziałów Sił Zbrojnych Rzeczypospolitej Polskiej do pomocy oddziałom i pododdziałom Policji",
+   "changeDate": "2026-12-01T10:36:28",
+   "announcementDate": "2026-11-30",
+   "promulgation": "2026-11-30",
+   "status": "akt jednorazowy",
+   "keywords": [],
+   "keywordsNames": [
+    "Policja",
+    "Siły Zbrojne"
+   ],
+   "releasedBy": [
+    "PREZYDENT RZECZYPOSPOLITEJ POLSKIEJ"
+   ]
+  },
+  {
+   "ELI": "DU/2025/498",
+   "publisher": "DU",
+   "title": "Obwieszczenie Marszałka Sejmu Rzeczypospolitej Polskiej z dnia 7 marca 2025 r. w sprawie ogłoszenia jednolitego tekstu ustawy o promowaniu wytwarzania energii elektrycznej w morskich farmach wiatrowych",
+   "changeDate": "2026-11-26T10:13:30",
+   "announcementDate": "2025-03-07",
+   "promulgation": "2025-04-16",
+   "status": "wygaśnięcie aktu",
+   "keywords": [
+    "energetyczna gospodarka",
+    "energetyka",
+    "odnawialne źródła energii"
+   ],
+   "keywordsNames": [],
+   "releasedBy": [
+    "MARSZAŁEK SEJMU"
+   ]
+  }
+ ],
+ "offset": 0,
+ "totalCount": 8
+}
