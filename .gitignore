@@ -173,3 +173,6 @@ public/data/podsumowanie.json
 public/data/moce-pse-sprawdzono.json
 # Surowe PDF-y (np. dokumenty PSE) zostają POZA repo (~/Projekty/_dane/) – w repo tylko nasz wyciąg.
 *.pdf
+
+# Claude Code: prywatne ustawienia lokalne zostają POZA repo (w repo tylko .claude/settings.json i .claude/hooks/)
+.claude/settings.local.json
