@@ -34,15 +34,15 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://api.raporty.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje (raporty.pse.pl ma Disallow: /api/, ale to inny host)" },
       "czestotliwosc": "przy każdym budowaniu strony",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-18",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-wiatr",
-      "uwagi": "Warunki PSE stosowane na stronie: źródło, data pobrania, informacja o przetworzeniu, bez logo PSE. Czy obejmują API raporty.pse.pl – do potwierdzenia (BEZPIECZENSTWO.md → Do zrobienia)."
+      "uwagi": "Warunki PSE stosowane na stronie: źródło, data pobrania, informacja o przetworzeniu, bez logo PSE. Czy obejmują API raporty.pse.pl – do potwierdzenia (BEZPIECZENSTWO.md → Do zrobienia). Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-slonce",
@@ -68,15 +68,15 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://api.raporty.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje (raporty.pse.pl ma Disallow: /api/, ale to inny host)" },
       "czestotliwosc": "przy każdym budowaniu strony",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-25",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-slonce",
-      "uwagi": "PSE nie opisuje, czy wartość obejmuje panele na dachach i czy jest zmierzona, czy szacowana."
+      "uwagi": "PSE nie opisuje, czy wartość obejmuje panele na dachach i czy jest zmierzona, czy szacowana. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-ograniczenia-wiatru",
@@ -102,15 +102,15 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://api.raporty.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje (raporty.pse.pl ma Disallow: /api/, ale to inny host)" },
       "czestotliwosc": "przy każdym budowaniu strony",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 3,
       "data_sprawdzenia": "2026-11-25",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-ograniczenia-wiatru",
-      "uwagi": "PSE publikuje poprawki całych dób po tygodniach lub miesiącach. Czy to polecenia, czy wykonanie – niepotwierdzone."
+      "uwagi": "PSE publikuje poprawki całych dób po tygodniach lub miesiącach. Czy to polecenia, czy wykonanie – niepotwierdzone. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-rce",
@@ -136,15 +136,15 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://api.raporty.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje (raporty.pse.pl ma Disallow: /api/, ale to inny host)" },
       "czestotliwosc": "przy każdym budowaniu strony",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-19",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-rce",
-      "uwagi": "Cena na dobę D pojawia się w dobie D−1 ok. 13:34–14:14 (obserwacja, nie dokumentacja)."
+      "uwagi": "Cena na dobę D pojawia się w dobie D−1 ok. 13:34–14:14 (obserwacja, nie dokumentacja). Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-miks-paliw",
@@ -168,15 +168,15 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://api.raporty.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje (raporty.pse.pl ma Disallow: /api/, ale to inny host)" },
       "czestotliwosc": "przy każdym budowaniu strony",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-21",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-miks-paliw",
-      "uwagi": "Strona raportu na raporty.pse.pl zwraca 404; raportu nie ma w EndpointsMap.pdf. Jednostka MW – wniosek OSIRIS."
+      "uwagi": "Strona raportu na raporty.pse.pl zwraca 404; raportu nie ma w EndpointsMap.pdf. Jednostka MW – wniosek OSIRIS. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-saldo-wymiany",
@@ -202,15 +202,15 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://api.raporty.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje (raporty.pse.pl ma Disallow: /api/, ale to inny host)" },
       "czestotliwosc": "przy każdym budowaniu strony",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 3,
       "data_sprawdzenia": "2026-11-21",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-saldo-wymiany",
-      "uwagi": "Wymiana planowa (słowo „planned” w komentarzu PSE); + = import do Polski."
+      "uwagi": "Wymiana planowa (słowo „planned” w komentarzu PSE); + = import do Polski. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-zapotrzebowanie",
@@ -235,15 +235,15 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://api.raporty.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje (raporty.pse.pl ma Disallow: /api/, ale to inny host)" },
       "czestotliwosc": "przy każdym budowaniu strony",
       "ostatnio_widziany": null,
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-25",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-zapotrzebowanie",
-      "uwagi": "Jednostka MW – wniosek OSIRIS, nie opis PSE."
+      "uwagi": "Jednostka MW – wniosek OSIRIS, nie opis PSE. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-moce-przylaczeniowe",
@@ -268,8 +268,8 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://www.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-Agent: * / Disallow: /o-nas/kariera/-/asset_publisher/ – nasze ścieżki dozwolone" },
       "czestotliwosc": "co tydzień – środa 05:17 UTC i czwartek 05:47 UTC (Robot OSIRIS) + ręcznie",
       "ostatnia_wersja": {
         "data": "2026-10-31",
@@ -280,7 +280,7 @@
       "data_sprawdzenia": "2026-11-21",
       "uzywane_w": ["strona", "robot"],
       "zrodla_md": "pse-moce-przylaczeniowe",
-      "uwagi": "ostatnia_wersja.data = stan danych z dokumentu; last_modified – jak w ZRODLA.md (do minuty). Nowe dane tylko przez PR do akceptacji Ani."
+      "uwagi": "ostatnia_wersja.data = stan danych z dokumentu; last_modified – jak w ZRODLA.md (do minuty). Nowe dane tylko przez PR do akceptacji Ani. Licencja: warunki BIP/www.pse.pl obejmują informacje „na stronie internetowej www.pse.pl poza BIP”; plik leży na www.pse.pl, ale sam dokument warunków nie wskazuje – do potwierdzenia."
     },
     {
       "id": "pse-wykaz-rozdzielni",
@@ -305,8 +305,8 @@
         "url": null,
         "cytat": null
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej",
+      "robots": { "url": "https://www.pse.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-Agent: * / Disallow: /o-nas/kariera/-/asset_publisher/ – nasze ścieżki dozwolone" },
       "czestotliwosc": "ręcznie; robot jeszcze nie sprawdza (BEZPIECZENSTWO.md → Do zrobienia)",
       "ostatnia_wersja": {
         "data": "2026-02-04",
@@ -317,7 +317,7 @@
       "data_sprawdzenia": "2026-11-21",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-wykaz-rozdzielni",
-      "uwagi": "26.11.2026 nowszej wersji brak (ZRODLA.md). Komentarza z arkusza nie przenosimy."
+      "uwagi": "26.11.2026 nowszej wersji brak (ZRODLA.md). Komentarza z arkusza nie przenosimy. Licencja: warunki BIP/www.pse.pl obejmują informacje „na stronie internetowej www.pse.pl poza BIP”; plik leży na www.pse.pl, ale sam dokument warunków nie wskazuje – do potwierdzenia."
     },
     {
       "id": "osm-linie-nn",
@@ -342,22 +342,23 @@
         "url": "https://opendatacommons.org/licenses/odbl/",
         "cytat": "© OpenStreetMap contributors"
       },
-      "warunki_url": "https://www.openstreetmap.org/copyright",
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/",
+      "robots": { "url": "https://overpass-api.de/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "Disallow: /api/ – nasza ścieżka /api/interpreter objęta; sprzeczne z wiki („regular scripts”) – do potwierdzenia (BEZPIECZENSTWO.md → Do zrobienia)" },
       "czestotliwosc": "ręcznie, przy potrzebie",
       "ostatnio_widziany": { "wartosc": "timestamp_osm_base 2026-11-19T10:15:41Z", "data": "2026-11-19" },
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-19",
       "uzywane_w": ["strona"],
       "zrodla_md": "osm-linie-nn",
-      "uwagi": "Plik linie-nn.geojson jest na licencji ODbL. Wytyczne OSMF dot. podpisu – nieprzeczytane."
+      "uwagi": "Plik linie-nn.geojson jest na licencji ODbL. Wytyczne OSMF dot. podpisu – nieprzeczytane. Zasady serwera overpass-api.de (FOSSGIS, odczyt 2.12.2026): ważny User-Agent identyfikujący aplikację (nie biblioteki), skrypty – jedno połączenie, zakaz masowego pobierania, link fixthemap i e-mail operatora na stronie. Nasz User-Agent: osiris-map-build/0.1. Podpis i User-Agent – osobny etap „stopka i podpis robota”."
     },
     {
       "id": "osm-lokalizacje-stacji",
       "nazwa": "OpenStreetMap – lokalizacje stacji z mocą dla odbiorców (Overpass API)",
       "wydawca": "OpenStreetMap contributors (serwer: overpass-api.de)",
       "adresy": {
-        "api": "https://overpass-api.de/api/interpreter"
+        "api": "https://overpass-api.de/api/interpreter",
+        "dokumentacja": ["https://www.openstreetmap.org/copyright"]
       },
       "rodzaj": "api",
       "odczyt": {
@@ -374,15 +375,15 @@
         "url": "https://opendatacommons.org/licenses/odbl/",
         "cytat": "© OpenStreetMap contributors"
       },
-      "warunki_url": "https://www.openstreetmap.org/copyright",
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/",
+      "robots": { "url": "https://overpass-api.de/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "Disallow: /api/ – nasza ścieżka /api/interpreter objęta; sprzeczne z wiki („regular scripts”) – do potwierdzenia (BEZPIECZENSTWO.md → Do zrobienia)" },
       "czestotliwosc": "ręcznie, przy nowych stacjach od Robota OSIRIS",
       "ostatnio_widziany": { "wartosc": "timestamp_osm_base 2026-11-21T07:33:06Z", "data": "2026-11-21" },
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-21",
       "uzywane_w": ["strona"],
       "zrodla_md": "osm-lokalizacje-stacji",
-      "uwagi": "Wybór miejsc – Claude, do sprawdzenia przez Anię (ZRODLA.md)."
+      "uwagi": "Wybór miejsc – Claude, do sprawdzenia przez Anię (ZRODLA.md). Zasady serwera overpass-api.de (FOSSGIS, odczyt 2.12.2026): ważny User-Agent identyfikujący aplikację (nie biblioteki), skrypty – jedno połączenie, zakaz masowego pobierania, link fixthemap i e-mail operatora na stronie. Nasz User-Agent: osiris-map-build/0.1. Podpis i User-Agent – osobny etap „stopka i podpis robota”."
     },
     {
       "id": "nasa-gibs-kopia-globusa",
@@ -408,7 +409,7 @@
         "cytat": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)."
       },
       "warunki_url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "robots": { "url": "https://gibs.earthdata.nasa.gov/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje" },
       "czestotliwosc": "jednorazowo (warstwa nieaktualizowana)",
       "ostatnia_wersja": {
         "data": "2026-11-21",
@@ -419,7 +420,7 @@
       "data_sprawdzenia": "2026-11-21",
       "uzywane_w": ["strona"],
       "zrodla_md": "nasa-gibs-kopia-globusa",
-      "uwagi": "SHA-256 każdego kafelka w public/kafelki/black-marble-2016/sumy-sha256.txt (stąd sha256: null). Kafelki Blue Marble i Black Marble od przybliżenia 4 pobiera przeglądarka widza (src/main.js) – karty w następnym etapie."
+      "uwagi": "SHA-256 każdego kafelka w public/kafelki/black-marble-2016/sumy-sha256.txt (stąd sha256: null). Kafelki Blue Marble i Black Marble od przybliżenia 4 pobiera przeglądarka widza (src/main.js) – karty w następnym etapie. Warunki (2.12.2026): CC0 dla danych z misji prowadzonych przez NASA („NASA-led mission”); czy Suomi NPP (Black Marble) się do nich zalicza – do potwierdzenia. Limitów zapytań nie podano."
     },
     {
       "id": "emodnet-farmy",
@@ -444,15 +445,15 @@
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "cytat": "This data was downloaded from the EMODnet Portal (https://emodnet.ec.europa.eu/en/). The data originator is CETMAR."
       },
-      "warunki_url": null,
-      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "warunki_url": "https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products",
+      "robots": { "url": "https://ows.emodnet-humanactivities.eu/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "404 – brak pliku, nic nie zakazuje" },
       "czestotliwosc": "ręcznie; zbiór aktualizowany raz w roku",
       "ostatnio_widziany": { "wartosc": "EMODnet_HA_Energy_WindFarms_20260710", "data": "2026-07-10" },
       "poziom_weryfikacji": 1,
       "data_sprawdzenia": "2026-11-18",
       "uzywane_w": ["strona"],
       "zrodla_md": "emodnet-farmy",
-      "uwagi": "Porównanie z wykazem MKiŚ i uzupełnienia (URE, Baltic Power) – we wpisie w ZRODLA.md."
+      "uwagi": "Porównanie z wykazem MKiŚ i uzupełnienia (URE, Baltic Power) – we wpisie w ZRODLA.md. Metadane zbioru (XML ISO 19139, odczyt 2.12.2026): dostęp „No limitations on public access”, użycie „Creative Commons CC-BY 4.0” i podpis „This data was downloaded from the EMODnet Portal (https://emodnet.ec.europa.eu/en/). The data originator is CETMAR.” (kod otherRestrictions = treść w otherConstraints, bez dodatkowych ograniczeń). Dosłownego zdania podpisu w stopce brak – osobny etap „stopka i podpis robota”. Limitów WFS nie podano."
     },
     {
       "id": "github-przebiegi-robota",
@@ -549,7 +550,7 @@
       "data_sprawdzenia": "2026-12-02",
       "uzywane_w": ["robot"],
       "zrodla_md": "sejm-api",
-      "uwagi": "Dokumentacja przeczytana częściowo (część w streszczeniu); poziom 1 dopiero po przeczytaniu w całości części /processes – przed krokiem 3 (robot). Bez klucza API; limitów zapytań nie podano. Obecna kadencja wg dokumentacji: term10."
+      "uwagi": "Dokumentacja przeczytana częściowo (część w streszczeniu); poziom 1 dopiero po przeczytaniu w całości części /processes – przed krokiem 3 (robot). Bez klucza API; limitów zapytań nie podano. Obecna kadencja wg dokumentacji: term10. Wydawca: api.sejm.gov.pl podaje tylko „Kontakt: Kancelaria Sejmu” (2.12.2026) – to kontakt, nie wskazanie prowadzącego API."
     },
     {
       "id": "eli",
@@ -583,7 +584,7 @@
       "data_sprawdzenia": "2026-12-02",
       "uzywane_w": ["robot"],
       "zrodla_md": "eli",
-      "uwagi": "Opis OpenAPI ELI przeczytany w całości; eli_pl.html – częściowo. Bez klucza API; limitów zapytań nie podano. Kategorii „energetyka” brak."
+      "uwagi": "Opis OpenAPI ELI przeczytany w całości; eli_pl.html – częściowo. Bez klucza API; limitów zapytań nie podano. Kategorii „energetyka” brak. Wydawca: strony dokumentacji ELI i eli.gov.pl go nie podają (na eli.gov.pl tylko logo Ministerstwa Cyfryzacji, 2.12.2026)."
     },
     {
       "id": "me-aktualnosci",
