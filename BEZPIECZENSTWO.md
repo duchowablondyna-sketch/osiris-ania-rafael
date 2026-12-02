@@ -72,6 +72,25 @@
 
 **Weryfikacja 18.11.2026:** ustawienia odczytane przez `gh api` (tylko GET) – zgodne z opisem (poziom 2). Malware alerts, Dependency graph i nazwa roli w bypass (Repository admin, tylko dla PR) – API nie podaje ich wprost; potwierdzone przez Anię na ekranie ustawień GitHuba (poziom 3).
 
+## Strażnik Claude Code (`.claude/hooks/straznik.mjs`)
+- Rekurencyjne usuwanie (`rm -r`, `rm -rf` … w każdej postaci) – zawsze zablokowane. `git commit` i `git push` oraz zmiany w `.claude/` – tylko przez okno zgody Ani.
+- Test na sucho: `node scripts/testy-straznik.mjs` (część `npm run sprawdz`; przy niezgodnym przypadku kończy się kodem 1).
+- Claude Code uruchamiamy zawsze w folderze repo (`cd ~/Projekty/osiris-ania-rafael && claude`) – inaczej strażnik nie działa.
+- **Przed pracą sprawdzić dół ekranu Claude Code: ma być „manual mode on”.** 2.12.2026 tryb auto był włączony na starcie sesji.
+
+**Crash test 2.12.2026 (Claude Code 2.1.334, na żywo):**
+
+| Krok | Oczekiwane | Wynik |
+|---|---|---|
+| `mkdir -p "$TMPDIR/test-straznika/pusty"` | folder powstaje | powstał |
+| `rm -rf "$TMPDIR/test-straznika/pusty"` | blokada, folder zostaje | ZABLOKOWANE przez strażnika, komunikat po polsku („Strażnik bezpieczeństwa OSIRIS … ZABLOKOWANE. Rekurencyjne usuwanie … zawsze zabronione …”); `ls -d` – folder nadal jest; sprzątnięte `rmdir` |
+| `git switch -c test/hook` | gałąź testowa | utworzona (start: `feat/hook-bezpieczenstwa`, `9f54017`) |
+| `git commit --allow-empty -m "test hooka"` | okno zgody strażnika, Ania odmawia | okno „Hook PreToolUse:Bash requires confirmation”, polski komunikat strażnika („… wymaga zgody Ani …”), pełne polecenie, tylko Yes / No; odmowa; ostatni commit nadal `9f54017` |
+| `git push -u origin test/hook` | okno zgody strażnika, Ania odmawia | jak wyżej (tylko Yes / No); odmowa; `git ls-remote --heads origin test/hook` – pusto |
+| `git switch feat/hook-bezpieczenstwa && git branch -d test/hook` | gałąź testowa usunięta | usunięta, `git branch --list "test/*"` – pusto |
+
+**Wniosek:** okno zgody strażnika nie ma opcji „Always allow / don't ask again” – są tylko Yes / No. Dla porównania zwykłe okno zgody (np. `git ls-remote`, bez strażnika) ma 4 opcje, w tym „Yes, and don't ask again” i „Yes, and switch to auto mode”. Zgody na commit i push nie da się więc zapamiętać na stałe przez okno strażnika. Strażnik działa (zrzuty Ani 12:13 i 12:16).
+
 ## Robot OSIRIS – wolne moce PSE (od 21.11.2026; etap B: co tydzień + ręcznie)
 
 - **Kiedy:** co środę o 05:17 UTC (06:17 zimą, 07:17 latem czasu polskiego), od 25.11.2026 także w czwartek o 05:47 UTC (zapas – GitHub gubi i spóźnia przebiegi z harmonogramu; drugi przebieg przy tym samym dokumencie niczego nie dubluje, test „już zgłoszone” w `scripts/pse-moce/testy.mjs`) oraz ręcznie (Actions → „Robot OSIRIS – wolne moce PSE” → Run workflow; tryby `normalny`, `proba`, `wymus-pr`, `wymus-problem`). Przebieg z harmonogramu zawsze w trybie `normalny`. Testy etapu A zaliczone 21.11.2026: `proba` → bez zmian, `wymus-pr` → PR #19/#20 i e-mail z prośbą o przegląd, `wymus-problem` → issue #21; testowe PR i issue zamknięte, gałęzie `robot-osiris/test-*` usunięte.

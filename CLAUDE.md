@@ -88,6 +88,8 @@ Strona z mapą pokazującą, jak i gdzie Polska może uzyskać więcej prądu. R
 ## Git
 - Pracujemy na gałęziach. Nigdy nie commituj bezpośrednio na main.
 - Zmiany trafiają na main tylko przez pull request.
+- Commit i push tylko przez okno zgody Ani; nigdy Always allow (strażnik `.claude/hooks/straznik.mjs`; rm -r w każdej postaci – zawsze zablokowane).
+- Claude Code uruchamiamy zawsze w folderze repo: cd ~/Projekty/osiris-ania-rafael && claude – inaczej strażnik nie działa.
 
 ## Robot OSIRIS (PR i issue z „[Robot OSIRIS]” w tytule)
 - Robot nigdy nie scala. PR z nowymi danymi scala tylko Ania – po porównaniu kilku liczb z PDF i aktualizacji poziomu weryfikacji w ZRODLA.md.
