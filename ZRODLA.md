@@ -21,6 +21,7 @@ Poziomy weryfikacji:
 - **Poziom weryfikacji:** 1
 
 ## PSE: produkcja z wiatru
+<!-- zrodlo: pse-wiatr -->
 
 - **Co:** produkcja z wiatru, raport „Wielkości podstawowe” (`his-wlk-cal`), pole `wi`, okresy 15-minutowe.
 - **Używamy w:** `public/data/wiatr.json`, generowany przy budowaniu przez `scripts/pobierz-pse.mjs` (okienko na mapie). Od 20.11.2026 także `public/data/doba.json` – odtworzenie doby: wczorajsza pełna doba (96 kwadransów; w dniu zmiany czasu 92/100), a gdy wczoraj niepełne – przedwczoraj; bez uzupełniania luk. Uwaga: wiatr za wczoraj bywa kompletny dopiero ok. 3:00 (doba 19.11.2026: publikacja 20.11.2026, 02:52).
@@ -33,6 +34,7 @@ Poziomy weryfikacji:
 - **Poziom weryfikacji:** 1
 
 ### PSE: produkcja ze słońca (pole pv)
+<!-- zrodlo: pse-slonce -->
 
 - **Co:** produkcja ze słońca, raport „Wielkości podstawowe” (`his-wlk-cal`), pole `pv`, okresy 15-minutowe – ten sam raport i ten sam rekord (kwadrans) co wiatr (`wi`).
 - **Używamy w:** okienko „Wiatr, słońce i cena prądu” na mapie (od 25.11.2026): `public/data/wiatr.json` (pole `slonce` – ostatni kwadrans z wartością `wi`; seria `pv` – do wspólnego wykresu z wiatrem) i `public/data/doba.json` (pole `pv` w odtworzeniu doby; doba jest pełna tylko wtedy, gdy każdy kwadrans ma `wi`, `pv` i cenę). Plik: `scripts/pobierz-pse.mjs`.
@@ -88,6 +90,7 @@ Poziomy weryfikacji:
 - **PTPiREE „Mikroinstalacje w Polsce”:** https://ptpiree.pl/mikroinstalacje-w-polsce/ – stan na 31.05.2026, „ponad milion 655 tysięcy” mikroinstalacji, „ponad 14,07 GW” (wykresy-obrazki: ok. 1 655 022 szt., 14 073,8 MW). **Nieużyte, bo:** starsze niż ARE (maj vs wrzesień 2026); „Dane dotyczą pięciu OSD zrzeszonych w PTPiREE” (bez nazw); wszystkie mikroinstalacje, nie tylko PV prosumentów; liczby tylko na obrazkach; dane korygowane w maju 2026 („publikacja danych od marca do maja 2026 r. była wstrzymana”); licencja nie podana (tylko „© PTPiREE 2015 - 2026”). Sprawdzone 27.11.2026, poziom 1.
 
 ### PSE: ograniczenia wiatru (raport poze-redoze)
+<!-- zrodlo: pse-ograniczenia-wiatru -->
 
 - **Co:** raport „Nierynkowe redysponowanie źródeł OZE” (`poze-redoze`), okresy 15-minutowe (96 na dobę).
 - **Używamy w:** `public/data/wiatr.json`, pole `ograniczenie`, generowany przy budowaniu przez `scripts/pobierz-pse.mjs` (tekst w okienku pod produkcją wiatru).
@@ -108,6 +111,7 @@ Poziomy weryfikacji:
 - **Poziom weryfikacji:** 3 – Ania obejrzała 25.11.2026 stronę PSE (zrzut pse-poze-redoze-pl.png) i potwierdziła jednostkę MW w nagłówkach.
 
 ### PSE: cena prądu RCE (raport rce-pln)
+<!-- zrodlo: pse-rce -->
 
 - **Co:** raport „Rynkowa cena energii elektrycznej (RCE)” (`rce-pln`); na stronie PSE pełna nazwa „Rynkowa cena energii elektrycznej dla okresu rozliczenia niezbilansowania”.
 - **Używamy w:** `public/data/rce.json` (doba dzisiejsza i – jeśli już jest – jutrzejsza), generowany przy budowaniu przez `scripts/pobierz-pse.mjs`. Przeglądarka wybiera bieżący kwadrans wg czasu Europe/Warsaw, bez łączenia się z API; cena z innej doby nie jest pokazywana jako aktualna. Od 20.11.2026 także `public/data/doba.json` – odtworzenie doby (ta sama doba co wiatr, kwadranse łączone po czasie końca `dtime_utc`; zapytanie `rce-pln?$filter=business_date eq 'RRRR-MM-DD'`), zawsze z podpisem daty odtwarzanej doby.
@@ -134,6 +138,7 @@ Poziomy weryfikacji:
 Pliki źródłowe (PDF) pobrane 21.11.2026 leżą poza repo: `~/Projekty/_dane/karta/`. Tekst czytany wbudowanym w macOS PDFKit (bez instalowania programów).
 
 ### PSE: produkcja według paliw (raport his-gen-pal-sire)
+<!-- zrodlo: pse-miks-paliw -->
 
 - **Co:** produkcja w Polsce według rodzaju paliwa, co 15 min. Każdy rekord: `alias_sire` (kod PSE), `alias_entsoe` (kod ENTSO-E), `value`, `period`, `dtime_utc`, `publication_ts`.
 - **Używamy w:** `public/data/karta.json`, generowany przy budowaniu przez `scripts/karta/pobierz.mjs` (logika: `scripts/karta/licz.mjs`, testy: `node --test scripts/karta/testy.mjs`). Na stronie: panel „Karta Polski” na /mapa/, zakładka „Ile i jak czysto” (`src/karta.js`; wszystkie napisy z liczbami – `src/karta-teksty.js`, testy: `node --test scripts/karta/testy-panel.mjs`), Metodologia rozwijana w panelu. Bierzemy doby „wczoraj” i „dziś” (czas polski), `$first=2000` – cała doba (1 440 rekordów = 96 kwadransów × 15 kodów) w jednym zapytaniu.
@@ -181,6 +186,7 @@ Pliki źródłowe (PDF) pobrane 21.11.2026 leżą poza repo: `~/Projekty/_dane/k
 - **Poziom weryfikacji:** 1 (tabela przeczytana w całości na stronie PSE; sumy wierszy sprawdzone testem; wartości do porównania przez Anię)
 
 ### PSE: saldo wymiany z zagranicą (his-wlk-cal, pola swm_p i swm_np)
+<!-- zrodlo: pse-saldo-wymiany -->
 
 - **Co:** `swm_p` – „Krajowe saldo wymiany międzysystemowej (równoległa)”, `swm_np` – „… (nierównoległa)” (EndpointsMap.pdf, przeczytany cały fragment o `his-wlk-cal`).
 - **Znak – z opisu PSE, nie z wniosku:** komentarz pod tabelą raportu na https://raporty.pse.pl/report/his-wlk-cal (odczyt 21.11.2026): „For planned cross-border exchange following sign convention was used: '+' represents energy import to Poland, '-' represents energy export from Poland.” Czyli **+ = Polska kupuje, − = Polska sprzedaje**.
@@ -190,6 +196,7 @@ Pliki źródłowe (PDF) pobrane 21.11.2026 leżą poza repo: `~/Projekty/_dane/k
 - **Poziom weryfikacji:** 3 (Ania, 21.11.2026, porównanie z raporty.pse.pl: kwadrans 17:15–17:30 – `swm_p` −791,200, `swm_np` 205,606 zgodne z `karta.json`)
 
 ### PSE: zapotrzebowanie (his-wlk-cal, pole demand) – od Etapu C2 (25.11.2026)
+<!-- zrodlo: pse-zapotrzebowanie -->
 
 - **Co:** `demand` – „Zapotrzebowanie na moc” / „KSE power demand” (EndpointsMap.pdf, str. 6, plik w `~/Projekty/_dane/karta/pse-endpointsmap-pobrano-2026-11-21.pdf`, odczyt PDFKit 25.11.2026). Ten sam raport i ten sam kwadrans co miks Karty.
 - **Używamy w:** `public/data/karta.json` → `bilans.zapotrzebowanie_mw` (`scripts/karta/licz.mjs`); na stronie od Etapu C2: Karta Polski → „Ile pracuje z tego, co mamy” – linijka „Zapotrzebowanie (PSE): … GW · produkcja w Polsce: … GW · wymiana: …” (`src/karta-teksty.js`, `tekstZapotrzebowania`).
@@ -305,6 +312,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Poziom weryfikacji:** 1 (GetCapabilities i metadane GIBS; kafelek nad Polską pobrany i obejrzany; strony produktu Black Marble w NASA Earth Observatory nie czytałam)
 
 ### Kopia kafelków Black Marble 2016 dla globusa na stronie tytułowej
+<!-- zrodlo: nasa-gibs-kopia-globusa -->
 
 - **Co:** te same kafelki co wyżej (`VIIRS_Black_Marble`, 2016-01-01, PNG 256 px), **tylko przybliżenia 0–3** – wszystkie 85 (1 + 4 + 16 + 64), razem **1 901 156 B** (ok. 1,8 MB). Zapisane **bajt w bajt, bez obróbki**; odbarwienie (`raster-saturation: -0.3`) robi MapLibre przy rysowaniu.
 - **Gdzie:** `public/kafelki/black-marble-2016/{z}/{y}/{x}.png`; sumy SHA-256 każdego kafelka i data pobrania: `public/kafelki/black-marble-2016/sumy-sha256.txt`.
@@ -356,6 +364,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
   SHA-256 `3cc7b241…`) – jeszcze z kafelkami nad sekcją „Co znajdziesz”; zastąpione tego samego dnia (jeden ekran).
 
 ## EMODnet: morskie farmy wiatrowe
+<!-- zrodlo: emodnet-farmy -->
 
 - **Co:** EMODnet Human Activities, Energy, Wind Farms – punkty morskich farm wiatrowych (warstwa WFS `emodnet:windfarms`).
 - **Używamy w:** `public/data/farmy-baltyk.geojson` (warstwa farm na mapie), pobrany raz przez `scripts/pobierz-farmy.mjs`.
@@ -457,6 +466,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
   - Liczby porównania są tylko tutaj – na stronie ich nie ma (na stronie tylko moc poszczególnych elektrowni z GEM).
 
 ## OpenStreetMap: linie najwyższych napięć 220/400 kV
+<!-- zrodlo: osm-linie-nn -->
 
 - **Co:** linie elektroenergetyczne `power=line` z napięciem 220 kV lub 400 kV (tag `voltage` zawiera `220000` lub `400000`) w granicach Polski.
 - **Używamy w:** `public/data/linie-nn.geojson` (warstwa linii na mapie), pobrany raz przez `scripts/pobierz-linie.mjs`.
@@ -477,6 +487,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Porównanie długości w km** – jeszcze nie zrobione (OSM daje długość tras, PSE prawdopodobnie długość torów; potrzebne źródło PSE).
 
 ## PSE: dostępność mocy przyłączeniowej (wolne moce dla odbiorców i dla źródeł)
+<!-- zrodlo: pse-moce-przylaczeniowe -->
 
 - **Co:** dokument PSE S.A. „Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej” (Departament Rozwoju Systemu), obowiązek z art. 7 ust. 8l Prawa energetycznego. Rozdział 2: moc dla nowych źródeł (obszary, podobszary, grupy, stacje; kolumny 2026/2031, krok 1/krok 2 – PSE wskazuje do publikacji krok 2). Rozdział 5: moc dla odbiorców w 25 stacjach **planowanych** (dwie tabele: 14 stacji „dedykowanych dla zasilania nowych odbiorców” i 11 stacji budowanych z innych powodów, które „mogą również służyć do zasilania obiektów odbiorczych”). Dla stacji istniejących PSE podaje 0 MW.
 - **Używamy w:** `public/data/moce-pse.json` (warstwa „Wolna moc dla odbiorców” i panel na mapie, `src/moce.js`), tworzony przez `scripts/pse-moce/robot.mjs` (odczyt PDF: `slowa-pdf.js` – wbudowany w macOS PDFKit, `parsuj.mjs`; sprawdzian prawdy: `sprawdz.mjs`; testy: `node --test scripts/pse-moce/testy.mjs`).
@@ -530,6 +541,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Licencja:** nie dotyczy (opracowanie SOURCE). **Data:** 27.11.2026 · **Poziom weryfikacji:** 3 (Ania 27.11.2026 porównała 25 par z opisami PSE – zgodne; rozwinięcie „Trójmiasto” – jej decyzja).
 
 ### PSE: wykaz rozdzielni bez możliwości przyłączenia (uwaga przy stacjach z mocą dla odbiorców)
+<!-- zrodlo: pse-wykaz-rozdzielni -->
 
 - **Co:** „Wykaz rozdzielni na stacjach bez możliwości przyłączenia nowych obiektów” (XLSX), arkusz „Lista zajętych rozdzielni”, „Stan na dzień 4.02.2026 r.”. Trzy listy, w każdym wierszu „Liczba dostępnych miejsc przyłączenia” = 0: (1) 37 rozdzielni istniejących stacji – „Wnioski będą rozpatrywane poprzez wydanie odmowy określenia warunków przyłączenia ze względu na brak warunków technicznych i ekonomicznych, bez weryfikacji złożonego wniosku.”; (2) 6 planowanych rozdzielni, „których PSE S.A. nie będą właścicielem, lub ich realizacja nie została jeszcze przesądzona”; (3) 24 planowane rozdzielnie, „których realizacja została uwzględniona warunkowo” – dla (2) i (3): „Wnioski złożone do tych rozdzielni pozostaną bez weryfikacji i bez rozpatrzenia”.
 - **Używamy w:** `public/data/rozdzielnie-pse.json` (wyciąg: `scripts/pse-moce/rozdzielnie.mjs`, bez pakietów – XLSX czytany wbudowanym zlib). Na mapie: 16 z 25 stacji z mocą dla odbiorców jest na listach 2 i 3, ale wykaz wymienia różne rozdzielnie, więc rozróżniamy (decyzja Ani 21.11.2026, reguła w `src/wykaz-rozdzielni.js`, pilnowana testem):
@@ -545,6 +557,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Sprawdzenie 26.11.2026:** nowszej wersji brak – strona PSE (oba adresy działu) jako aktualny podaje plik `20260204_…` (XLSX i PDF), obok tylko wersje z 13.08.2025 i 4.09.2025; nagłówki pliku bez zmian (Last-Modified 04.02.2026 09:26:46 GMT, 16 074 B).
 
 ### Lokalizacje stacji z mocą dla odbiorców (OpenStreetMap)
+<!-- zrodlo: osm-lokalizacje-stacji -->
 
 - **Co:** miejsce na mapie dla 23 z 25 stacji: 4 planowane stacje są już w OSM (`power=substation` w budowie/planowane albo bez kodu PSE – dopasowanie niepewne), 19 to koła o promieniu 20 km wokół miejscowości z OSM (`place`) wskazanej w opisie PSE („w rejonie X”, nazwa stacji). Promień 20 km i wybór środka (np. Sopot dla „rejonu Trójmiasta”) – nasza decyzja, PSE ich nie podaje. Bez miejsca: PBO Podborze (w OSM kilkanaście miejscowości, żadna w rejonie ze schematu PSE) i SBO („na terenie Pomorza Zachodniego”).
 - **Używamy w:** `scripts/pse-moce/lokalizacje.json` (wybór z uzasadnieniem przy każdej stacji, współrzędne z `scripts/pse-moce/pobierz-lokalizacje.mjs`) → `public/data/moce-pse.json`. **Te współrzędne są na licencji ODbL** (© OpenStreetMap contributors).
@@ -624,6 +637,47 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Warunki korzystania:** na energa-operator.pl **nie znaleziono** regulaminu ani licencji treści (26.11.2026: strony „Regulaminy i warunki umów” – tylko zamówienia, „O serwisie” – cookies i prywatność). **robots.txt** energa-operator.pl: `User-agent: *` / `Disallow:` (nic nie zabrania); cdn-netpr.pl – brak robots.txt (404). Brak zakazu to nie licencja – dlatego jak przy PGE: dosłowne liczby z podaniem źródła i daty, bez logo, bez kopiowania PDF, bez sugerowania powiązania. Właściciel (odpis KRS 0000033455, stan z dnia 02.11.2026): jedyny akcjonariusz – ENERGA S.A. (KRS 0000271591).
 - **Aktualizacja:** Energa aktualizuje dokument co najmniej raz na kwartał (art. 7 ust. 8m; s. 3: „co najmniej raz na kwartał”) – przy stanie na 31.08.2026 następne wydanie możliwe wkrótce. Nowe wydanie – ręcznie: pobrać PDF, porównać SHA-256, odczytać tabele 2.1 i 2.3, zmienić liczby kontrolne w `scripts/testy-osd.mjs` dopiero po przeczytaniu PDF; PR do przeglądu przez Anię.
 - **Data sprawdzenia:** 27.11.2026 · **Poziom weryfikacji:** 3 dla grup 7, 12, 31, 41, 44 (Ania 26.11.2026: skład s. 5–7 i MW s. 16 – zgodne) oraz 11, 36, 37 (Ania 27.11.2026: s. 5, 7, 16 – zgodne); pozostałe 40 grup, w tym 21 – 1 (odczyt SOURCE + porównanie automatyczne). Poziom każdej grupy – pole `poziom_weryfikacji` w pliku danych.
+
+## Źródła dla robota (od 2.12.2026)
+
+Źródła, które ma sprawdzać robot (krok 3 automatyzacji). Na razie nic z nich nie pobieramy – przeczytane były tylko strony dokumentacji, warunki i robots.txt. Karty: `zrodla/katalog.json`.
+
+### API Sejmu RP: prace Sejmu (procesy legislacyjne, druki)
+<!-- zrodlo: sejm-api -->
+
+- **Co:** API Sejmu – procesy legislacyjne, druki, posiedzenia, interpelacje. Obecna kadencja według dokumentacji: `term10`.
+- **Adres:** https://api.sejm.gov.pl/sejm/term10 · dokumentacja: https://api.sejm.gov.pl/sejm.html, https://api.sejm.gov.pl/sejm/openapi/
+- **Sposób odczytu (wg dokumentacji):** JSON, bez klucza API. `/processes` z `modifiedSince` (data i godzina), `limit` (domyślnie 50), `offset`; sortowanie po `lastModified` – do potwierdzenia (opis ze streszczenia). `/prints` – bez filtra dat. Limitów zapytań dokumentacja nie podaje.
+- **Wydawca:** do potwierdzenia (strona API podaje kontakt do Kancelarii Sejmu).
+- **Licencja:** nie podana na stronach dokumentacji.
+- **robots.txt** (https://api.sejm.gov.pl/robots.txt, 2.12.2026): `User-agent: *` / `Allow: /`.
+- **Uwaga:** dokumentacja przeczytana częściowo (część w streszczeniu); poziom 1 dopiero po przeczytaniu w całości części `/processes` – przed krokiem 3 (robot).
+- **Data sprawdzenia:** 2.12.2026
+- **Poziom weryfikacji:** 0
+
+### ELI: akty prawne – Dziennik Ustaw i Monitor Polski
+<!-- zrodlo: eli -->
+
+- **Co:** metadane i teksty aktów z Dziennika Ustaw (DU) i Monitora Polskiego (MP).
+- **Adres:** https://api.sejm.gov.pl/eli · dokumentacja: https://api.sejm.gov.pl/eli_pl.html (przeczytana częściowo), https://api.sejm.gov.pl/eli/openapi/ (przeczytany w całości)
+- **Sposób odczytu (wg dokumentacji):** JSON, bez klucza API. Nowości: `/eli/changes/acts?since=RRRR-MM-DDTHH:mm:ss` („Returns a list of changed acts, sorted by the change date.”, maks. 500). Metadane: `/eli/acts/{DU|MP}/{rok}/{pozycja}`; tekst: `…/text.pdf`, `…/text.html`; wyszukiwanie: `/eli/acts/search`. Kategorii „energetyka” brak – filtr po tytule i słowach kluczowych (`/eli/keywords`). Limitów zapytań dokumentacja nie podaje.
+- **Wydawca:** do potwierdzenia.
+- **Licencja:** nie podana na stronach dokumentacji.
+- **robots.txt** (2.12.2026): api.sejm.gov.pl – `User-agent: *` / `Allow: /`; eli.gov.pl – `User-Agent: *` / `Disallow:`; isap.sejm.gov.pl – `Disallow: /` dla wszystkich robotów poza Googlebotem i Nekstbotem, dlatego robot korzysta z API, a nie ze stron ISAP.
+- **Data sprawdzenia:** 2.12.2026
+- **Poziom weryfikacji:** 1
+
+### Ministerstwo Energii: aktualności (gov.pl)
+<!-- zrodlo: me-aktualnosci -->
+
+- **Co:** spis wiadomości Ministerstwa Energii (strona „Wiadomości – Ministerstwo Energii”).
+- **Adres:** https://www.gov.pl/web/energia/aktualnosci
+- **Sposób odczytu:** strona HTML – każdy wpis: data DD.MM.RRRR, tytuł z linkiem, krótki opis; 10 wpisów na stronę, kolejne strony `?page=N&size=10`. Pomijać prawie codzienne wpisy „Maksymalna cena detaliczna paliw obowiązująca …”.
+- **RSS:** nie znaleziono; `<head>` strony niesprawdzony. API – brak linku.
+- **Licencja:** stopka strony – teksty CC BY-SA 4.0, zdjęcia i filmy CC BY-NC-ND 4.0, o ile nie stwierdzono inaczej. Prawa autorskie gov.pl (https://www.gov.pl/web/gov/prawa-autorskie): „Korzystanie przez użytkowników z materiałów urzędowych opublikowanych w serwisie Gov.pl nie wymaga zgody Ministra Cyfryzacji.”
+- **robots.txt** (https://www.gov.pl/robots.txt, 2.12.2026): `User-Agent: *` / `Allow: /`.
+- **Data sprawdzenia:** 2.12.2026
+- **Poziom weryfikacji:** 1
 
 ## Inspiracje (bez kopiowania kodu)
 

@@ -1,0 +1,621 @@
+{
+  "opis": "Katalog źródeł OSIRIS – jedna karta na źródło. Na razie tylko opisuje (skrypty z niego nie czytają). Pełna wiedza o źródle: ZRODLA.md (znacznik <!-- zrodlo: id --> pod nagłówkiem wpisu). Zgodność pilnuje test scripts/testy-katalog.mjs.",
+  "wersja": 1,
+  "stan_na": "2026-12-02",
+  "slowniki": {
+    "rodzaj": ["api", "rss", "strona", "plik", "kafelki", "wlasne"],
+    "odczyt.kiedy": ["budowanie", "robot", "recznie", "zapas"],
+    "licencja.status": ["podana", "nie podana", "do potwierdzenia", "nie dotyczy"],
+    "uzywane_w": ["strona", "robot", "radar"],
+    "poziom_weryfikacji": "0–4, jak w ZRODLA.md"
+  },
+  "zrodla": [
+    {
+      "id": "pse-wiatr",
+      "nazwa": "PSE – produkcja z wiatru (raport his-wlk-cal, pole wi)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "api": "https://api.raporty.pse.pl/api/his-wlk-cal",
+        "strona": "https://raporty.pse.pl/report/his-wlk-cal",
+        "dokumentacja": ["https://api.raporty.pse.pl/EndpointsMap.pdf", "https://api.raporty.pse.pl/api/openapi"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "GET z filtrem business_date, stronicowanie nextLink (maks. 10 stron)",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/pobierz-pse.mjs",
+        "wynik": ["public/data/wiatr.json", "public/data/doba.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "Warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-18",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-wiatr",
+      "uwagi": "Warunki PSE stosowane na stronie: źródło, data pobrania, informacja o przetworzeniu, bez logo PSE. Czy obejmują API raporty.pse.pl – do potwierdzenia (BEZPIECZENSTWO.md → Do zrobienia)."
+    },
+    {
+      "id": "pse-slonce",
+      "nazwa": "PSE – produkcja ze słońca (raport his-wlk-cal, pole pv)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "api": "https://api.raporty.pse.pl/api/his-wlk-cal",
+        "strona": "https://raporty.pse.pl/report/his-wlk-cal",
+        "dokumentacja": ["https://api.raporty.pse.pl/EndpointsMap.pdf"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "ten sam rekord (kwadrans) co pse-wiatr",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/pobierz-pse.mjs",
+        "wynik": ["public/data/wiatr.json", "public/data/doba.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "Warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-25",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-slonce",
+      "uwagi": "PSE nie opisuje, czy wartość obejmuje panele na dachach i czy jest zmierzona, czy szacowana."
+    },
+    {
+      "id": "pse-ograniczenia-wiatru",
+      "nazwa": "PSE – nierynkowe redysponowanie źródeł OZE (raport poze-redoze)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "api": "https://api.raporty.pse.pl/api/poze-redoze",
+        "strona": "https://raporty.pse.pl/report/poze-redoze",
+        "dokumentacja": ["https://api.raporty.pse.pl/EndpointsMap.pdf"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "pola wi_red_balance i wi_red_network, najnowsza doba z wartością z ostatnich 120 dni",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/pobierz-pse.mjs",
+        "wynik": ["public/data/wiatr.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "Warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 3,
+      "data_sprawdzenia": "2026-11-25",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-ograniczenia-wiatru",
+      "uwagi": "PSE publikuje poprawki całych dób po tygodniach lub miesiącach. Czy to polecenia, czy wykonanie – niepotwierdzone."
+    },
+    {
+      "id": "pse-rce",
+      "nazwa": "PSE – rynkowa cena energii elektrycznej RCE (raport rce-pln)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "api": "https://api.raporty.pse.pl/api/rce-pln",
+        "strona": "https://raporty.pse.pl/report/rce-pln",
+        "dokumentacja": ["https://api.raporty.pse.pl/EndpointsMap.pdf", "https://www.pse.pl/oire/rce-rynkowa-cena-energii-elektrycznej"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "rce-pln?$filter=business_date eq 'RRRR-MM-DD' (dziś, jutro, odtwarzana doba)",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/pobierz-pse.mjs",
+        "wynik": ["public/data/rce.json", "public/data/doba.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "Warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-19",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-rce",
+      "uwagi": "Cena na dobę D pojawia się w dobie D−1 ok. 13:34–14:14 (obserwacja, nie dokumentacja)."
+    },
+    {
+      "id": "pse-miks-paliw",
+      "nazwa": "PSE – produkcja według paliw (raport his-gen-pal-sire)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "api": "https://api.raporty.pse.pl/api/his-gen-pal-sire"
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "doby wczoraj i dziś, $first=2000; sprawdzian zgodności z his-wlk-cal (wi, pv) przy każdym pobraniu",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/karta/pobierz.mjs",
+        "wynik": ["public/data/karta.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "Warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-21",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-miks-paliw",
+      "uwagi": "Strona raportu na raporty.pse.pl zwraca 404; raportu nie ma w EndpointsMap.pdf. Jednostka MW – wniosek OSIRIS."
+    },
+    {
+      "id": "pse-saldo-wymiany",
+      "nazwa": "PSE – saldo wymiany z zagranicą (his-wlk-cal, pola swm_p i swm_np)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "api": "https://api.raporty.pse.pl/api/his-wlk-cal",
+        "strona": "https://raporty.pse.pl/report/his-wlk-cal",
+        "dokumentacja": ["https://api.raporty.pse.pl/EndpointsMap.pdf"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "swm_p + swm_np w kwadransie miksu Karty",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/karta/pobierz.mjs",
+        "wynik": ["public/data/karta.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "Warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 3,
+      "data_sprawdzenia": "2026-11-21",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-saldo-wymiany",
+      "uwagi": "Wymiana planowa (słowo „planned” w komentarzu PSE); + = import do Polski."
+    },
+    {
+      "id": "pse-zapotrzebowanie",
+      "nazwa": "PSE – zapotrzebowanie na moc (his-wlk-cal, pole demand)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "api": "https://api.raporty.pse.pl/api/his-wlk-cal",
+        "dokumentacja": ["https://api.raporty.pse.pl/EndpointsMap.pdf"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "ten sam kwadrans co miks Karty",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/karta/pobierz.mjs",
+        "wynik": ["public/data/karta.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "Warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-25",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-zapotrzebowanie",
+      "uwagi": "Jednostka MW – wniosek OSIRIS, nie opis PSE."
+    },
+    {
+      "id": "pse-moce-przylaczeniowe",
+      "nazwa": "PSE – Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej (PDF)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE), Departament Rozwoju Systemu",
+      "adresy": {
+        "strona": "https://www.pse.pl/obszary-dzialalnosci/krajowy-system-elektroenergetyczny/informacja-o-dostepnosci-mocy-przylaczeniowej",
+        "plik": "https://www.pse.pl/documents/20182/51490/informacja_o_dostepnosci_mocy_przylaczeniowej_do_sieci_przesylowej.pdf/81835e70-c6bb-4ed1-8154-1959a45b44f1"
+      },
+      "rodzaj": "plik",
+      "odczyt": {
+        "format": "pdf",
+        "sposob": "strona → link do PDF; tylko https://www.pse.pl (także po przekierowaniu), do 20 MB, nagłówek %PDF-, porównanie SHA-256; odczyt PDFKit",
+        "kiedy": "robot",
+        "skrypt": "scripts/pse-moce/robot.mjs",
+        "wynik": ["public/data/moce-pse.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "w dokumencie brak; prawdopodobnie warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "co tydzień – środa 05:17 UTC i czwartek 05:47 UTC (Robot OSIRIS) + ręcznie",
+      "ostatnia_wersja": {
+        "data": "2026-10-31",
+        "sha256": "e3612af437f862d071f299ff795081d4af15c2eb34b22dc5819e1ff8dd272555",
+        "last_modified": "2026-11-04 14:04 GMT"
+      },
+      "poziom_weryfikacji": 3,
+      "data_sprawdzenia": "2026-11-21",
+      "uzywane_w": ["strona", "robot"],
+      "zrodla_md": "pse-moce-przylaczeniowe",
+      "uwagi": "ostatnia_wersja.data = stan danych z dokumentu; last_modified – jak w ZRODLA.md (do minuty). Nowe dane tylko przez PR do akceptacji Ani."
+    },
+    {
+      "id": "pse-wykaz-rozdzielni",
+      "nazwa": "PSE – Wykaz rozdzielni na stacjach bez możliwości przyłączenia nowych obiektów (XLSX)",
+      "wydawca": "Polskie Sieci Elektroenergetyczne S.A. (PSE)",
+      "adresy": {
+        "strona": "https://www.pse.pl/dane-systemowe/praca-kse/informacje-ogolne/wykaz-obiektow-planowanych-do-przylaczenia",
+        "plik": "https://www.pse.pl/documents/20182/51490/20260204_Lista_rozdzielni-brak_mozliwosci_przylaczenia.xlsx"
+      },
+      "rodzaj": "plik",
+      "odczyt": {
+        "format": "xlsx",
+        "sposob": "plik pobierany ręcznie i podawany skryptowi (--plik, --url); skrypt sam się nie łączy; XLSX czytany wbudowanym zlib",
+        "kiedy": "recznie",
+        "skrypt": "scripts/pse-moce/rozdzielnie.mjs",
+        "wynik": ["public/data/rozdzielnie-pse.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "do potwierdzenia",
+        "nazwa": "w pliku brak; prawdopodobnie warunki ponownego wykorzystywania informacji z www.pse.pl",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "ręcznie; robot jeszcze nie sprawdza (BEZPIECZENSTWO.md → Do zrobienia)",
+      "ostatnia_wersja": {
+        "data": "2026-02-04",
+        "sha256": "5fb56e497860b7584734386122910e5d10deae750b21d4b0557dc70a970e1348",
+        "last_modified": "2026-02-04 09:26:46 GMT"
+      },
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-21",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "pse-wykaz-rozdzielni",
+      "uwagi": "26.11.2026 nowszej wersji brak (ZRODLA.md). Komentarza z arkusza nie przenosimy."
+    },
+    {
+      "id": "osm-linie-nn",
+      "nazwa": "OpenStreetMap – linie 220/400 kV (Overpass API)",
+      "wydawca": "OpenStreetMap contributors (serwer: overpass-api.de)",
+      "adresy": {
+        "api": "https://overpass-api.de/api/interpreter",
+        "dokumentacja": ["https://www.openstreetmap.org/copyright"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "POST z zapytaniem Overpass (treść w skrypcie), z nagłówkiem User-Agent",
+        "kiedy": "recznie",
+        "skrypt": "scripts/pobierz-linie.mjs",
+        "wynik": ["public/data/linie-nn.geojson"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "podana",
+        "nazwa": "Open Database License (ODbL) 1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/",
+        "cytat": "© OpenStreetMap contributors"
+      },
+      "warunki_url": "https://www.openstreetmap.org/copyright",
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "ręcznie, przy potrzebie",
+      "ostatnio_widziany": { "wartosc": "timestamp_osm_base 2026-11-19T10:15:41Z", "data": "2026-11-19" },
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-19",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "osm-linie-nn",
+      "uwagi": "Plik linie-nn.geojson jest na licencji ODbL. Wytyczne OSMF dot. podpisu – nieprzeczytane."
+    },
+    {
+      "id": "osm-lokalizacje-stacji",
+      "nazwa": "OpenStreetMap – lokalizacje stacji z mocą dla odbiorców (Overpass API)",
+      "wydawca": "OpenStreetMap contributors (serwer: overpass-api.de)",
+      "adresy": {
+        "api": "https://overpass-api.de/api/interpreter"
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "POST z zapytaniem o wskazane obiekty OSM (lista w scripts/pse-moce/lokalizacje.json)",
+        "kiedy": "recznie",
+        "skrypt": "scripts/pse-moce/pobierz-lokalizacje.mjs",
+        "wynik": ["scripts/pse-moce/lokalizacje.json", "public/data/moce-pse.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "podana",
+        "nazwa": "Open Database License (ODbL) 1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/",
+        "cytat": "© OpenStreetMap contributors"
+      },
+      "warunki_url": "https://www.openstreetmap.org/copyright",
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "ręcznie, przy nowych stacjach od Robota OSIRIS",
+      "ostatnio_widziany": { "wartosc": "timestamp_osm_base 2026-11-21T07:33:06Z", "data": "2026-11-21" },
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-21",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "osm-lokalizacje-stacji",
+      "uwagi": "Wybór miejsc – Claude, do sprawdzenia przez Anię (ZRODLA.md)."
+    },
+    {
+      "id": "nasa-gibs-kopia-globusa",
+      "nazwa": "NASA GIBS – kafelki VIIRS Black Marble 2016, przybliżenia 0–3 (kopia u nas)",
+      "wydawca": "NASA Global Imagery Browse Services (GIBS)",
+      "adresy": {
+        "api": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8",
+        "dokumentacja": ["https://nasa-gibs.github.io/gibs-api-docs/access-basics/"]
+      },
+      "rodzaj": "kafelki",
+      "odczyt": {
+        "format": "png",
+        "sposob": "85 kafelków {z}/{y}/{x}.png; sprawdza kod 200, typ image/png i nagłówek PNG; --sprawdz porównuje sumy bez sieci",
+        "kiedy": "recznie",
+        "skrypt": "scripts/pobierz-kafelki-globusa.mjs",
+        "wynik": ["public/kafelki/black-marble-2016/"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "podana",
+        "nazwa": "NASA Earthdata – Data Use and Citation Guidance (materiały bez ograniczeń, podać NASA jako źródło, bez sugerowania poparcia)",
+        "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+        "cytat": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)."
+      },
+      "warunki_url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "jednorazowo (warstwa nieaktualizowana)",
+      "ostatnia_wersja": {
+        "data": "2026-11-21",
+        "sha256": null,
+        "last_modified": null
+      },
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-21",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "nasa-gibs-kopia-globusa",
+      "uwagi": "SHA-256 każdego kafelka w public/kafelki/black-marble-2016/sumy-sha256.txt (stąd sha256: null). Kafelki Blue Marble i Black Marble od przybliżenia 4 pobiera przeglądarka widza (src/main.js) – karty w następnym etapie."
+    },
+    {
+      "id": "emodnet-farmy",
+      "nazwa": "EMODnet Human Activities – morskie farmy wiatrowe (WFS emodnet:windfarms)",
+      "wydawca": "EMODnet Human Activities; twórca danych: CETMAR",
+      "adresy": {
+        "api": "https://ows.emodnet-humanactivities.eu/wfs",
+        "dokumentacja": ["https://emodnet.ec.europa.eu/geonetwork/srv/api/records/8201070b-4b0b-4d54-8910-abcea5dce57f"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "geojson",
+        "sposob": "WFS GetFeature, typeName=emodnet:windfarms, bbox 14,0–19,8°E, 53,9–55,9°N; tylko country = Poland",
+        "kiedy": "recznie",
+        "skrypt": "scripts/pobierz-farmy.mjs",
+        "wynik": ["public/data/farmy-baltyk.geojson"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "podana",
+        "nazwa": "Creative Commons CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "cytat": "This data was downloaded from the EMODnet Portal (https://emodnet.ec.europa.eu/en/). The data originator is CETMAR."
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie sprawdzono" },
+      "czestotliwosc": "ręcznie; zbiór aktualizowany raz w roku",
+      "ostatnio_widziany": { "wartosc": "EMODnet_HA_Energy_WindFarms_20260710", "data": "2026-07-10" },
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-11-18",
+      "uzywane_w": ["strona"],
+      "zrodla_md": "emodnet-farmy",
+      "uwagi": "Porównanie z wykazem MKiŚ i uzupełnienia (URE, Baltic Power) – we wpisie w ZRODLA.md."
+    },
+    {
+      "id": "github-przebiegi-robota",
+      "nazwa": "GitHub API – przebiegi workflow Robota OSIRIS (data ostatniego potwierdzenia)",
+      "wydawca": "GitHub",
+      "adresy": {
+        "api": "https://api.github.com/repos/duchowablondyna-sketch/osiris-ania-rafael/actions/workflows/robot-osiris-pse.yml/runs"
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "publiczne API bez tokena: przebiegi workflow i ich zadania",
+        "kiedy": "budowanie",
+        "skrypt": "scripts/pse-moce/sprawdzono.mjs",
+        "wynik": ["public/data/moce-pse-sprawdzono.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "nie dotyczy",
+        "nazwa": "metadane przebiegów naszego repo",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie dotyczy (API)" },
+      "czestotliwosc": "przy każdym budowaniu strony",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": null,
+      "data_sprawdzenia": null,
+      "uzywane_w": ["strona"],
+      "zrodla_md": null,
+      "uwagi": "Brak wpisu w ZRODLA.md – opis w BEZPIECZENSTWO.md (sekcja „Robot OSIRIS”). Na stronie: „sprawdzono automatycznie”."
+    },
+    {
+      "id": "source-karta-zapas",
+      "nazwa": "SOURCE – poprzednia Karta Polski z gotowej strony (zapas przy błędzie PSE)",
+      "wydawca": "SOURCE (nasza strona)",
+      "adresy": {
+        "plik": "https://energysourcemap.com/data/karta.json"
+      },
+      "rodzaj": "wlasne",
+      "odczyt": {
+        "format": "json",
+        "sposob": "tylko ten adres, redirect: error, sprawdza typ JSON",
+        "kiedy": "zapas",
+        "skrypt": "scripts/karta/pobierz.mjs",
+        "wynik": ["public/data/karta.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "nie dotyczy",
+        "nazwa": "nasz plik (dane PSE wg karty pse-miks-paliw)",
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": null, "sprawdzono": null, "wniosek": "nie dotyczy (nasz serwer)" },
+      "czestotliwosc": "tylko gdy nowe dane PSE nie przejdą sprawdzianu albo PSE nie odpowie",
+      "ostatnia_wersja": null,
+      "poziom_weryfikacji": null,
+      "data_sprawdzenia": null,
+      "uzywane_w": ["strona"],
+      "zrodla_md": null,
+      "uwagi": "Brak osobnego wpisu w ZRODLA.md – opis w zdaniu „Sprawdzian przy każdym pobraniu” wpisu pse-miks-paliw. Domena od 27.11.2026."
+    },
+    {
+      "id": "sejm-api",
+      "nazwa": "API Sejmu RP – prace Sejmu (procesy legislacyjne, druki, posiedzenia)",
+      "wydawca": "do potwierdzenia (strona API podaje kontakt do Kancelarii Sejmu)",
+      "adresy": {
+        "api": "https://api.sejm.gov.pl/sejm/term10",
+        "dokumentacja": ["https://api.sejm.gov.pl/sejm.html", "https://api.sejm.gov.pl/sejm/openapi/"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "/processes z modifiedSince (data i godzina), limit, offset; sortowanie po lastModified – do potwierdzenia (opis ze streszczenia); /prints – bez filtra dat",
+        "kiedy": "robot",
+        "skrypt": null,
+        "wynik": null,
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "nie podana",
+        "nazwa": null,
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": "https://api.sejm.gov.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-agent: * / Allow: /" },
+      "czestotliwosc": "do ustalenia w kroku 3 (robot)",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 0,
+      "data_sprawdzenia": "2026-12-02",
+      "uzywane_w": ["robot"],
+      "zrodla_md": "sejm-api",
+      "uwagi": "Dokumentacja przeczytana częściowo (część w streszczeniu); poziom 1 dopiero po przeczytaniu w całości części /processes – przed krokiem 3 (robot). Bez klucza API; limitów zapytań nie podano. Obecna kadencja wg dokumentacji: term10."
+    },
+    {
+      "id": "eli",
+      "nazwa": "ELI – akty prawne: Dziennik Ustaw (DU) i Monitor Polski (MP)",
+      "wydawca": "do potwierdzenia (API pod api.sejm.gov.pl; wydawca dzienników urzędowych – do potwierdzenia)",
+      "adresy": {
+        "api": "https://api.sejm.gov.pl/eli",
+        "dokumentacja": ["https://api.sejm.gov.pl/eli_pl.html", "https://api.sejm.gov.pl/eli/openapi/"]
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "/eli/changes/acts?since=RRRR-MM-DDTHH:mm:ss (zmienione akty, sortowane po dacie zmiany, maks. 500); metadane /eli/acts/{DU|MP}/{rok}/{pozycja}; tekst …/text.pdf i …/text.html; filtr energetyki – po tytule i słowach kluczowych (/eli/keywords)",
+        "kiedy": "robot",
+        "skrypt": null,
+        "wynik": null,
+        "wydawcy": ["DU", "MP"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "nie podana",
+        "nazwa": null,
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": "https://api.sejm.gov.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-agent: * / Allow: /; isap.sejm.gov.pl – Disallow: / dla robotów innych niż Googlebot i Nekstbot (tylko API, nie strony ISAP)" },
+      "czestotliwosc": "do ustalenia w kroku 3 (robot)",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-12-02",
+      "uzywane_w": ["robot"],
+      "zrodla_md": "eli",
+      "uwagi": "Opis OpenAPI ELI przeczytany w całości; eli_pl.html – częściowo. Bez klucza API; limitów zapytań nie podano. Kategorii „energetyka” brak."
+    },
+    {
+      "id": "me-aktualnosci",
+      "nazwa": "Ministerstwo Energii – aktualności (gov.pl)",
+      "wydawca": "Ministerstwo Energii",
+      "adresy": {
+        "strona": "https://www.gov.pl/web/energia/aktualnosci"
+      },
+      "rodzaj": "strona",
+      "odczyt": {
+        "format": "html",
+        "sposob": "spis wpisów (data DD.MM.RRRR, tytuł z linkiem, krótki opis), 10 na stronę, kolejne strony ?page=N&size=10",
+        "kiedy": "robot",
+        "skrypt": null,
+        "wynik": null,
+        "pomijaj": ["Maksymalna cena detaliczna paliw"]
+      },
+      "licencja": {
+        "status": "podana",
+        "nazwa": "teksty: CC BY-SA 4.0; zdjęcia i filmy: CC BY-NC-ND 4.0, o ile nie stwierdzono inaczej (stopka strony)",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "cytat": "Korzystanie przez użytkowników z materiałów urzędowych opublikowanych w serwisie Gov.pl nie wymaga zgody Ministra Cyfryzacji."
+      },
+      "warunki_url": "https://www.gov.pl/web/gov/prawa-autorskie",
+      "robots": { "url": "https://www.gov.pl/robots.txt", "sprawdzono": "2026-12-02", "wniosek": "User-Agent: * / Allow: /" },
+      "czestotliwosc": "do ustalenia w kroku 3 (robot)",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-12-02",
+      "uzywane_w": ["robot"],
+      "zrodla_md": "me-aktualnosci",
+      "uwagi": "RSS nie znaleziono; <head> strony niesprawdzony. API – brak linku. Cytat z gov.pl/web/gov/prawa-autorskie; licencje CC – ze stopki strony."
+    }
+  ]
+}
