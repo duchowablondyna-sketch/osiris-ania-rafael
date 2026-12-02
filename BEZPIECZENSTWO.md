@@ -75,6 +75,7 @@
 ## Strażnik Claude Code (`.claude/hooks/straznik.mjs`)
 - Rekurencyjne usuwanie (`rm -r`, `rm -rf` … w każdej postaci) – zawsze zablokowane. `git commit` i `git push` oraz zmiany w `.claude/` – tylko przez okno zgody Ani.
 - Test na sucho: `node scripts/testy-straznik.mjs` (część `npm run sprawdz`; przy niezgodnym przypadku kończy się kodem 1).
+- Znany fałszywy alarm: tekst rm z flagą r w opisie PR, wiadomości commita lub grep też jest blokowany – piszemy to słowami, nie obchodzimy strażnika.
 - Claude Code uruchamiamy zawsze w folderze repo (`cd ~/Projekty/osiris-ania-rafael && claude`) – inaczej strażnik nie działa.
 - **Przed pracą sprawdzić dół ekranu Claude Code: ma być „manual mode on”.** 2.12.2026 tryb auto był włączony na starcie sesji.
 
