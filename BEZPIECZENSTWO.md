@@ -127,6 +127,14 @@
 - **Push na `robot-dane` nie uruchamia żadnego workflow** („Sprawdzian PR” reaguje tylko na PR do `main`) – `branches-ignore` niepotrzebne (sprawdzone 2.12.2026 w plikach workflow).
 - **Ustawione przez Anię 2.12.2026:** GitHub ruleset `ochrona-robot-dane` – Active, target `robot-dane`, Restrict deletions + Block force pushes, bez wyjątków (bypass pusty). Nie zaznaczamy Restrict creations/updates – robot tworzy gałąź i dopisuje.
 
+## Historia cen RCE – skrypt ręczny (od 3.12.2026; E2, PR 1a)
+
+- **Co robi:** `scripts/rce-historia/pobierz.mjs --od RRRR-MM --do RRRR-MM` pobiera z API PSE kwadransowe ceny RCE miesiąc po miesiącu i zapisuje w `public/data/rce-historia.json` tylko średnie godzinowe i liczbę kwadransów z ceną ujemną (opis: ZRODLA.md, wpis `pse-rce` → „Historia godzinowa”). Uruchamiany **ręcznie** na komputerze; nie przy budowaniu strony i nie w GitHub Actions. Obliczenia bez sieci: `scripts/rce-historia/licz.mjs`; testy: `scripts/rce-historia/testy.mjs` (w `npm run sprawdz`).
+- **Połączenia:** tylko `https://api.raporty.pse.pl/api/rce-pln` – host i ścieżka sprawdzane przed każdym zapytaniem, także dla `nextLink`; przekierowania odrzucane. Jedno połączenie naraz, przerwa 2 s przed każdym zapytaniem, 30 s na zapytanie, odpowiedź do 5 MB, najwyżej 40 stron na miesiąc. User-Agent: `SOURCE-robot/0.1 (+https://energysourcemap.com)`. Bez sekretów, bez nowych pakietów.
+- **Błąd** (zły kod HTTP, niepoprawny JSON, brak listy `value`, obcy `nextLink`, za dużo stron, rekord spoza miesiąca): skrypt przerywa i nic nie zgaduje; miesiące zapisane wcześniej zostają (plik zapisywany po każdym miesiącu przez plik tymczasowy). Ponowne uruchomienie tego samego polecenia pomija miesiące pełne i dokańcza resztę.
+- **Doba niepełna albo błędny rekord** (zła liczba kwadransów, dziura, powtórka, cena nie liczbą): doba trafia na listę `brakujace` z powodem – bez uzupełniania.
+- **Strona się nie zmienia:** plik jeszcze nie jest używany (kalkulator – PR 2); budowanie strony nie łączy się z API historii.
+
 ## Połączenia przeglądarki widza z zewnętrznymi serwerami
 
 - Od etapu „Wygląd 1” (19.11.2026) przeglądarka widza pobiera kafelki tła satelitarnego z serwera NASA GIBS (`gibs.earthdata.nasa.gov`), więc NASA widzi adres IP odwiedzającego. Od etapu „Prąd nocą” (20.11.2026) dotyczy to obu teł: Blue Marble (Dzień) i VIIRS_Black_Marble (Noc). Od etapu „Strona tytułowa” (20.11.2026) do 21.11.2026 także strona tytułowa (/) pobierała kafelki Black Marble do globusa z NASA. **Od 21.11.2026 globus na stronie tytułowej korzysta z naszej kopii kafelków** (`public/kafelki/black-marble-2016`, przybliżenia 0–3, sumy SHA-256 obok) – strona tytułowa nie łączy już widza z NASA; połączenie z NASA zaczyna się dopiero na /mapa/. Dane PSE nadal są pobierane tylko przy budowaniu strony.
@@ -197,3 +205,4 @@
 - [ ] (2.12.2026) Overpass: robots.txt Disallow: /api/ vs wiki (»regular scripts«) – rozstrzygnąć przed kolejnym pobraniem linii/lokalizacji stacji (zasady FOSSGIS i karty `osm-*` w `zrodla/katalog.json`).
 - [ ] (2.12.2026) Osobny etap „stopka i podpis robota”: dosłowne zdanie podpisu EMODnet z metadanych („This data was downloaded from the EMODnet Portal … The data originator is CETMAR.”), link fixthemap przy OSM (wymóg FOSSGIS) i nowy User-Agent skryptów (SOURCE + adres strony zamiast `osiris-map-build/0.1`).
 - [ ] (2.12.2026) Robot źródeł: linki w dzienniku prowadzą do API (api.sejm.gov.pl) – dodać linki dla ludzi (eli.gov.pl, sejm.gov.pl) razem z kartami tych hostów; po kilku tygodniach przejrzeć fałszywe trafienia filtra (klimat, emisj, dystrybu, taryf).
+- [ ] (3.12.2026) Historia RCE – PR 1b (tygodniowy robot): robot ponownie sprawdza kilka poprzednich dób i przy różnicy pokazuje ją w opisie PR (nie nadpisuje po cichu).
