@@ -489,6 +489,123 @@ try {
   console.error(`✗ Serwer podglądu: ${blad.message}`);
   process.exit(1);
 }
+// Kalendarz energetyki – zakładka „Co się zmieni” (Etap K3, wariant 3 – decyzja Ani 3.12.2026). Sprawdza:
+// kalendarz.json NIE jest pobierany przy wejściu na mapę, tylko po otwarciu zakładki (raz); ramka „Terminy, które się
+// przesunęły” na górze (zaraz pod wstępem) i widoczna; 11 wpisów; bez przewijania w bok; na telefonie (do 640 px)
+// pola dotyku odnośników, znaczków „sprawdzone na oryginale” i linków źródeł min. 44 px; znaczek otwiera objaśnienie
+// (okienko C) także dotknięciem; każdy link: nowa karta + rel="noopener noreferrer"; w tekście bez „będzie/będą/will”.
+const KAL_WIDOKI = KALK_WIDOKI;
+async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
+  const bledy = [];
+  const odciete = new Set();
+  let zapytan = 0;
+  const telefon = viewport.width <= 640;
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce', hasTouch: telefon, isMobile: telefon });
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) {
+      odciete.add(adres.host);
+      return trasa.abort('blockedbyclient');
+    }
+    if (adres.pathname === '/data/kalendarz.json') zapytan++;
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  strona.on('console', (wiad) => {
+    if (wiad.type() !== 'error') return;
+    const tekst = wiad.text();
+    if (tekst.startsWith('Failed to load resource') || [...odciete].some((host) => tekst.includes(host))) return;
+    bledy.push(`console.error: ${tekst}`);
+  });
+  try {
+    await strona.goto(BAZA + sciezka, { waitUntil: 'load', timeout: 30_000 });
+    await strona.locator('canvas.maplibregl-canvas').waitFor({ state: 'visible', timeout: 15_000 });
+    await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    if (zapytan) bledy.push(`kalendarz.json pobrany przy wejściu na mapę (${zapytan}×)`);
+    await strona.locator('#karta > summary').click();
+    await strona.waitForTimeout(300);
+    if (zapytan) bledy.push(`kalendarz.json pobrany po rozwinięciu Karty, przed otwarciem zakładki (${zapytan}×)`);
+    await strona.locator('#zakladka-zmiany').click();
+    await strona.locator('#karta-kalendarz .kal-wpis').first().waitFor({ state: 'attached', timeout: 15_000 });
+    if (zapytan !== 1) bledy.push(`kalendarz.json pobrany ${zapytan}× po otwarciu zakładki (ma być 1×)`);
+    const stan = await strona.evaluate(() => {
+      const k = document.getElementById('karta-kalendarz');
+      const tresc = document.getElementById('karta-zmiany');
+      const ramka = k.querySelector('.kal-ramka');
+      const rT = tresc.getBoundingClientRect();
+      const rR = ramka?.getBoundingClientRect();
+      const linki = [...k.querySelectorAll('a')];
+      return {
+        wpisy: k.querySelectorAll('.kal-wpis').length,
+        kolejnosc: [...k.children].map((e) => e.className),
+        ramkaWidoczna: !!rR && rR.height > 0 && rR.top >= rT.top - 1 && rR.top < rT.bottom,
+        przesuniecia: k.querySelectorAll('.kal-ramka__lista li').length,
+        wBok: document.documentElement.scrollWidth > innerWidth || tresc.scrollWidth > tresc.clientWidth + 1,
+        zleLinki: linki.filter((a) => a.target !== '_blank' || !/\bnoopener\b/.test(a.rel) || !/\bnoreferrer\b/.test(a.rel)).map((a) => a.href),
+        linkow: linki.length,
+        tekst: k.textContent,
+        // PPEJ 2026 (M.P. 2026 poz. 977) sprawdziła Ania (poziom 3) – znaczek przy KAŻDYM jego wystąpieniu, także w przesunięciach.
+        // (link do PPEJ 2020 też zawiera „M.P. 2026 poz. 977” – „uchylona przez …” – dlatego bez „2020 poz. 946”).
+        ppejBezZnaczka: linki.filter((a) => a.textContent.includes('2026 poz. 977') && !a.textContent.includes('2020 poz. 946')).filter((a) => !a.closest('li, p').querySelector('.kal-sprawdzone')).length,
+        ppej: linki.filter((a) => a.textContent.includes('2026 poz. 977') && !a.textContent.includes('2020 poz. 946')).length,
+        etykiety: [...new Set([...k.querySelectorAll('.kal-zrodlo .zrodlo__etykieta')].map((e) => e.textContent))],
+      };
+    });
+    if (stan.wpisy !== 11) bledy.push(`wpisów: ${stan.wpisy} (ma być 11)`);
+    if (stan.kolejnosc[0] !== 'kal-wstep' || stan.kolejnosc[1] !== 'kal-ramka') bledy.push(`kolejność na górze: ${stan.kolejnosc.join(', ')}`);
+    if (!stan.ramkaWidoczna) bledy.push('ramki „Terminy, które się przesunęły” nie widać na górze zakładki');
+    if (stan.przesuniecia !== 4) bledy.push(`przesunięć w ramce: ${stan.przesuniecia} (ma być 4)`);
+    if (stan.wBok) bledy.push('przewijanie w bok');
+    if (stan.ppej !== 5 || stan.ppejBezZnaczka) bledy.push(`PPEJ 2026: ${stan.ppej} wystąpień (ma być 5: 2 linijki źródła + 3 kroki przesunięć), bez znaczka: ${stan.ppejBezZnaczka}`);
+    const etykieta = sciezka.startsWith('/en/') ? 'Document:' : 'Źródło';
+    if (stan.etykiety.join() !== etykieta) bledy.push(`etykieta źródła: ${stan.etykiety.join(', ')} (ma być „${etykieta}”)`);
+    if (!stan.linkow) bledy.push('brak linków do źródeł');
+    for (const a of stan.zleLinki) bledy.push(`link bez nowej karty / noopener noreferrer: ${a}`);
+    const zakazane = stan.tekst.match(/\bbędzie\b|\bbędą\b|\bwill\b/gi);
+    if (zakazane) bledy.push(`w tekście: ${[...new Set(zakazane)].join(', ')}`);
+    if (telefon) {
+      const male = await strona.evaluate(() => {
+        const k = document.getElementById('karta-kalendarz');
+        const wynik = [];
+        for (const e of k.querySelectorAll('.kal-odnosnik')) {
+          const r = e.getBoundingClientRect();
+          if (r.height < 44) wynik.push(`odnośnik ${r.height.toFixed(0)} px`);
+        }
+        for (const e of k.querySelectorAll('.kal-sprawdzone')) {
+          const s = getComputedStyle(e, '::before');
+          const r = e.getBoundingClientRect();
+          if (parseFloat(s.height) < 44 || Math.max(parseFloat(s.width), r.width) < 44) wynik.push(`znaczek ${s.width}×${s.height}`);
+        }
+        for (const a of k.querySelectorAll('a')) {
+          for (const r of a.getClientRects()) if (r.height < 44) wynik.push(`link ${r.height.toFixed(0)} px: ${a.textContent.slice(0, 30)}`);
+        }
+        return wynik;
+      });
+      for (const m of [...new Set(male)].slice(0, 5)) bledy.push(`pole dotyku < 44 px: ${m}`);
+    }
+    // Znaczek „sprawdzone na oryginale” – objaśnienie w okienku C (dotknięcie na telefonie, kliknięcie na komputerze).
+    const znaczek = strona.locator('#karta-kalendarz .kal-sprawdzone').first();
+    await znaczek.scrollIntoViewIfNeeded();
+    if (telefon) await znaczek.tap();
+    else await znaczek.click();
+    const okienko = strona.locator('.okienko.okienko--przypiete');
+    try {
+      await okienko.waitFor({ state: 'visible', timeout: 5_000 });
+      const opis = sciezka.startsWith('/en/') ? 'Checked against the original' : 'Sprawdzone na oryginale';
+      if (!(await okienko.textContent()).includes(opis)) bledy.push('okienko po znaczku bez objaśnienia');
+    } catch {
+      bledy.push(`znaczek „sprawdzone na oryginale” nie otwiera objaśnienia (${telefon ? 'dotknięcie' : 'kliknięcie'})`);
+    }
+  } catch (blad) {
+    bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
+}
+
 let przegladarka;
 let czerwone = 0;
 try {
@@ -520,6 +637,14 @@ try {
     for (const b of bledy) console.log(`    ${b}`);
     if (bledy.length) czerwone++;
   }
+  for (const sciezka of ['/mapa/', '/en/map/']) {
+    for (const viewport of KAL_WIDOKI) {
+      const { bledy } = await sprawdzKalendarz(przegladarka, sciezka, viewport);
+      console.log(`${bledy.length ? '✗' : '✓'} kalend.  ${sciezka} ${viewport.width}×${viewport.height}  (11 wpisów, ramka przesunięć, dane po otwarciu)`);
+      for (const b of bledy) console.log(`    ${b}`);
+      if (bledy.length) czerwone++;
+    }
+  }
   for (const sciezka of ['/', '/en/']) {
     for (const viewport of OPIS_WIDOKI) {
       const { bledy, zapas } = await sprawdzOpis(przegladarka, sciezka, viewport);
@@ -534,7 +659,7 @@ try {
   serwer.kill();
 }
 
-const SPRAWDZEN = STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1);
+const SPRAWDZEN = STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length;
 if (czerwone) {
   console.error(`\nPrzeglądarka: ${czerwone} z ${SPRAWDZEN} sprawdzeń z błędem.`);
   process.exit(1);

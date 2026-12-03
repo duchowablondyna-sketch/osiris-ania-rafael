@@ -231,6 +231,12 @@ function pokaz(karta, rce) {
   $('karta-sprawdzian').textContent = k.metodologia.sprawdzian ?? t('wspolne.brak_danych');
 }
 
+// Kalendarz energetyki („Co się zmieni”): moduł i dane dopiero przy pierwszym otwarciu zakładki (Etap K3).
+let kalendarz = null;
+function otworzKalendarz() {
+  kalendarz ??= import('./kalendarz.js').then((m) => m.pokazKalendarz($('karta-kalendarz'), () => okienkaKarty));
+}
+
 // Zakładki (wzorzec WAI-ARIA „Tabs”): kliknięcie albo strzałki ←/→, Home, End; aktywna zakładka ma tabindex 0.
 function zakladki() {
   const lista = [...document.querySelectorAll('.karta [role="tab"]')];
@@ -241,6 +247,7 @@ function zakladki() {
       z.tabIndex = wybrana ? 0 : -1;
       $(z.getAttribute('aria-controls')).hidden = !wybrana;
     }
+    if (zakladka.id === 'zakladka-zmiany') otworzKalendarz();
     if (fokus) zakladka.focus();
   }
   for (const z of lista) {
