@@ -1,6 +1,6 @@
 name: Robot źródeł – Sejm, ELI, Ministerstwo Energii
 
-# Automatyzacja krok 3 (decyzje Ani 2.12.2026). Zwykły skrypt bez AI: raz dziennie sprawdza API Sejmu (procesy),
+# Automatyzacja krok 3 (decyzje Ani 2.12.2026). Zwykły skrypt bez AI: codziennie (dwa terminy) sprawdza API Sejmu (procesy),
 # ELI (Dziennik Ustaw i Monitor Polski) i aktualności Ministerstwa Energii, a sprawy energetyczne dopisuje
 # do dziennika na gałęzi robot-dane. Nie pisze na main, nie otwiera PR i nigdy nic nie scala.
 # Bez sekretów (źródła są publiczne). Opis i kroki dla Ani: BEZPIECZENSTWO.md → „Robot źródeł”.
@@ -9,6 +9,10 @@ on:
     # 04:23 UTC = 05:23 zimą, 06:23 latem czasu polskiego. Minuta nieokrągła – GitHub mniej opóźnia.
     # Zgubiony przebieg nie szkodzi: następny pyta od ostatnio widzianej zmiany.
     - cron: "23 4 * * *"
+    # Drugi termin (decyzja Ani 3.12.2026 – GitHub opuścił przebieg 04:23 UTC 3.12): 09:53 UTC = 10:53 zimą, 11:53 latem.
+    # Gdy oba się odbędą, drugi bez nowości niczego nie zapisuje (reguła w zapisz.mjs → trzebaZapisac);
+    # concurrency niżej – dwa przebiegi nigdy naraz, drugi czyta stan zapisany przez pierwszy.
+    - cron: "53 9 * * *"
   workflow_dispatch:
     inputs:
       tryb:
@@ -127,7 +131,9 @@ jobs:
           if git -C dane diff --cached --quiet; then
             echo "Nic do zapisania."
           else
-            git -C dane commit -q -m "[Robot źródeł] Dziennik $(date -u +%Y-%m-%d)"
+            # [CF-Pages-Skip] na początku wiadomości – Cloudflare Pages nie buduje podglądu z tego commita
+            # (na robot-dane nie ma strony). Dokumentacja Cloudflare, „Skipping a build via a commit message”.
+            git -C dane commit -q -m "[CF-Pages-Skip] [Robot źródeł] Dziennik $(date -u +%Y-%m-%d)"
             git -C dane push origin HEAD:refs/heads/robot-dane
           fi
 

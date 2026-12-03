@@ -13,7 +13,7 @@ import { ocen, HASLA_ELI, POMIJAJ } from './filtr.mjs';
 import { utworzPobieranie, BladZrodla, USER_AGENT, HOSTY } from './pobierz.mjs';
 import { czytajListeMe, czasWarszawa, odKiedy, odkoduj } from './zrodla.mjs';
 import { przebieg, nowyStan, podsumowanie, bezpiecznie } from './robot.mjs';
-import { zapiszDziennik, doZgloszenia, NAGLOWEK, tytulIssue } from './zapisz.mjs';
+import { zapiszDziennik, doZgloszenia, NAGLOWEK, tytulIssue, trzebaZapisac, stanBezGodzin } from './zapisz.mjs';
 
 const TU = fileURLToPath(new URL('.', import.meta.url));
 const REPO = join(TU, '..', '..');
@@ -273,22 +273,108 @@ test('podsumowanie: tekst z zewnątrz bez znaczników markdown; w próbie – li
 
 // ── Zapis na robot-dane i issue ──────────────────────────────────────────────────────────────────────
 
-test('zapis: dziennik miesiąca z nagłówkiem (źródła i licencje), stan, README; drugi zapis dopisuje', async () => {
-  const w = await przebieg({ stan: nowyStan(), teraz: TERAZ, pobierz: udawanySerwer().pobierz });
+// Folder wyniku robota (jak z robot.mjs), z którego czyta zapiszDziennik.
+function folderWyniku({ wpisy, stan, tryb = 'normalny' }) {
   const wynik = mkdtempSync(join(tmpdir(), 'robot-wynik-'));
+  writeFileSync(join(wynik, 'wynik.json'), JSON.stringify({ tryb, przebieg: stan.ostatni_przebieg, zrodla: [] }));
+  writeFileSync(join(wynik, 'wpisy.json'), JSON.stringify(wpisy));
+  writeFileSync(join(wynik, 'stan.json'), JSON.stringify(stan, null, 1));
+  return wynik;
+}
+const DZIENNIK = (dane) => join(dane, 'dziennik', '2026-12.jsonl');
+// Ten sam obiekt z polami w odwrotnej kolejności (na każdym poziomie) – do sprawdzenia, że liczy się treść, nie tekst.
+const odwrocPola = (x) => (x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.fromEntries(Object.entries(x).reverse().map(([k, v]) => [k, odwrocPola(v)]))
+  : x);
+
+test('zapis: dziennik miesiąca z nagłówkiem (źródła i licencje), stan, README; drugi zapis z innymi wpisami dopisuje na końcu, wcześniejsze linie nietknięte', async () => {
+  const w = await przebieg({ stan: nowyStan(), teraz: TERAZ, pobierz: udawanySerwer().pobierz });
   const dane = mkdtempSync(join(tmpdir(), 'robot-dane-'));
-  writeFileSync(join(wynik, 'wynik.json'), JSON.stringify({ tryb: 'normalny', przebieg: w.stan.ostatni_przebieg, zrodla: [] }));
-  writeFileSync(join(wynik, 'wpisy.json'), JSON.stringify(w.wpisy));
-  writeFileSync(join(wynik, 'stan.json'), JSON.stringify(w.stan));
-  zapiszDziennik({ wynik, dane });
-  zapiszDziennik({ wynik, dane });
-  const linie = readFileSync(join(dane, 'dziennik', '2026-12.jsonl'), 'utf-8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(zapiszDziennik({ wynik: folderWyniku(w), dane }).zapisane, true);
+  const przed = readFileSync(DZIENNIK(dane), 'utf-8');
+  const linie = przed.trim().split('\n').map((l) => JSON.parse(l));
   assert.deepEqual(linie[0], NAGLOWEK);
   assert.deepEqual(NAGLOWEK.zrodla.map((z) => z.licencja), ['nie podana', 'nie podana', 'teksty gov.pl: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)']);
-  assert.equal(linie.length, 1 + 2 * w.wpisy.length);
+  assert.equal(linie.length, 1 + w.wpisy.length);
   assert.ok(existsSync(join(dane, 'stan.json')) && existsSync(join(dane, 'README.md')));
-  writeFileSync(join(wynik, 'wynik.json'), JSON.stringify({ tryb: 'proba', przebieg: w.stan.ostatni_przebieg, zrodla: [] }));
-  assert.throws(() => zapiszDziennik({ wynik, dane }), /tryb próba/);
+  // Drugi zapis – inne wpisy (przykład testowy): dopisane na końcu, początek pliku bez zmian
+  const inne = [{ data: '2026-12-02', zrodlo: 'sejm-api', tytul: 'PRZYKŁAD TESTOWY: o energetyce', link: 'https://api.sejm.gov.pl/sejm/term10/processes/T7', status: 'nowy', filtr: 'tytuł: energ' }];
+  zapiszDziennik({ wynik: folderWyniku({ wpisy: inne, stan: w.stan }), dane });
+  const po = readFileSync(DZIENNIK(dane), 'utf-8');
+  assert.ok(po.startsWith(przed), 'wcześniejsze linie dziennika zmienione');
+  assert.deepEqual(po.slice(przed.length).trim().split('\n').map((l) => JSON.parse(l)), inne);
+  // Tryb próba – bez zmian: nic nie zapisuje
+  assert.throws(() => zapiszDziennik({ wynik: folderWyniku({ wpisy: inne, stan: w.stan, tryb: 'proba' }), dane }), /tryb próba/);
+  assert.equal(readFileSync(DZIENNIK(dane), 'utf-8'), po);
+});
+
+test('reguła zapisu: bez wpisów i ze stanem różnym tylko godzinami i kolejnością pól → żaden plik nie jest ruszany', async () => {
+  const w = await przebieg({ stan: nowyStan(), teraz: TERAZ, pobierz: udawanySerwer().pobierz });
+  const dane = mkdtempSync(join(tmpdir(), 'robot-dane-'));
+  zapiszDziennik({ wynik: folderWyniku(w), dane });
+  writeFileSync(join(dane, 'README.md'), 'stary README'); // gdyby zapis ruszył pliki, README zostałby nadpisany
+  const stanPrzed = readFileSync(join(dane, 'stan.json'), 'utf-8');
+  const dziennikPrzed = readFileSync(DZIENNIK(dane), 'utf-8');
+  const pozniej = odwrocPola(structuredClone(w.stan));
+  pozniej.ostatni_przebieg = '2026-12-02T09:53:00.000Z';
+  for (const s of Object.values(pozniej.zrodla)) s.ostatni_sukces = '2026-12-02T09:53:00.000Z';
+  assert.notEqual(JSON.stringify(pozniej), JSON.stringify(w.stan)); // jako tekst – inne
+  const r = zapiszDziennik({ wynik: folderWyniku({ wpisy: [], stan: pozniej }), dane });
+  assert.equal(r.zapisane, false);
+  assert.equal(readFileSync(join(dane, 'README.md'), 'utf-8'), 'stary README');
+  assert.equal(readFileSync(join(dane, 'stan.json'), 'utf-8'), stanPrzed);
+  assert.equal(readFileSync(DZIENNIK(dane), 'utf-8'), dziennikPrzed);
+});
+
+test('reguła zapisu: licznik błędów, komunikat i „ostatnio widziany” – zapis; sama godzina błędu – bez zapisu; pierwszy raz – zapis', () => {
+  const stan = nowyStan();
+  stan.ostatni_przebieg = '2026-12-02T04:23:00.000Z';
+  const zmien = (f) => { const s = structuredClone(stan); f(s); return s; };
+  const bezWpisow = (nowy, poprzedni = stan) => trzebaZapisac({ wpisy: [], poprzedni, nowy });
+  // licznik błędów 0 → 1 (pierwszy błąd musi trafić na robot-dane, inaczej issue po 2 błędach nigdy nie powstanie)
+  const blad1 = zmien((s) => { s.zrodla.eli.bledy_z_rzedu = 1; s.zrodla.eli.ostatni_blad = { czas: '2026-12-02T04:23:00.000Z', komunikat: 'nie mogę odczytać: HTTP 500' }; });
+  assert.equal(bezWpisow(blad1), true);
+  // ten sam błąd, inna tylko godzina → bez zapisu
+  const tenSam = structuredClone(blad1);
+  tenSam.zrodla.eli.ostatni_blad.czas = '2026-12-02T09:53:00.000Z';
+  assert.equal(bezWpisow(tenSam, blad1), false);
+  // inny komunikat przy tym samym liczniku → zapis
+  const innyKomunikat = structuredClone(blad1);
+  innyKomunikat.zrodla.eli.ostatni_blad.komunikat = 'nie mogę odczytać: HTTP 503';
+  assert.equal(bezWpisow(innyKomunikat, blad1), true);
+  // błąd mija (licznik 1 → 0) → zapis
+  assert.equal(bezWpisow(stan, blad1), true);
+  // przesunięcie „ostatnio widziany” bez wpisów → zapis
+  assert.equal(bezWpisow(zmien((s) => { s.zrodla['sejm-api'].ostatnio_widziany = '2026-12-02T08:00:00'; })), true);
+  // pierwszy przebieg (brak poprzedniego stanu) → zapis
+  assert.equal(trzebaZapisac({ wpisy: [], poprzedni: null, nowy: stan }), true);
+  // stanBezGodzin nie zmienia podanego stanu
+  stanBezGodzin(blad1);
+  assert.equal(blad1.zrodla.eli.ostatni_blad.czas, '2026-12-02T04:23:00.000Z');
+});
+
+test('drugi przebieg tego samego dnia: bez nowości – nic do zapisu; z jedną nową zmianą – jedna nowa linia, bez powtórek', async () => {
+  const dane = mkdtempSync(join(tmpdir(), 'robot-dane-'));
+  const rano = await przebieg({ stan: null, teraz: TERAZ, pobierz: udawanySerwer().pobierz });
+  zapiszDziennik({ wynik: folderWyniku(rano), dane });
+  const przed = readFileSync(DZIENNIK(dane), 'utf-8');
+  const stanRano = JSON.parse(readFileSync(join(dane, 'stan.json'), 'utf-8'));
+  const POLUDNIE = new Date('2026-12-02T09:53:00Z');
+  // te same dane → nic
+  const bez = await przebieg({ stan: stanRano, teraz: POLUDNIE, pobierz: udawanySerwer().pobierz });
+  assert.equal(bez.wpisy.length, 0);
+  assert.equal(zapiszDziennik({ wynik: folderWyniku(bez), dane }).zapisane, false);
+  assert.equal(readFileSync(DZIENNIK(dane), 'utf-8'), przed);
+  // jedna nowa zmiana w Sejmie (przykład testowy T3) → dokładnie jedna nowa linia
+  const T3 = { number: 'T3', title: 'PRZYKŁAD TESTOWY: Rządowy projekt ustawy o magazynach energii elektrycznej', changeDate: '2026-12-02T09:00:00', processStartDate: '2026-12-01' };
+  const nowa = await przebieg({ stan: stanRano, teraz: POLUDNIE, pobierz: udawanySerwer({ sejm: [[...SEJM_STRONA_1, T3], []] }).pobierz });
+  assert.deepEqual(nowa.wpisy.map((x) => x.link), ['https://api.sejm.gov.pl/sejm/term10/processes/T3']);
+  zapiszDziennik({ wynik: folderWyniku(nowa), dane });
+  const po = readFileSync(DZIENNIK(dane), 'utf-8');
+  assert.ok(po.startsWith(przed));
+  const linki = po.trim().split('\n').slice(1).map((l) => JSON.parse(l).link);
+  assert.equal(linki.length, new Set(linki).size, 'powtórzony wpis w dzienniku');
+  assert.equal(linki.length, rano.wpisy.length + 1);
 });
 
 test('issue: po 2 błędach z rzędu, tylko gdy nie ma otwartego o tym samym tytule', () => {
@@ -320,5 +406,10 @@ test('workflow: permissions: {} na górze, „Czytaj” bez uprawnień, jedyny p
   assert.doesNotMatch(yml, /secrets\./, 'robot nie używa sekretów');
   assert.doesNotMatch(yml, /--force|\+HEAD|merge/i, 'bez force-push i scalania');
   for (const l of linie.filter((x) => /^\s*(?:-\s+)?uses:/.test(x))) assert.match(l, /@[0-9a-f]{40} # v/, `akcja nieprzypięta: ${l.trim()}`);
-  assert.match(yml, /cron: "23 4 \* \* \*"/);
+  // Dwa terminy (decyzja Ani 3.12.2026) i concurrency – dwa przebiegi nigdy naraz
+  assert.deepEqual(linie.filter((l) => /^\s*- cron:/.test(l)).map((l) => l.trim()), ['- cron: "23 4 * * *"', '- cron: "53 9 * * *"']);
+  assert.match(yml, /\nconcurrency:\n  group: robot-zrodla\n  cancel-in-progress: false\n/);
+  // Wiadomość commita zaczyna się od [CF-Pages-Skip] – Cloudflare Pages nie buduje podglądu z robot-dane
+  const commity = linie.filter((l) => /\bgit\b.*\bcommit\b/.test(l) && !l.trim().startsWith('#'));
+  assert.deepEqual(commity.map((l) => l.trim()), ['git -C dane commit -q -m "[CF-Pages-Skip] [Robot źródeł] Dziennik $(date -u +%Y-%m-%d)"']);
 });

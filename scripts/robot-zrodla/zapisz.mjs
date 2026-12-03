@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } fr
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { BLEDY_DO_ISSUE } from './robot.mjs';
 
 export const NAGLOWEK = {
@@ -52,10 +53,36 @@ Karty źródeł: \`zrodla/katalog.json\`, opis: \`ZRODLA.md\`, bezpieczeństwo: 
 
 const czytaj = (plik) => JSON.parse(readFileSync(plik, 'utf-8'));
 
+// Stan bez samych godzin przebiegu – te zmieniają się zawsze i same nie są powodem do zapisu.
+export function stanBezGodzin(stan) {
+  const s = structuredClone(stan);
+  delete s.ostatni_przebieg;
+  for (const z of Object.values(s.zrodla ?? {})) {
+    delete z.ostatni_sukces;
+    if (z.ostatni_blad && typeof z.ostatni_blad === 'object') delete z.ostatni_blad.czas;
+  }
+  return s;
+}
+
+// Reguła zapisu (decyzja Ani 3.12.2026): zapisujemy, gdy są wpisy do dziennika ALBO stan – porównany jako dane
+// (sparsowany JSON, kolejność pól bez znaczenia), bez godzin – się zmienił: licznik i komunikat błędu,
+// „ostatnio widziany”, pamięć widzianych zmian. Brak poprzedniego stanu (pierwszy przebieg) – zapis.
+// Drugi przebieg tego samego dnia bez nowości niczego nie zapisuje (bez commita).
+export function trzebaZapisac({ wpisy, poprzedni, nowy }) {
+  if (wpisy.length) return true;
+  if (!poprzedni) return true;
+  return !isDeepStrictEqual(stanBezGodzin(poprzedni), stanBezGodzin(nowy));
+}
+
 export function zapiszDziennik({ wynik: folderWyniku, dane }) {
   const wynik = czytaj(join(folderWyniku, 'wynik.json'));
   if (wynik.tryb === 'proba') throw new Error('tryb próba – nic nie zapisuję');
   const wpisy = czytaj(join(folderWyniku, 'wpisy.json'));
+  const stanPlik = join(dane, 'stan.json');
+  const poprzedni = existsSync(stanPlik) ? czytaj(stanPlik) : null;
+  const nowy = czytaj(join(folderWyniku, 'stan.json'));
+  // Bez zmian – nie ruszamy żadnego pliku; workflow widzi pusty diff („Nic do zapisania.”) i nie robi commita.
+  if (!trzebaZapisac({ wpisy, poprzedni, nowy })) return { plik: null, dopisane: 0, zapisane: false };
   const miesiac = wynik.przebieg.slice(0, 7);
   mkdirSync(join(dane, 'dziennik'), { recursive: true });
   const plik = join(dane, 'dziennik', `${miesiac}.jsonl`);
@@ -63,7 +90,7 @@ export function zapiszDziennik({ wynik: folderWyniku, dane }) {
   if (wpisy.length) appendFileSync(plik, wpisy.map((w) => JSON.stringify(w)).join('\n') + '\n');
   writeFileSync(join(dane, 'stan.json'), readFileSync(join(folderWyniku, 'stan.json')));
   writeFileSync(join(dane, 'README.md'), README);
-  return { plik, dopisane: wpisy.length };
+  return { plik, dopisane: wpisy.length, zapisane: true };
 }
 
 export const tytulIssue = (id) => `[Robot źródeł] Problem z danymi: ${id}`;
@@ -96,8 +123,10 @@ function main() {
     options: { wynik: { type: 'string' }, dane: { type: 'string' }, otwarte: { type: 'string' }, przebieg: { type: 'string' }, wyjscie: { type: 'string' } },
   });
   if (polecenie === 'dziennik' && a.wynik && a.dane) {
-    const { plik, dopisane } = zapiszDziennik(a);
-    console.log(`Dziennik: ${plik} (+${dopisane} wpisów), stan.json, README.md`);
+    const { plik, dopisane, zapisane } = zapiszDziennik(a);
+    console.log(zapisane
+      ? `Dziennik: ${plik} (+${dopisane} wpisów), stan.json, README.md`
+      : 'Bez nowych wpisów i bez zmian stanu (poza godzinami) – nic nie zapisuję.');
   } else if (polecenie === 'zgloszenia' && a.wynik && a.otwarte && a.przebieg && a.wyjscie) {
     const lista = doZgloszenia({
       wynik: czytaj(join(a.wynik, 'wynik.json')),
