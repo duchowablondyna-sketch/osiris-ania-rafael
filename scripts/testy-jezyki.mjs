@@ -29,6 +29,8 @@ const NAZWY_WLASNE = [
   'Rynkowa cena energii elektrycznej',
   'Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej',
   'Wykaz rozdzielni na stacjach bez możliwości przyłączenia nowych obiektów',
+  // Zdanie z warunków PSE (BIP) – wymagany podpis, w oryginale (lang="pl"), a obok nasze tłumaczenie (decyzja Ani 3.12.2026).
+  'Informacja została przetworzona w całości lub w części.',
 ];
 const bezNazwWlasnych = (s) => NAZWY_WLASNE.reduce((w, n) => w.replaceAll(n, ''), s);
 

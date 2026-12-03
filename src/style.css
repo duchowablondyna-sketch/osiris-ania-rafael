@@ -2523,3 +2523,144 @@ button.panel-moce__nazwa:hover {
     font-size: 1rem; /* przycisk powrotu na telefonie trochę mniejszy niż na komputerze (decyzja Ani 26.11.2026) */
   }
 }
+
+/* ── Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW
+   potrzebujesz?”, w tym samym stylu (ramka, nagłówek jak etykieta E1, pola, opisy). Bez zwijania.
+   Kolor turkusowy zostaje tylko dla wolnej mocy – komunikaty kalkulatora w kolorze tekstu. ── */
+.kalkulator {
+  margin: 10px 0 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 8px;
+}
+
+.kalkulator__tytul {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--tekst);
+}
+
+.kalkulator__godzina:focus-visible,
+.kalkulator__wybor input:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.kalkulator__formularz {
+  margin-top: 4px;
+}
+
+.kalkulator__grupa {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.kalkulator__grupa legend {
+  padding: 0;
+}
+
+.kalkulator__wybor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--tekst);
+}
+
+.kalkulator__wybor input[type='radio'] {
+  margin: 0;
+  accent-color: var(--zloto);
+}
+
+.kalkulator__od-do label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.kalkulator__godzina {
+  padding: 2px 4px;
+  font: inherit;
+  color: var(--tekst);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--tekst-pomocniczy);
+  border-radius: 6px;
+}
+
+.kalkulator__godzina option {
+  color: #000;
+}
+
+.kalkulator__status {
+  color: var(--tekst);
+}
+
+.kalkulator__wynik {
+  margin-top: 10px;
+  color: var(--tekst);
+}
+
+.kalkulator__wynik p {
+  margin: 6px 0 0;
+}
+
+.kalkulator__koszt strong {
+  font-size: 1.125rem;
+  color: var(--zloto);
+}
+
+.kalkulator__zakres,
+.kalkulator__brakujace {
+  font-size: 0.6875rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.kalkulator__brakujace {
+  color: var(--ostrzezenie);
+}
+
+.kalkulator__podtytul {
+  font-weight: 600;
+}
+
+.kalkulator__godziny {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kalkulator__znacznik {
+  color: var(--zloto);
+}
+
+.kalkulator__objasnienie,
+.kalkulator__zrodlo {
+  margin: 10px 0 0;
+  font-size: 0.6875rem;
+  color: var(--tekst-pomocniczy);
+}
+
+@media (max-width: 640px) {
+  /* Przełączniki i listy godzin – pole dotyku min. 44 px; czcionka list 16 px (iPhone). */
+  .kalkulator__wybor {
+    min-height: 44px;
+  }
+
+  .kalkulator__od-do label {
+    min-height: 44px;
+  }
+
+  .kalkulator__wybor input[type='radio'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .kalkulator__godzina {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

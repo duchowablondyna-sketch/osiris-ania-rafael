@@ -12,6 +12,7 @@ import { czytajMw, filtrujStacje, najwiekszaMoc, terminPlanu, szukajStacjiPse, w
 import { dodajOsdPge } from './osd-pge.js';
 import { dodajOsdEnerga } from './osd-energa.js';
 import { narzedziaGdzie } from './gdzie-narzedzia.js';
+import { kalkulatorRce } from './kalkulator-rce.js';
 
 export const KOLOR_MOCY = '#2DD4BF';
 const KOSMOS = '#05070D';
@@ -176,6 +177,8 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka }) 
   // F2.1: grupy stacji 110 kV PGE w tej samej zakładce (src/osd-pge.js) – własne dane, działa też bez danych PSE.
   // Narzędzia „Gdzie” (27.11.2026): pole MW i pole nazwy dla wszystkich operatorów + podsumowanie (src/gdzie-narzedzia.js).
   // Operatorzy dołączają przez narzedzia.dodaj(…) – PSE niżej (przy filtrze E1), PGE i Energa tutaj.
+  // Kalkulator kosztu energii po RCE (E2, PR 2) – zawsze otwarta ramka pod narzędziami; własne dane, pobierane przy pierwszym użyciu.
+  kalkulatorRce();
   const narzedzia = narzedziaGdzie({ formatMw: (x) => formatMwTwarda(x) });
   const odswiezNarzedzia = () => narzedzia.odswiez();
   const osdPge = dodajOsdPge({ okienka, linijkaZrodla, poZaladowaniu: odswiezNarzedzia });
