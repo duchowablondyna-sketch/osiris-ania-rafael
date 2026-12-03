@@ -448,6 +448,47 @@ export default {
   'gdzie.do_listy': 'przejdź do listy',
   'gdzie.dokladne': (nazwa, grup) => `Stacja o nazwie „${nazwa}” jest w ${grup} – mogą to być różne miejsca o tej samej nazwie.`,
   'gdzie.nie_sumujemy': 'Moc nie jest sumowana między operatorami ani grupami.',
+  // ── Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW potrzebujesz?”
+  // (bez zwijania, zmiana decyzji 3.12.2026). Kod: src/kalkulator-rce.js, obliczenia: src/kalkulator-rce-licz.js, dane: public/data/rce-historia.json.
+  // Zastrzeżenia – objaśnienie SOURCE, nie cytat PSE.
+  'kalk.tytul': 'Ile kosztowałaby energia po cenie RCE?',
+  'kalk.mw_etykieta': 'Średni pobór mocy (MW)',
+  'kalk.mw_podpowiedz': 'np. 5',
+  'kalk.mw_opis': 'Ile prądu firma pobiera średnio w wybranych godzinach. To nie jest moc przyłączeniowa z pola „Ile MW potrzebujesz?”.',
+  'kalk.godziny': 'Godziny',
+  'kalk.cala_doba': 'cała doba',
+  'kalk.od_do': 'od – do',
+  'kalk.od': 'od',
+  'kalk.do': 'do',
+  'kalk.godziny_opis': 'Gdy „od” jest później niż „do” – zmiana nocna przez północ, np. od 22 do 6.',
+  'kalk.dni': 'Dni',
+  'kalk.dni_wszystkie': 'wszystkie dni',
+  'kalk.dni_robocze': 'poniedziałek–piątek (święta liczone jak zwykłe dni)',
+  'kalk.okres': 'Okres',
+  'kalk.okres_30': 'ostatnie 30 dni',
+  'kalk.okres_12m': 'ostatnie 12 pełnych miesięcy',
+  'kalk.wczytywanie': 'Wczytywanie cen RCE…',
+  'kalk.blad_pliku': 'Nie udało się wczytać cen RCE – spróbuj później.',
+  'kalk.blad_godziny': 'Wybierz różne godziny „od” i „do”.',
+  'kalk.blad_brak_godzin': 'W wybranym okresie i dniach nie ma żadnej godziny z cenami.',
+  'kalk.kwota': (liczba, rzad) => `ok. ${liczba}${{ tys: ' tys.', mln: ' mln', mld: ' mld' }[rzad] ?? ''} zł`,
+  'kalk.koszt': 'Koszt energii po RCE:',
+  'kalk.zakres': (mwh, mw, godzin, od, doDoby) => `${mwh} MWh (${mw} MW × ${godzin} h) · doby ${od}–${doDoby}`,
+  'kalk.brakujace': (lista, policzone, razem) =>
+    `Brak cen PSE w pliku dla: ${lista} – te doby nie są liczone (wynik za ${policzone} z ${razem} dób).`,
+  'kalk.srednia': (cena, kwh) => `Średnia cena w wybranych godzinach: ${cena} zł/MWh (${kwh} zł/kWh)`,
+  'kalk.najtansze': 'Najtańsze godziny doby (średnio):',
+  'kalk.najdrozsze': 'Najdroższe godziny doby (średnio):',
+  'kalk.godzina': (od, doGodz, cena) => `${od}:00–${doGodz}:00 · ${cena} zł/MWh`,
+  'kalk.wybrana': 'w wybranych godzinach',
+  'kalk.godziny_dopisek': 'Ze wszystkich 24 godzin doby, w wybranym okresie i dniach.',
+  'kalk.ujemne': (n) => `Kwadranse z ceną ujemną w wybranych godzinach: ${n} (obniżają koszt).`,
+  'kalk.objasnienie':
+    'Objaśnienie SOURCE: to koszt energii po hurtowej cenie RCE, nie kwota z faktury. Nie obejmuje opłat sieciowych (dystrybucja, przesył), opłaty mocowej, OZE i kogeneracyjnej, akcyzy, VAT ani marży sprzedawcy. Ceny z przeszłości nie są prognozą. Ceny RCE bywają ujemne – wtedy obniżają wynik. Zakładamy stały pobór we wszystkich wybranych godzinach.',
+  // Linijka źródła przy wyniku: przed zdaniem PSE o przetworzeniu (z pliku danych, dosłownie) i po nim.
+  'kalk.zrodlo_przed': (pobrano) =>
+    `Ceny RCE: PSE S.A., raport „Rynkowa cena energii elektrycznej” (raporty.pse.pl), dane pobrane ${pobrano}.`,
+  'kalk.zrodlo_po': 'Średnie godzinowe i obliczenia: SOURCE.',
   'osd.tytul': 'Wolna moc dla odbiorców · PGE Dystrybucja 110\u00a0kV',
   'osd.stan': (data) => `stan na ${data}`,
   'osd.liczba_grup_aria': 'Liczba grup – wyjaśnienie',
@@ -671,6 +712,8 @@ export default {
     'Cena prądu (RCE): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">raport „Rynkowa cena energii elektrycznej”</a>, dane pobrane <span id="rce-pobrano">wczytywanie…</span>, przetworzone.',
   'stopka.odtworzenie':
     'Odtworzenie doby: PSE S.A., raporty his-wlk-cal i rce-pln, doba <span id="odtw-zrodlo-doba">wczytywanie…</span>, przetworzone.',
+  'stopka.kalkulator':
+    'Kalkulator kosztu energii (zakładka „Gdzie”): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">raport „Rynkowa cena energii elektrycznej”</a>, średnie godzinowe RCE z dób podanych przy wyniku, data pobrania – przy wyniku. Informacja została przetworzona w całości lub w części.',
   'stopka.prosumenci':
     'Moc paneli fotowoltaicznych prosumentów: Agencja Rynku Energii S.A., <a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">„Energetyka w liczbach”</a>, wykres „Prosumenci energii odnawialnej – moc zainstalowana”, stan na koniec września 2026, dane wstępne, odczyt 27.11.2026; Prezes URE, <a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">raport o mikroinstalacjach za 2025 r.</a> (art. 6a ustawy OZE, 25.03.2026), Tabela 3. Zaokrąglone do 1 MW.',
   'stopka.karta':

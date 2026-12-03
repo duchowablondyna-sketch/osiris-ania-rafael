@@ -244,6 +244,57 @@
               <p>{{szukaj.brak_osd}} <a class="szukaj-mw__do-osd" id="szukaj-mw-do-osd" href="#moce-osd">{{szukaj.brak_osd_link}}</a></p>
             </div>
           </div>
+          <!-- Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW potrzebujesz?”
+               (ramka E1 bez zmian), ten sam układ – nagłówek i od razu pola. Ceny (public/data/rce-historia.json) pobierane
+               dopiero przy pierwszym użyciu (fokus w polu MW albo zmiana pola) – raz na wizytę. Wynik, zastrzeżenia i źródło –
+               dopiero po wpisaniu poprawnej liczby MW. Kod: src/kalkulator-rce.js, obliczenia: src/kalkulator-rce-licz.js. -->
+          <section class="kalkulator" id="kalkulator" aria-labelledby="kalkulator-tytul">
+            <h3 class="kalkulator__tytul" id="kalkulator-tytul">{{kalk.tytul}}</h3>
+            <form class="kalkulator__formularz" id="kalkulator-formularz" novalidate>
+              <label class="szukaj-mw__etykieta" for="kalkulator-mw">{{kalk.mw_etykieta}}</label>
+              <div class="szukaj-mw__wiersz">
+                <input class="szukaj-mw__pole" id="kalkulator-mw" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                       placeholder="{{kalk.mw_podpowiedz}}" aria-describedby="kalkulator-mw-opis kalkulator-status" />
+              </div>
+              <p class="szukaj-mw__opis" id="kalkulator-mw-opis">{{kalk.mw_opis}}</p>
+              <fieldset class="kalkulator__grupa">
+                <legend class="szukaj-mw__etykieta">{{kalk.godziny}}</legend>
+                <label class="kalkulator__wybor"><input type="radio" name="kalk-godziny" value="doba" checked /> {{kalk.cala_doba}}</label>
+                <span class="kalkulator__wybor kalkulator__od-do">
+                  <label><input type="radio" name="kalk-godziny" value="od-do" /> {{kalk.od}}</label>
+                  <select class="kalkulator__godzina" id="kalkulator-od" aria-label="{{kalk.od}}"></select>
+                  <label for="kalkulator-do">{{kalk.do}}</label>
+                  <select class="kalkulator__godzina" id="kalkulator-do"></select>
+                </span>
+                <p class="szukaj-mw__opis">{{kalk.godziny_opis}}</p>
+              </fieldset>
+              <fieldset class="kalkulator__grupa">
+                <legend class="szukaj-mw__etykieta">{{kalk.dni}}</legend>
+                <label class="kalkulator__wybor"><input type="radio" name="kalk-dni" value="wszystkie" checked /> {{kalk.dni_wszystkie}}</label>
+                <label class="kalkulator__wybor"><input type="radio" name="kalk-dni" value="robocze" /> {{kalk.dni_robocze}}</label>
+              </fieldset>
+              <fieldset class="kalkulator__grupa">
+                <legend class="szukaj-mw__etykieta">{{kalk.okres}}</legend>
+                <label class="kalkulator__wybor"><input type="radio" name="kalk-okres" value="30" /> {{kalk.okres_30}}</label>
+                <label class="kalkulator__wybor"><input type="radio" name="kalk-okres" value="12m" checked /> {{kalk.okres_12m}}</label>
+              </fieldset>
+            </form>
+            <p class="szukaj-mw__status kalkulator__status" id="kalkulator-status" aria-live="polite"></p>
+            <div class="kalkulator__wynik" id="kalkulator-wynik" aria-live="polite" hidden>
+              <p class="kalkulator__koszt"><span id="kalkulator-koszt-etykieta">{{kalk.koszt}}</span> <strong class="liczby" id="kalkulator-koszt"></strong></p>
+              <p class="kalkulator__zakres" id="kalkulator-zakres"></p>
+              <p class="kalkulator__brakujace" id="kalkulator-brakujace" hidden></p>
+              <p id="kalkulator-srednia"></p>
+              <p class="kalkulator__podtytul">{{kalk.najtansze}}</p>
+              <ul class="kalkulator__godziny" id="kalkulator-najtansze"></ul>
+              <p class="kalkulator__podtytul">{{kalk.najdrozsze}}</p>
+              <ul class="kalkulator__godziny" id="kalkulator-najdrozsze"></ul>
+              <p class="szukaj-mw__opis">{{kalk.godziny_dopisek}}</p>
+              <p id="kalkulator-ujemne"></p>
+              <p class="kalkulator__objasnienie">{{kalk.objasnienie}}</p>
+              <p class="zrodlo kalkulator__zrodlo" id="kalkulator-zrodlo"></p>
+            </div>
+          </section>
           <h2 class="etykieta-mala" id="moce-lista-1-tytul">{{moce.lista1}}</h2>
           <ul class="panel-moce__lista" id="moce-lista-1"></ul>
           <h2 class="etykieta-mala" id="moce-lista-2-tytul">{{moce.lista2}}</h2>

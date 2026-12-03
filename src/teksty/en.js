@@ -443,6 +443,45 @@ export default {
   'gdzie.do_listy': 'go to the list',
   'gdzie.dokladne': (nazwa, grup) => `A substation named “${nazwa}” is in ${grup} – these may be different places with the same name.`,
   'gdzie.nie_sumujemy': 'Capacity is not added up across operators or groups.',
+  // ── Energy cost calculator at RCE (E2, PR 2) – see pl.js. Disclaimers are a SOURCE explanation, not a PSE quote.
+  'kalk.tytul': 'What would the energy cost at the RCE price?',
+  'kalk.mw_etykieta': 'Average power draw (MW)',
+  'kalk.mw_podpowiedz': 'e.g. 5',
+  'kalk.mw_opis': 'How much power the company draws on average in the selected hours. This is not the connection capacity from “How many MW do you need?”.',
+  'kalk.godziny': 'Hours',
+  'kalk.cala_doba': '24 hours',
+  'kalk.od_do': 'from – to',
+  'kalk.od': 'from',
+  'kalk.do': 'to',
+  'kalk.godziny_opis': 'If “from” is later than “to”, it is a night shift across midnight, e.g. from 22 to 6.',
+  'kalk.dni': 'Days',
+  'kalk.dni_wszystkie': 'all days',
+  'kalk.dni_robocze': 'Monday–Friday (public holidays counted as ordinary days)',
+  'kalk.okres': 'Period',
+  'kalk.okres_30': 'last 30 days',
+  'kalk.okres_12m': 'last 12 full months',
+  'kalk.wczytywanie': 'Loading RCE prices…',
+  'kalk.blad_pliku': 'Could not load RCE prices – please try again later.',
+  'kalk.blad_godziny': 'Choose different “from” and “to” hours.',
+  'kalk.blad_brak_godzin': 'There are no hours with prices in the selected period and days.',
+  'kalk.kwota': (liczba, rzad) => `approx. PLN ${liczba}${{ tys: ' thousand', mln: ' million', mld: ' billion' }[rzad] ?? ''}`,
+  'kalk.koszt': 'Energy cost at RCE:',
+  'kalk.zakres': (mwh, mw, godzin, od, doDoby) => `${mwh} MWh (${mw} MW × ${godzin} h) · days ${od} – ${doDoby}`,
+  'kalk.brakujace': (lista, policzone, razem) =>
+    `No PSE prices in the file for: ${lista} – these days are not counted (result for ${policzone} of ${razem} days).`,
+  'kalk.srednia': (cena, kwh) => `Average price in the selected hours: ${cena} PLN/MWh (${kwh} PLN/kWh)`,
+  'kalk.najtansze': 'Cheapest hours of the day (on average):',
+  'kalk.najdrozsze': 'Most expensive hours of the day (on average):',
+  'kalk.godzina': (od, doGodz, cena) => `${od}:00–${doGodz}:00 · ${cena} PLN/MWh`,
+  'kalk.wybrana': 'in the selected hours',
+  'kalk.godziny_dopisek': 'Out of all 24 hours of the day, in the selected period and days.',
+  'kalk.ujemne': (n) => `Quarter-hours with a negative price in the selected hours: ${n} (they lower the cost).`,
+  'kalk.objasnienie':
+    'SOURCE explanation: this is the energy cost at the wholesale RCE price, not an invoice amount. It excludes network charges (distribution, transmission), the capacity fee, RES and CHP fees, excise duty, VAT and the supplier’s margin. Past prices are not a forecast. RCE prices can be negative – they then lower the result. We assume a constant draw in all selected hours.',
+  // Source line: the PSE processing sentence stays in Polish (from the data file, verbatim), with our translation after it.
+  'kalk.zrodlo_przed': (pobrano) =>
+    `RCE prices: PSE S.A., report “Rynkowa cena energii elektrycznej” (market price of electricity, raporty.pse.pl), data retrieved ${pobrano}.`,
+  'kalk.zrodlo_po': '(The information has been processed in whole or in part.) Hourly averages and calculations: SOURCE.',
   'osd.tytul': 'Available connection capacity for consumers · PGE Dystrybucja 110\u00a0kV',
   'osd.stan': (data) => `as of ${data}`,
   'osd.liczba_grup_aria': 'Number of groups – explanation',
@@ -638,6 +677,8 @@ export default {
     'Electricity price (RCE): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">report “Rynkowa cena energii elektrycznej”</a> (market price of electricity), data retrieved <span id="rce-pobrano">loading…</span>, processed.',
   'stopka.odtworzenie':
     'Day replay: PSE S.A., reports his-wlk-cal and rce-pln, day <span id="odtw-zrodlo-doba">loading…</span>, processed.',
+  'stopka.kalkulator':
+    'Energy cost calculator (“Where to connect” tab): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">report “Rynkowa cena energii elektrycznej”</a> (market price of electricity), hourly RCE averages for the days shown with the result, retrieval date – with the result. <span lang="pl">Informacja została przetworzona w całości lub w części.</span> (The information has been processed in whole or in part.)',
   'stopka.prosumenci':
     'Installed capacity of prosumer photovoltaic panels: Agencja Rynku Energii S.A. (ARE, Energy Market Agency), <a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">“Energetyka w liczbach”</a> (energy in numbers), chart “Prosumenci energii odnawialnej” (renewable energy prosumers), installed capacity, end of September 2026, preliminary data, read 27 Nov 2026; President of URE (Energy Regulatory Office), <a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">report on micro-installations for 2025</a> (Art. 6a of the Renewable Energy Sources Act, 25 Mar 2026), Table 3. Rounded to 1 MW.',
   'stopka.karta':

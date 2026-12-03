@@ -340,6 +340,148 @@ async function sprawdzOpis(przegladarka, sciezka, viewport) {
   return { bledy, zapas };
 }
 
+// Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW potrzebujesz?”
+// w zakładce „Gdzie” (bez zwijania). Plik cen podstawiamy PRZYKŁADEM TESTOWYM (30 dób XI 2026, cena godziny h = 100 + h
+// zł/MWh), żeby wynik nie zmieniał się po dopisaniu dób przez robota: 5 MW, 8–16, pon–pt, 30 dni → 21 dni roboczych
+// × 8 h = 168 h; koszt 5 × 21 × Σ(108…115) = 5 × 21 × 892 = 93 660 zł → „ok. 93,7 tys. zł”. Sprawdza: pola widoczne
+// od razu (bez zwijania); plik NIE jest pobierany przy wejściu na stronę i otwarciu zakładki, tylko przy pierwszym użyciu
+// (fokus w polu MW) – raz; przed poprawną liczbą MW nie widać wyniku, zastrzeżeń ani źródła; potem wynik i źródło;
+// bez przewijania w bok; na telefonie pola dotyku min. 44 px i czcionka pól 16 px; brak pliku (404) – komunikat, bez błędu JS. Liczy się wynik na GitHubie (Linux) – lekcja PR #71.
+const KALK_WIDOKI = [
+  { width: 360, height: 780 },
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1280, height: 800 },
+];
+function historiaTestowaKalkulatora() {
+  const doby = {};
+  for (let d = 1; d <= 30; d++) {
+    const doba = `2026-11-${String(d).padStart(2, '0')}`;
+    const godz = Array.from({ length: 24 }, (_, h) => h);
+    doby[doba] = { od_utc: `${doba}T00:00:00Z`, godz, srednia: godz.map((h) => 100 + h), ujemne: godz.map(() => 0) };
+  }
+  return {
+    meta: {
+      okres: { od: '2026-11-01', do: '2026-11-30' },
+      pobrania_miesiecy: { '2026-11': '2026-12-03T07:20:23.047Z' },
+      przetworzenie: { tekst: 'Informacja została przetworzona w całości lub w części.' },
+    },
+    doby,
+    brakujace: [],
+  };
+}
+async function sprawdzKalkulator(przegladarka, sciezka, viewport, { brakPliku = false } = {}) {
+  const bledy = [];
+  const odciete = new Set();
+  let zapytan = 0;
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce' });
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) {
+      odciete.add(adres.host);
+      return trasa.abort('blockedbyclient');
+    }
+    if (adres.pathname === '/data/rce-historia.json') {
+      zapytan++;
+      return brakPliku
+        ? trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test)' })
+        : trasa.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(historiaTestowaKalkulatora()) });
+    }
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  strona.on('console', (wiad) => {
+    if (wiad.type() !== 'error') return;
+    const tekst = wiad.text();
+    if (tekst.startsWith('Failed to load resource') || [...odciete].some((host) => tekst.includes(host))) return;
+    bledy.push(`console.error: ${tekst}`);
+  });
+  const telefon = viewport.width <= 640;
+  try {
+    await strona.goto(BAZA + sciezka, { waitUntil: 'load', timeout: 30_000 });
+    await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    if (zapytan) bledy.push(`plik cen pobrany przy wejściu na stronę (${zapytan}×)`);
+    await strona.locator('#karta > summary').click();
+    await strona.locator('#zakladka-gdzie').click();
+    // Zawsze otwarta: nagłówek i pole MW widoczne bez klikania, bez <details>/<summary> i aria-expanded.
+    await strona.locator('#kalkulator-mw').waitFor({ state: 'visible', timeout: 15_000 });
+    if (!(await strona.locator('#kalkulator-tytul').isVisible())) bledy.push('nie widać nagłówka kalkulatora');
+    if (await strona.locator('#kalkulator details, #kalkulator summary, #kalkulator [aria-expanded]').count())
+      bledy.push('kalkulator ma element zwijany (details/summary/aria-expanded)');
+    await strona.waitForTimeout(500);
+    if (zapytan) bledy.push(`plik cen pobrany po otwarciu zakładki, przed użyciem (${zapytan}×)`);
+    const status = strona.locator('#kalkulator-status');
+    if (await strona.locator('#kalkulator-wynik').isVisible()) bledy.push('przed wpisaniem MW widać wynik');
+    if (await strona.locator('.kalkulator__objasnienie').isVisible()) bledy.push('przed wpisaniem MW widać zastrzeżenia');
+    if (await strona.locator('#kalkulator-zrodlo').isVisible()) bledy.push('przed wpisaniem MW widać źródło');
+    if ((await status.textContent()).trim()) bledy.push(`przed wpisaniem MW komunikat: „${await status.textContent()}”`);
+    if (!(await strona.locator('#kalkulator-mw-opis').isVisible())) bledy.push('nie widać podpisu pod polem MW');
+    // Pierwsze użycie – fokus w polu MW → jedno pobranie.
+    await strona.locator('#kalkulator-mw').focus();
+    await strona.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('rce-historia')), null, { timeout: 10_000 }).catch(() => {});
+    if (zapytan !== 1) bledy.push(`po fokusie w polu MW plik cen pobrany ${zapytan}× (powinien raz)`);
+    if (brakPliku) {
+      await strona.locator('#kalkulator-mw').fill('5');
+      await strona.waitForFunction(() => document.getElementById('kalkulator-status').classList.contains('szukaj-mw__status--blad'), null, { timeout: 10_000 });
+      if (!(await status.textContent()).trim()) bledy.push('brak pliku: brak komunikatu');
+      if (await strona.locator('#kalkulator-wynik').isVisible()) bledy.push('brak pliku: widać wynik');
+      return { bledy };
+    }
+    await strona.locator('#kalkulator-mw').fill('5');
+    await strona.locator('#kalkulator-od').selectOption('8');
+    await strona.locator('#kalkulator-do').selectOption('16');
+    await strona.locator('input[name="kalk-dni"][value="robocze"]').check();
+    await strona.locator('input[name="kalk-okres"][value="30"]').check();
+    await strona.locator('#kalkulator-wynik').waitFor({ state: 'visible', timeout: 10_000 });
+    if (zapytan !== 1) bledy.push(`plik cen pobrany ${zapytan}× (powinien raz)`);
+    const koszt = (await strona.locator('#kalkulator-koszt').textContent()).replaceAll(' ', ' ');
+    const oczekiwany = sciezka.startsWith('/en/') ? 'approx. PLN 93.7 thousand' : 'ok. 93,7 tys. zł';
+    if (koszt !== oczekiwany) bledy.push(`koszt: „${koszt}” zamiast „${oczekiwany}”`);
+    const zakres = (await strona.locator('#kalkulator-zakres').textContent()).replaceAll(' ', ' ');
+    if (!zakres.includes('840 MWh') || !zakres.includes('168 h')) bledy.push(`zakres: „${zakres}” (oczekiwane 840 MWh, 168 h)`);
+    if ((await strona.locator('#kalkulator-najtansze li').count()) !== 3) bledy.push('najtańsze godziny: nie 3 pozycje');
+    if ((await strona.locator('#kalkulator-najtansze .kalkulator__wybrana').count()) !== 0) bledy.push('najtańsze (0–3 h) oznaczone jako wybrane');
+    if (!(await strona.locator('#kalkulator-zrodlo').isVisible())) bledy.push('nie widać źródła przy wyniku');
+    if (!(await strona.locator('.kalkulator__objasnienie').isVisible())) bledy.push('nie widać zastrzeżeń przy wyniku');
+    if (!(await strona.locator('#kalkulator-zrodlo').textContent()).includes('Informacja została przetworzona w całości lub w części.'))
+      bledy.push('źródło bez zdania PSE o przetworzeniu');
+    if ((await status.textContent()).trim()) bledy.push(`komunikat przy poprawnym wpisie: „${await status.textContent()}”`);
+    // Bez przewijania w bok: cała strona i sama rubryka.
+    const szer = await strona.evaluate(() => {
+      const k = document.getElementById('kalkulator');
+      return { strona: document.documentElement.scrollWidth, rubryka: k.scrollWidth - k.clientWidth };
+    });
+    if (szer.strona > viewport.width) bledy.push(`przewijanie w bok (${szer.strona} px)`);
+    if (szer.rubryka > 0) bledy.push(`rubryka szersza niż ramka o ${szer.rubryka} px`);
+    if (telefon) {
+      const male = await strona.evaluate(() => {
+        const wynik = [];
+        const sprawdz = (el, opis) => {
+          const r = el.getBoundingClientRect();
+          if (r.height < 44) wynik.push(`${opis}: ${r.height.toFixed(1)} px`);
+        };
+        sprawdz(document.getElementById('kalkulator-mw'), 'pole MW');
+        for (const s of document.querySelectorAll('.kalkulator__godzina')) sprawdz(s, `lista ${s.id}`);
+        for (const l of document.querySelectorAll('.kalkulator__wybor')) sprawdz(l, `przełącznik „${l.textContent.trim().slice(0, 20)}”`);
+        for (const p of [document.getElementById('kalkulator-mw'), ...document.querySelectorAll('.kalkulator__godzina')]) {
+          const f = parseFloat(getComputedStyle(p).fontSize);
+          if (f < 16) wynik.push(`czcionka ${p.id}: ${f} px (min. 16)`);
+        }
+        return wynik;
+      });
+      for (const m of male) bledy.push(`telefon – za małe: ${m}`);
+    }
+  } catch (blad) {
+    bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
+}
+
 let serwer;
 try {
   serwer = await uruchomSerwer();
@@ -366,6 +508,18 @@ try {
       if (bledy.length) czerwone++;
     }
   }
+  for (const sciezka of ['/mapa/', '/en/map/']) {
+    for (const viewport of KALK_WIDOKI) {
+      const { bledy } = await sprawdzKalkulator(przegladarka, sciezka, viewport);
+      console.log(`${bledy.length ? '✗' : '✓'} kalkul.  ${sciezka} ${viewport.width}×${viewport.height}  (5 MW, 8–16, pon–pt, 30 dni)`);
+      for (const b of bledy) console.log(`    ${b}`);
+      if (bledy.length) czerwone++;
+    }
+    const { bledy } = await sprawdzKalkulator(przegladarka, sciezka, { width: 390, height: 844 }, { brakPliku: true });
+    console.log(`${bledy.length ? '✗' : '✓'} kalkul.  ${sciezka} 390×844  (brak pliku cen → komunikat)`);
+    for (const b of bledy) console.log(`    ${b}`);
+    if (bledy.length) czerwone++;
+  }
   for (const sciezka of ['/', '/en/']) {
     for (const viewport of OPIS_WIDOKI) {
       const { bledy, zapas } = await sprawdzOpis(przegladarka, sciezka, viewport);
@@ -380,8 +534,9 @@ try {
   serwer.kill();
 }
 
+const SPRAWDZEN = STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1);
 if (czerwone) {
-  console.error(`\nPrzeglądarka: ${czerwone} z ${STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length} sprawdzeń z błędem.`);
+  console.error(`\nPrzeglądarka: ${czerwone} z ${SPRAWDZEN} sprawdzeń z błędem.`);
   process.exit(1);
 }
-console.log(`\nPrzeglądarka: ${STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length} sprawdzeń bez błędu.`);
+console.log(`\nPrzeglądarka: ${SPRAWDZEN} sprawdzeń bez błędu.`);

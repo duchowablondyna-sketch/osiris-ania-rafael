@@ -144,7 +144,7 @@
       "data_sprawdzenia": "2026-11-19",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-rce",
-      "uwagi": "Cena na dobę D pojawia się w dobie D−1 ok. 13:34–14:14 (obserwacja, nie dokumentacja). Historia w API od doby 2024-06-14 (2024-06-13 – brak; odczyt 3.12.2026); w dobie zmiany czasu jesienią pola dtime/period mają zapis „02a” – liczymy z dtime_utc. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
+      "uwagi": "Cena na dobę D pojawia się w dobie D−1 ok. 13:34–14:14 (obserwacja, nie dokumentacja). Historia godzinowa (rce-historia.json) – także w kalkulatorze kosztu energii w zakładce „Gdzie” (od PR 2, 3.12.2026). Poziom 3 tylko dla jednostki zł/MWh i średnich 27.11.2026 godz. 0–1 (Ania, raporty.pse.pl, 3.12.2026); cała karta – poziom 1. Historia w API od doby 2024-06-14 (2024-06-13 – brak; odczyt 3.12.2026); w dobie zmiany czasu jesienią pola dtime/period mają zapis „02a” – liczymy z dtime_utc. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-miks-paliw",
