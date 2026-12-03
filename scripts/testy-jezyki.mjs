@@ -25,6 +25,8 @@ const NAZWY_WLASNE = [
   'MKiŚ',
   'Kołodziejczyk',
   'MFW Bałtyk I',
+  // Nazwa miasta w kalendarzu energetyki (kal.ostroleka-c, 3.12.2026).
+  'Ostrołęka',
   'Nierynkowe redysponowanie źródeł OZE',
   'Rynkowa cena energii elektrycznej',
   'Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej',
