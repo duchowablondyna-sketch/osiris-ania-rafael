@@ -640,7 +640,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 
 ## Źródła dla robota (od 2.12.2026)
 
-Źródła, które sprawdza robot źródeł (krok 3 automatyzacji, `.github/workflows/robot-zrodla.yml`, raz dziennie): w dzienniku na gałęzi `robot-dane` zapisuje tylko datę, źródło, tytuł, link, status i wynik filtra – bez treści dokumentów. Karty: `zrodla/katalog.json`.
+Źródła, które sprawdza robot źródeł (krok 3 automatyzacji, `.github/workflows/robot-zrodla.yml`, codziennie w dwóch terminach: 04:23 i 09:53 UTC – drugi to zapas, bo GitHub pominął część zaplanowanych przebiegów (19–25.11.2026 i 3.12.2026)): w dzienniku na gałęzi `robot-dane` zapisuje tylko datę, źródło, tytuł, link, status i wynik filtra – bez treści dokumentów. Karty: `zrodla/katalog.json`.
 
 ### API Sejmu RP: prace Sejmu (procesy legislacyjne, druki)
 <!-- zrodlo: sejm-api -->
@@ -651,7 +651,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Wydawca:** do potwierdzenia (strona API podaje kontakt do Kancelarii Sejmu).
 - **Licencja:** nie podana na stronach dokumentacji.
 - **robots.txt** (https://api.sejm.gov.pl/robots.txt, 2.12.2026): `User-agent: *` / `Allow: /`.
-- **Uwaga:** część `/processes` opisu OpenAPI (ścieżka, parametry, schemat odpowiedzi `ProcessHeader`) przeczytana w całości 2.12.2026; reszta dokumentacji – nie. Korzysta z niego robot źródeł (`scripts/robot-zrodla/`, raz dziennie).
+- **Uwaga:** część `/processes` opisu OpenAPI (ścieżka, parametry, schemat odpowiedzi `ProcessHeader`) przeczytana w całości 2.12.2026; reszta dokumentacji – nie. Korzysta z niego robot źródeł (`scripts/robot-zrodla/`, codziennie w dwóch terminach: 04:23 i 09:53 UTC – drugi to zapas, bo GitHub pominął część zaplanowanych przebiegów (19–25.11.2026 i 3.12.2026)).
 - **Data sprawdzenia:** 2.12.2026
 - **Poziom weryfikacji:** 1
 
