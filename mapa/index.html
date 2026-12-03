@@ -404,9 +404,10 @@
           </div>
         </section>
 
-        <!-- CO SIĘ ZMIENI: tylko „Wkrótce.” – bez obietnic treści. -->
+        <!-- CO SIĘ ZMIENI: kalendarz energetyki (Etap K3). Moduł src/kalendarz.js i dane public/data/kalendarz.json
+             wczytują się dopiero po pierwszym otwarciu zakładki (src/karta.js). -->
         <section class="karta__tresc" role="tabpanel" id="karta-zmiany" aria-labelledby="zakladka-zmiany" tabindex="0" hidden>
-          <p>{{karta.wkrotce}}</p>
+          <div class="kalendarz" id="karta-kalendarz" aria-live="polite"><p>{{wspolne.wczytywanie}}</p></div>
         </section>
       </details>
 

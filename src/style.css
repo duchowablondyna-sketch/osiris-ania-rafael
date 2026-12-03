@@ -2664,3 +2664,264 @@ button.panel-moce__nazwa:hover {
     font-size: 16px;
   }
 }
+
+/* ── Kalendarz energetyki – zakładka „Co się zmieni” w Karcie Polski (Etap K3, src/kalendarz.js) ──
+   Nowe elementy – wygląd Karty bez zmian. Złoto: rok, nagłówki, linki do szczegółów; status – mała szara etykieta. */
+.kal-wstep {
+  padding: 6px 8px;
+  border-left: 2px solid var(--zloto);
+  background: rgba(242, 193, 78, 0.06);
+}
+
+.karta__tresc .kal-wstep__tekst {
+  margin: 0;
+  color: var(--tekst);
+}
+
+.karta__tresc .kal-wstep__podpis {
+  margin: 2px 0 0;
+  font-size: 0.6875rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.kal-rok {
+  position: relative;
+  margin-top: 12px;
+}
+
+/* Oś czasu: złoty rok i cienka linia w dół wzdłuż wpisów tego roku. */
+.kal-rok {
+  padding-left: 14px;
+  border-left: 1px solid var(--szklo-ramka);
+}
+
+.kal-rok::before {
+  position: absolute;
+  top: 6px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  content: '';
+  background: var(--zloto);
+  border-radius: 50%;
+}
+
+.kal-rok__naglowek,
+.kal-ramka__naglowek {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--zloto);
+}
+
+.kal-ramka__naglowek {
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+}
+
+.kal-wpis {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 8px;
+  scroll-margin-top: 8px;
+}
+
+.kal-wpis:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.kal-wpis__naglowek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.kal-wpis__tytul {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tekst);
+}
+
+.kal-status {
+  padding: 0 6px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tekst-pomocniczy);
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 999px;
+}
+
+.kal-wpis__terminy {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kal-termin + .kal-termin {
+  margin-top: 2px;
+}
+
+.kal-termin__data {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--zloto);
+}
+
+.kal-termin__opis {
+  color: var(--tekst);
+}
+
+.kal-warunek {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  font-size: 0.625rem;
+  color: var(--tekst-pomocniczy);
+  border: 1px dashed var(--szklo-ramka);
+  border-radius: 4px;
+}
+
+.karta__tresc .kal-wpis__zdanie {
+  margin-top: 6px;
+  color: var(--tekst);
+}
+
+.kal-przesuniecie {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-left: 2px solid var(--ostrzezenie);
+}
+
+.karta__tresc .kal-przesuniecie__linia {
+  margin: 0;
+}
+
+.kal-przesuniecie__etykieta {
+  margin-right: 6px;
+  color: var(--tekst-pomocniczy);
+}
+
+.kal-przesuniecie__terminy {
+  font-weight: 600;
+  color: var(--ostrzezenie);
+}
+
+.kal-przesuniecie__dokumenty {
+  margin: 2px 0 0;
+  padding-left: 14px;
+  font-size: 0.6875rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.kal-przesuniecie__dokumenty a,
+.kal-zrodlo a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.karta__tresc .kal-zrodlo {
+  margin-top: 6px;
+}
+
+.kal-sprawdzone {
+  padding: 0 5px;
+  font: inherit;
+  font-family: var(--font-sans);
+  color: var(--kolor-oze);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  border-radius: 4px;
+}
+
+.kal-sprawdzone:hover {
+  border-color: var(--kolor-oze);
+}
+
+/* Odnośnik w innym roku / w ramce przesunięć – cała linijka klikalna, przewija do pełnego wpisu. */
+.kal-odnosnik {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 4px 0;
+  font: inherit;
+  text-align: left;
+  color: var(--tekst);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.kal-odnosnik:hover .kal-odnosnik__zob {
+  text-decoration: underline;
+}
+
+.kal-odnosnik__zob {
+  color: var(--zloto);
+  white-space: nowrap;
+}
+
+.kal-ramka {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--ostrzezenie);
+  border-radius: 8px;
+}
+
+.kal-ramka__lista {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kal-ramka__lista .kal-odnosnik {
+  margin-top: 2px;
+}
+
+.karta__tresc .kal-ramka__uwaga {
+  margin-top: 4px;
+  font-size: 0.6875rem;
+  color: var(--tekst-pomocniczy);
+}
+
+/* Kalendarz na telefonie (do 640 px): linijki-odnośniki min. 44 px; „✓ sprawdzone” w zdaniu – niewidoczne pole dotyku 44 px. */
+@media (max-width: 640px) {
+  .kal-odnosnik {
+    min-height: 44px;
+  }
+
+  .kal-sprawdzone {
+    position: relative;
+  }
+
+  /* Linki źródeł stoją w tekście – niewidoczne pole dotyku przez górny i dolny margines wewnętrzny (wysokość linii się
+     nie zmienia, bo margines wewnętrzny elementu w linii nie rozpycha linijek). */
+  .kal-zrodlo a,
+  .kal-przesuniecie__dokumenty a {
+    padding: 15px 0;
+  }
+
+  .kal-sprawdzone::before {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    min-width: 44px;
+    height: 44px;
+    content: '';
+    transform: translateY(-50%);
+  }
+}
