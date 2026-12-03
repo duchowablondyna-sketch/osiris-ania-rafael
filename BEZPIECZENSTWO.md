@@ -205,4 +205,6 @@
 - [ ] (2.12.2026) Overpass: robots.txt Disallow: /api/ vs wiki (»regular scripts«) – rozstrzygnąć przed kolejnym pobraniem linii/lokalizacji stacji (zasady FOSSGIS i karty `osm-*` w `zrodla/katalog.json`).
 - [ ] (2.12.2026) Osobny etap „stopka i podpis robota”: dosłowne zdanie podpisu EMODnet z metadanych („This data was downloaded from the EMODnet Portal … The data originator is CETMAR.”), link fixthemap przy OSM (wymóg FOSSGIS) i nowy User-Agent skryptów (SOURCE + adres strony zamiast `osiris-map-build/0.1`).
 - [ ] (2.12.2026) Robot źródeł: linki w dzienniku prowadzą do API (api.sejm.gov.pl) – dodać linki dla ludzi (eli.gov.pl, sejm.gov.pl) razem z kartami tych hostów; po kilku tygodniach przejrzeć fałszywe trafienia filtra (klimat, emisj, dystrybu, taryf).
+- [ ] (3.12.2026) Robot źródeł: filtr słowem „klimat” łapie rozporządzenia rolnicze (MRiRW) – 8 z 46 wpisów dziennika `2026-12.jsonl`; zawęzić filtr.
+- [ ] (3.12.2026) Kalkulator (E2): gdyby kiedyś liczył opłatę mocową – potrzebna lista dni ustawowo wolnych od pracy (opłata tylko w dni robocze, 15 godzin od 7.00 – Informacja Prezesa URE nr 50/2026).
 - [ ] (3.12.2026) Historia RCE – PR 1b (tygodniowy robot): robot ponownie sprawdza kilka poprzednich dób i przy różnicy pokazuje ją w opisie PR (nie nadpisuje po cichu).

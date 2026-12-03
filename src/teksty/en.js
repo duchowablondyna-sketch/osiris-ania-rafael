@@ -756,4 +756,33 @@ export default {
   'onas.zrodla_info': 'Sources and licences for all data – in the map footer.',
   'stopka.o_nas': 'About',
   'stopka.prawa': '© 2026 Anna Kołodziejczyk, Rafael Knuth. All rights reserved.',
+
+  // Energy calendar – v1 (Ania's decisions, 3.12.2026). One sentence per entry in public/data/kalendarz.json (key kal.<id>).
+  // A plan is not a certainty: "the document says…", past tense for past dates, no advice. Not shown on the page yet (view – PR K3).
+  'kal.offshore-aukcje':
+    'The offshore wind act lists auctions in 2027 (up to 4 GW), 2029 (up to 2 GW) and 2031 (up to 2 GW). ' +
+    'The act states that the provisions on these years apply after a positive European Commission decision. The document does not say whether such a decision has been issued.',
+  'kal.aukcje-oze-koniec':
+    'The renewables act says support goes to auctions settled by 31 December 2027 at the latest. The government set auction volumes only up to 2027. ' +
+    'The act states that the provision on this deadline applies after a positive European Commission decision. The document does not say whether such a decision has been issued.',
+  'kal.rynek-mocy-uzupelniajace':
+    "According to the energy regulator's report, coal units above the emission limit may join capacity market top-up auctions up to delivery year 2028 at the latest.",
+  'kal.oplata-kogeneracyjna-2027': 'The regulation sets the CHP charge at PLN 3.41/MWh from 1 January 2027.',
+  'kal.oplaty-2027':
+    'The energy regulator published the 2027 rates. The renewables charge is PLN 6.40/MWh. The capacity charge for consumers not billed at a flat rate is PLN 0.1925–0.2141/kWh net, depending on the quarter. ' +
+    'It applies to electricity drawn on working days during 15 consecutive hours from 7:00 (the last one starts at 21:00).',
+  'kal.energochlonni-ustawa':
+    'The act takes effect on 1 January 2027. Support is paid after European Commission approval, until the end of 2030 at the latest, with a PLN 800 million cap in 2027.',
+  'kal.ej1-umowa-epc': 'The 2026 nuclear programme puts the construction contract signing by the end of 2026. The 2020 programme gave 2022.',
+  'kal.ej1-budowa-blok1':
+    'The 2026 nuclear programme gives the start of construction (first nuclear concrete) in 2028 and the start of commercial operation of unit 1 in 2036. ' +
+    'The 2020 programme gave the start of construction in 2026 and the commissioning of the first unit in 2033.',
+  'kal.baltica-2': 'In May 2026 the Ministry of Energy said the Baltica 2 offshore farm (1.5 GW) was planned to start in 2027.',
+  'kal.ostroleka-c':
+    'In April 2026 Energa said the Ostrołęka gas unit was to reach its capacity-market operating milestone by Q1 2027 at the latest. ' +
+    'In December 2025 it reported missing the earlier deadline.',
+  'kal.rybnik-bloki-5-8':
+    'In a reply dated 23 July 2026, the Ministry of Energy gave 2026–2027 as the years for shutting down coal units 5–8 at the Rybnik power plant. ' +
+    'In December 2024 the ministry said two units were to run until the end of June 2026 and two more also in 2027. ' +
+    'The plant was originally due to close at the end of 2023.',
 };

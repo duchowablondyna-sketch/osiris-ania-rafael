@@ -688,6 +688,44 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Data sprawdzenia:** 2.12.2026
 - **Poziom weryfikacji:** 1
 
+## Kalendarz energetyki (od 3.12.2026)
+
+Dane: `public/data/kalendarz.json` – wersja 1, 11 wpisów (decyzje Ani 3.12.2026). Teksty dla widza: `kal.<id>` w `src/teksty/pl.js` i `en.js`; na stronie jeszcze niepokazywane (widok – osobny PR K3). Sprawdzian: `scripts/testy-kalendarz.mjs` (w `npm run sprawdz`). Kopie dokumentów (z datą pobrania w nazwie, SHA-256 kopii PDF w pliku danych): `~/Projekty/_dane/kalendarz/` – poza repo.
+
+**Zasady:**
+- **Plan to nie pewność.** Na stronie zawsze „dokument podaje…” / „the document says…”, czas przeszły przy datach z przeszłości, bez rad. Termin – tylko z taką dokładnością, jaką podaje dokument (dzień / miesiąc / kwartał / półrocze / rok).
+- Na stronę trafia tylko wpis z poziomem ≥ 1; poziom wpisu = najniższy poziom jego źródeł. Dokument czytany tylko fragmentami = poziom 0.
+- Metadane z API Sejmu / ELI (numer, tytuł, data ogłoszenia, wejście w życie, status) – poziom 4 tylko dla tych faktów; treść aktu – poziom z przeczytania.
+- Przesunięcie terminu (`historia`) – tylko gdy stary i nowy termin mają dokument z datą i miejscem (strona, artykuł); przesunięcia sprawdza Ania (poziom 3).
+- Daty z mediów nie trafiają do repo (zostają w notatkach w `~/Projekty/_dane/kalendarz/`).
+- Teksty gov.pl (CC BY-SA 4.0) i komunikaty spółek – tylko własnymi słowami, bez kopiowania.
+
+**Dokumenty (wszystkie przeczytane w całości – długie ustawy i programy w częściach, każda część w całości; data sprawdzenia: 3.12.2026):**
+
+| Dokument | Data | Adres | Wpisy | Poziom |
+|---|---|---|---|---|
+| Ustawa o morskich farmach wiatrowych, t.j. Dz.U. 2026 poz. 1557 | obwieszczenie 3.11.2026, ogł. 25.11.2026 | https://api.sejm.gov.pl/eli/acts/DU/2026/1557/text.pdf | offshore-aukcje | 1 (metadane ELI: 4) |
+| Ustawa o OZE, t.j. Dz.U. 2026 poz. 68, oraz zmiany Dz.U. 2026 poz. 516, 900, 912, 1347 (nie zmieniają art. 92 ani 184h) | obwieszczenie 4.12.2025 | https://api.sejm.gov.pl/eli/acts/DU/2026/68/text.pdf | aukcje-oze-koniec | 1 (metadane ELI: 4) |
+| Rozporządzenie RM – ilości i wartości energii do aukcji OZE 2022–2027, Dz.U. 2022 poz. 2085 | 27.09.2022 | https://api.sejm.gov.pl/eli/acts/DU/2022/2085/text.pdf | aukcje-oze-koniec | 1 (metadane ELI: 4) |
+| Raport Krajowy Prezesa URE 2026 (omówienie ustawy o rynku mocy – na stronie „URE podaje”) | lipiec 2026 | https://www.ure.gov.pl/download/9/16378/RaportKrajowy2026.pdf | rynek-mocy-uzupelniajace | 1 |
+| Rozporządzenie ME – stawka opłaty kogeneracyjnej na 2027, Dz.U. 2026 poz. 1577 | 27.11.2026, ogł. 30.11.2026 | https://api.sejm.gov.pl/eli/acts/DU/2026/1577/text.pdf | oplata-kogeneracyjna-2027 | 1 (metadane ELI: 4) |
+| Informacja Prezesa URE nr 51/2026 – stawki opłaty mocowej na 2027 | 30.10.2026 | https://www.ure.gov.pl/download/9/16549/InformacjaPUREstawkioplmocowej2027.pdf | oplaty-2027 | **3** (Ania, 3.12.2026: 4 stawki, kwartały, odbiorcy inni niż rozliczani ryczałtem, stawki netto) |
+| Informacja Prezesa URE nr 50/2026 – godziny doby dla opłaty mocowej w 2027 | 30.10.2026 | https://bip.ure.gov.pl/download/3/21200/InformacjaPrezesaUREnr50-2026.pdf | oplaty-2027 | 1 |
+| Informacja Prezesa URE nr 52/2026 – stawka opłaty OZE na 2027 | 4.11.2026 | https://www.ure.gov.pl/download/9/16560/522026.pdf | oplaty-2027 | 1 |
+| Ustawa o wsparciu przedsiębiorców sektorów energochłonnych, Dz.U. 2026 poz. 1584 | 5.11.2026, ogł. 30.11.2026 | https://api.sejm.gov.pl/eli/acts/DU/2026/1584/text.pdf | energochlonni-ustawa | 1 (metadane ELI: 4) |
+| Program polskiej energetyki jądrowej 2026, M.P. 2026 poz. 977 (uchwała RM nr 198) | 29.09.2026 | https://api.sejm.gov.pl/eli/acts/MP/2026/977/text.pdf | ej1-umowa-epc, ej1-budowa-blok1 | **3** (Ania, 3.12.2026, s. 19: EPC „do końca 2026 r.”, prace budowlane 2028, komercyjna praca bloków 2036, 2037, 2038; s. 55: 2028 pierwszy beton jądrowy, 2036/2037/2038 bloki 1–3; metadane ELI: 4) |
+| Program polskiej energetyki jądrowej 2020, M.P. 2020 poz. 946 (uchwała RM nr 141, uchylona) – stare terminy EJ1 | 2.10.2020 | https://api.sejm.gov.pl/eli/acts/MP/2020/946/text.pdf | historia EJ1 | **3** (Ania, 3.12.2026, s. 28: 2022 – umowa EPC; 2026 – pozwolenie na budowę i rozpoczęcie budowy EJ1; 2033 – oddanie do eksploatacji pierwszego bloku EJ1) |
+| Ministerstwo Energii, komunikat o Baltica 2 (gov.pl, CC BY-SA 4.0) | 11.05.2026 | https://www.gov.pl/web/energia/polska-buduje-energetyczna-sile-na-baltyku-projekt-baltica-2-rusza-z-budowa-na-morzu | baltica-2 | 1 |
+| Energa SA, raport bieżący 21/2026 (CCGT Ostrołęka, OKM „nie później niż w I kwartale 2027”) | 16.04.2026 | https://ir.energa.pl/pr/868173/podpisanie-aneksu-do-umowy-z-wykonawca-w-ramach-realizacji-projektu-ccgt-ostroleka | ostroleka-c | **3** (Ania, 3.12.2026: termin; OKM = koniec kar rynku mocy z RB 56/2025 i początek usługi mocowej) |
+| Energa SA, raport bieżący 56/2025 (niedotrzymanie terminu OKM; starej daty nie podaje) | 31.12.2025 | https://ir.energa.pl/pr/862847/niedotrzymanie-terminu-operacyjnego-kamienia-milowego-w-ccgt-grudziadz-1-i-ccgt-ostroleka | ostroleka-c | 1 |
+| Odpowiedź ME na interpelację nr 17807 (Rybnik 5–8: wyłączenie 2026–2027) | 23.07.2026 | https://api.sejm.gov.pl/sejm/term10/interpellations/attachment/ATTDWLHP6/i17807-o2.pdf | rybnik-bloki-5-8 | 1 |
+| Ministerstwo Energii, „Nowe daty wyłączenia bloków węglowych elektrowni Rybnik” (gov.pl, CC BY-SA 4.0) | 6.12.2024 | https://www.gov.pl/web/energia/nowe-daty-wylaczenia-blokow-weglowych-elektrowni-rybnik | historia Rybnika | 1 |
+
+**Licencje:** akty prawne – nie są przedmiotem prawa autorskiego (art. 4 pkt 1 ustawy o prawie autorskim); dokumenty urzędowe (informacje i raport URE, programy RM, odpowiedzi na interpelacje) – art. 4 pkt 2; gov.pl – CC BY-SA 4.0 (tylko własne słowa); raporty bieżące Energi – brak informacji o licencji, na stronie tylko fakty własnymi słowami.
+
+**Przeczytane, ale nieużyte w v1:** Energa RB 26/2023 (3.10.2023 – termin Świadectwa Odbioru Warunkowego 31.12.2025; to inny kamień milowy niż OKM, nie łączymy – decyzja Ani 3.12.2026).
+**Nieprzeczytane:** PEP2040 (M.P. 2021 poz. 264, 568 stron – kopia jest, nieczytana; stary termin EJ1 bierzemy z PPEJ 2020); ustawa o rynku mocy (t.j. Dz.U. 2026 poz. 1400); komunikaty PGE i PGE GiEK (gkpge.pl, pgegiek.pl – ekran z obrazkiem do przepisania, zabezpieczenia nie obchodzimy), dlatego Nowy Rybnik jest poza v1.
+
 ## Inspiracje (bez kopiowania kodu)
 
 - **God's Eye View**, Bilawal Sidhu, https://github.com/bilawalsidhu/gods-eye-view, licencja MIT (kod). Inspiracja dla wyglądu i zaufania do danych: linijka „źródło i data” w okienkach, liczniki i stan danych przy warstwach, typografia o stałej szerokości z małymi etykietami wielkimi literami, panele „szkło”, narożniki ramek. Kod OSIRIS jest napisany od nowa – żaden fragment nie jest skopiowany. Nie przejmujemy efektów NVG/FLIR/CRT: FLIR w God's Eye View pokazuje „temperaturę” wyliczoną z jasności obrazu, a NVG znacznik „REC” – sugerują pomiar i nagrywanie, których nie ma.

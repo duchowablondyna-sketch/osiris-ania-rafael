@@ -794,4 +794,35 @@ export default {
   // Prawa autorskie (decyzja Ani 25.11.2026): komputer – w wierszu stopki obok „O nas”; telefon – na górze rozwiniętej
   // sekcji „Źródła i licencje”; zawsze na dole strony „O nas”. Jeden tekst dla wszystkich trzech miejsc.
   'stopka.prawa': '© 2026 Anna Kołodziejczyk, Rafael Knuth. Wszelkie prawa zastrzeżone.',
+
+  // Kalendarz energetyki – v1 (decyzje Ani 3.12.2026). Jedno zdanie na wpis z public/data/kalendarz.json (klucz kal.<id>).
+  // Plan to nie pewność: „dokument podaje…”, czas przeszły przy datach z przeszłości, bez rad. Teksty gov.pl – własnymi
+  // słowami (CC BY-SA 4.0). Na stronie jeszcze niepokazywane (widok – osobny PR K3). Sprawdzian: scripts/testy-kalendarz.mjs.
+  'kal.offshore-aukcje':
+    'Ustawa o morskich farmach wiatrowych podaje aukcje w latach 2027 (do 4 GW), 2029 (do 2 GW) i 2031 (do 2 GW). ' +
+    'Ustawa zastrzega, że przepisy o tych latach stosuje się po pozytywnej decyzji Komisji Europejskiej. Dokument nie podaje, czy taka decyzja zapadła.',
+  'kal.aukcje-oze-koniec':
+    'Ustawa o OZE podaje, że wsparcie dają aukcje rozstrzygnięte najpóźniej 31 grudnia 2027 r. Ilości energii do aukcji rząd ustalił tylko do 2027 r. ' +
+    'Ustawa zastrzega, że przepis o tym terminie stosuje się po pozytywnej decyzji Komisji Europejskiej. Dokument nie podaje, czy taka decyzja zapadła.',
+  'kal.rynek-mocy-uzupelniajace':
+    'Według raportu URE bloki węglowe, które przekraczają limit emisji, mogą brać udział w aukcjach uzupełniających rynku mocy najdłużej na rok dostaw 2028.',
+  'kal.oplata-kogeneracyjna-2027': 'Rozporządzenie podaje stawkę opłaty kogeneracyjnej 3,41 zł/MWh od 1 stycznia 2027 r.',
+  'kal.oplaty-2027':
+    'URE podał stawki na 2027 r. Opłata OZE wynosi 6,40 zł/MWh. Opłata mocowa dla odbiorców innych niż rozliczani ryczałtem wynosi od 0,1925 do 0,2141 zł/kWh netto, zależnie od kwartału. ' +
+    'Nalicza się ją od prądu pobranego w dni robocze, w 15 kolejnych godzinach od 7.00 (ostatnia zaczyna się o 21.00).',
+  'kal.energochlonni-ustawa':
+    'Ustawa wchodzi w życie 1 stycznia 2027 r. Wsparcie wypłaca się po zgodzie Komisji Europejskiej, najdłużej do końca 2030 r., z limitem 800 mln zł w 2027 r.',
+  'kal.ej1-umowa-epc':
+    'Program jądrowy z 2026 r. podaje podpisanie umowy na budowę do końca 2026 r. Program z 2020 r. podawał rok 2022.',
+  'kal.ej1-budowa-blok1':
+    'Program jądrowy z 2026 r. podaje rozpoczęcie budowy (pierwszy beton jądrowy) w 2028 r. i rozpoczęcie komercyjnej pracy bloku 1 w 2036 r. ' +
+    'Program z 2020 r. podawał rozpoczęcie budowy w 2026 r. i oddanie do eksploatacji pierwszego bloku w 2033 r.',
+  'kal.baltica-2': 'Ministerstwo Energii podało w maju 2026 r., że uruchomienie farmy Baltica 2 (1,5 GW) jest planowane na 2027 r.',
+  'kal.ostroleka-c':
+    'Energa podała w kwietniu 2026 r., że blok gazowy w Ostrołęce ma osiągnąć gotowość do pracy dla rynku mocy najpóźniej w I kwartale 2027 r. ' +
+    'W grudniu 2025 r. informowała, że wcześniejszy termin nie został dotrzymany.',
+  'kal.rybnik-bloki-5-8':
+    'W odpowiedzi z 23 lipca 2026 r. Ministerstwo Energii podało wyłączenie bloków węglowych 5–8 Elektrowni Rybnik w latach 2026–2027. ' +
+    'W grudniu 2024 r. ministerstwo podawało, że dwa bloki miały działać do końca czerwca 2026 r., a dwa kolejne także w 2027 r. ' +
+    'Pierwotnie elektrownia miała zakończyć pracę z końcem 2023 r.',
 };

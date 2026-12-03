@@ -1,0 +1,740 @@
+{
+  "opis": "Kalendarz energetyki – wersja 1 (decyzje Ani 3.12.2026). Terminy TYLKO z dokumentów przeczytanych w całości; plan to nie pewność – na stronie zawsze „dokument podaje…”. Daty z mediów nie trafiają do repo (notatki poza repo). Kategorie: aukcja, ustawa, oplata, dokument, siec, elektrownia. Poziomy weryfikacji jak w ZRODLA.md; poziom wpisu = najniższy poziom jego źródeł. Teksty dla widza: słowniki src/teksty/pl.js i en.js, klucz kal.<id>. Sprawdzian: scripts/testy-kalendarz.mjs.",
+  "stan_na": "2026-12-03",
+  "wpisy": [
+    {
+      "id": "offshore-aukcje",
+      "kategoria": "aukcja",
+      "rodzaj": null,
+      "status": "obowiazujacy",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "dz-u-2026-1557",
+          "dokument": "Ustawa o promowaniu wytwarzania energii elektrycznej w morskich farmach wiatrowych – tekst jednolity, Dz.U. 2026 poz. 1557 (obwieszczenie Marszałka Sejmu z 3.11.2026, ogłoszone 25.11.2026)",
+          "wydawca": "Sejm RP (Dziennik Ustaw)",
+          "data": "2026-11-03",
+          "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1557/text.pdf",
+          "miejsce": "art. 29 ust. 2–3 i przypis 48, s. 21",
+          "rodzaj": "oryginal",
+          "licencja": "akt normatywny – nie jest przedmiotem prawa autorskiego (art. 4 pkt 1 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "a13cb33050ba57a94e6933ae894f8e07f944cf8df422b2ba57285b3a808e93b2",
+          "metadane_eli": {
+            "poziom": 4,
+            "sprawdzono": "2026-12-03",
+            "status": "obowiązujący"
+          }
+        }
+      ],
+      "terminy": [
+        {
+          "id": "aukcja-2027",
+          "od": "2027",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 4,
+            "jednostka": "GW"
+          },
+          "warunek": "decyzja_KE",
+          "zrodlo": "dz-u-2026-1557",
+          "miejsce": "art. 29 ust. 2 pkt 1 i ust. 3 pkt 2, s. 21",
+          "historia": []
+        },
+        {
+          "id": "aukcja-2029",
+          "od": "2029",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 2,
+            "jednostka": "GW"
+          },
+          "warunek": "decyzja_KE",
+          "zrodlo": "dz-u-2026-1557",
+          "miejsce": "art. 29 ust. 2 pkt 1 i ust. 3 pkt 3, s. 21",
+          "historia": []
+        },
+        {
+          "id": "aukcja-2031",
+          "od": "2031",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 2,
+            "jednostka": "GW"
+          },
+          "warunek": "decyzja_KE",
+          "zrodlo": "dz-u-2026-1557",
+          "miejsce": "art. 29 ust. 2 pkt 1 i ust. 3 pkt 4, s. 21",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.offshore-aukcje"
+    },
+    {
+      "id": "aukcje-oze-koniec",
+      "kategoria": "aukcja",
+      "rodzaj": null,
+      "status": "obowiazujacy",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "dz-u-2026-68",
+          "dokument": "Ustawa o odnawialnych źródłach energii – tekst jednolity, Dz.U. 2026 poz. 68 (obwieszczenie Marszałka Sejmu z 4.12.2025), z późniejszymi zmianami: Dz.U. 2026 poz. 516, 900, 912 i 1347 (przeczytane w całości – nie zmieniają tych przepisów)",
+          "wydawca": "Sejm RP (Dziennik Ustaw)",
+          "data": "2025-12-04",
+          "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/68/text.pdf",
+          "miejsce": "art. 92 ust. 1 pkt 1 i ust. 5 pkt 1, s. 139–140; art. 184h ust. 1, s. 194",
+          "rodzaj": "oryginal",
+          "licencja": "akt normatywny – nie jest przedmiotem prawa autorskiego (art. 4 pkt 1 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "82f1684302ec8932381a87b3a74fb3793d13254f0398ffb69dcff293d8e52c11",
+          "metadane_eli": {
+            "poziom": 4,
+            "sprawdzono": "2026-12-03",
+            "status": "obowiązujący"
+          }
+        },
+        {
+          "id": "dz-u-2022-2085",
+          "dokument": "Rozporządzenie Rady Ministrów z 27.09.2022 w sprawie maksymalnych ilości i wartości energii elektrycznej z odnawialnych źródeł energii, które mogą zostać sprzedane w drodze aukcji w latach 2022–2027, Dz.U. 2022 poz. 2085",
+          "wydawca": "Rada Ministrów (Dziennik Ustaw)",
+          "data": "2022-09-27",
+          "url": "https://api.sejm.gov.pl/eli/acts/DU/2022/2085/text.pdf",
+          "miejsce": "tytuł i § 31–36 (rok 2027)",
+          "rodzaj": "oryginal",
+          "licencja": "akt normatywny – nie jest przedmiotem prawa autorskiego (art. 4 pkt 1 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "de88acbca8c446cb2b6126c7764c66e3bc5b3c16c3ef37e53106491958ec9676",
+          "metadane_eli": {
+            "poziom": 4,
+            "sprawdzono": "2026-12-03",
+            "status": "obowiązujący"
+          }
+        }
+      ],
+      "terminy": [
+        {
+          "id": "rozstrzygniecie-aukcji",
+          "od": "2027-12-31",
+          "do": null,
+          "dokladnosc": "dzien",
+          "przyblizenie": "nie_pozniej_niz",
+          "warunek": "decyzja_KE",
+          "zrodlo": "dz-u-2026-68",
+          "miejsce": "art. 92 ust. 1 pkt 1 i ust. 5 pkt 1, s. 139–140",
+          "historia": []
+        },
+        {
+          "id": "ostatni-rok-ilosci",
+          "od": "2027",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "zrodlo": "dz-u-2022-2085",
+          "miejsce": "tytuł i § 31–36",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.aukcje-oze-koniec"
+    },
+    {
+      "id": "rynek-mocy-uzupelniajace",
+      "kategoria": "aukcja",
+      "rodzaj": null,
+      "status": "obowiazujacy",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "ure-raport-krajowy-2026",
+          "dokument": "Raport Krajowy Prezesa Urzędu Regulacji Energetyki 2026 (Warszawa, lipiec 2026; stan prawny na 31.07.2026) – omówienie ustawy o rynku mocy przez regulatora, nie sama ustawa",
+          "wydawca": "Prezes URE",
+          "data": "2026-07",
+          "url": "https://www.ure.gov.pl/download/9/16378/RaportKrajowy2026.pdf",
+          "miejsce": "s. 9 oraz s. 27 (przypis 33)",
+          "rodzaj": "omowienie",
+          "licencja": "dokument urzędowy – nie jest przedmiotem prawa autorskiego (art. 4 pkt 2 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "588b15a3837ffc5c98e29d8b48a4d10a6cf97f612413d052ceed13739e18fa64"
+        }
+      ],
+      "terminy": [
+        {
+          "id": "ostatni-rok-dostaw",
+          "od": "2028",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "nie_pozniej_niz",
+          "zrodlo": "ure-raport-krajowy-2026",
+          "miejsce": "s. 9 („na lata 2025 (II półrocze) – 2028”) i s. 27, przypis 33",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.rynek-mocy-uzupelniajace"
+    },
+    {
+      "id": "oplata-kogeneracyjna-2027",
+      "kategoria": "oplata",
+      "rodzaj": null,
+      "status": "przyjety",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "dz-u-2026-1577",
+          "dokument": "Rozporządzenie Ministra Energii z 27.11.2026 w sprawie wysokości stawki opłaty kogeneracyjnej na rok 2027, Dz.U. 2026 poz. 1577 (ogłoszone 30.11.2026)",
+          "wydawca": "Minister Energii (Dziennik Ustaw)",
+          "data": "2026-11-27",
+          "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1577/text.pdf",
+          "miejsce": "§ 1 i § 2",
+          "rodzaj": "oryginal",
+          "licencja": "akt normatywny – nie jest przedmiotem prawa autorskiego (art. 4 pkt 1 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "a494dd2177a3abbdde11dbea23d4ef94feb6cd90e610c2a84b80967ccd2205dd",
+          "metadane_eli": {
+            "poziom": 4,
+            "sprawdzono": "2026-12-03",
+            "status": "akt jednorazowy"
+          }
+        }
+      ],
+      "terminy": [
+        {
+          "id": "wejscie-w-zycie",
+          "od": "2027-01-01",
+          "do": null,
+          "dokladnosc": "dzien",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 3.41,
+            "jednostka": "zł/MWh"
+          },
+          "zrodlo": "dz-u-2026-1577",
+          "miejsce": "§ 1 (stawka) i § 2 (wejście w życie)",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.oplata-kogeneracyjna-2027"
+    },
+    {
+      "id": "oplaty-2027",
+      "kategoria": "oplata",
+      "rodzaj": null,
+      "status": "przyjety",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "ure-informacja-51-2026",
+          "dokument": "Informacja Prezesa URE nr 51/2026 w sprawie stawek opłaty mocowej na rok 2027 (30.10.2026)",
+          "wydawca": "Prezes URE",
+          "data": "2026-10-30",
+          "url": "https://www.ure.gov.pl/download/9/16549/InformacjaPUREstawkioplmocowej2027.pdf",
+          "miejsce": "s. 1, pkt II (odbiorcy inni niż rozliczani ryczałtem, art. 89a ust. 1 pkt 2 ustawy o rynku mocy; stawki netto)",
+          "rodzaj": "oryginal",
+          "licencja": "dokument urzędowy – nie jest przedmiotem prawa autorskiego (art. 4 pkt 2 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 3,
+          "poziom_opis": "Ania, 3.12.2026: cztery stawki kwartalne, kwartały, grupa odbiorców i stawki netto – zgodne",
+          "sha256": "1957d64b26a40e6dc7768d64f07c86cf6969ceab5c17e84841c589559d8abf7a"
+        },
+        {
+          "id": "ure-informacja-50-2026",
+          "dokument": "Informacja Prezesa URE nr 50/2026 w sprawie wybranych godzin doby przypadających na godziny szczytowego zapotrzebowania na moc w systemie – rok dostaw 2027 (30.10.2026)",
+          "wydawca": "Prezes URE",
+          "data": "2026-10-30",
+          "url": "https://bip.ure.gov.pl/download/3/21200/InformacjaPrezesaUREnr50-2026.pdf",
+          "miejsce": "s. 1 (15 kolejnych godzin w dni robocze; pierwsza od 7.00, piętnasta od 21.00; te same dla 4 kwartałów)",
+          "rodzaj": "oryginal",
+          "licencja": "dokument urzędowy – nie jest przedmiotem prawa autorskiego (art. 4 pkt 2 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "f749d5e2a6e500662e3ccd27d10b957a9107aae289b85ed311606e59ba51fbd8"
+        },
+        {
+          "id": "ure-informacja-52-2026",
+          "dokument": "Informacja Prezesa URE nr 52/2026 w sprawie stawki opłaty OZE na rok 2027 (4.11.2026)",
+          "wydawca": "Prezes URE",
+          "data": "2026-11-04",
+          "url": "https://www.ure.gov.pl/download/9/16560/522026.pdf",
+          "miejsce": "s. 1 (stawka 6,40 zł/MWh w roku 2027)",
+          "rodzaj": "oryginal",
+          "licencja": "dokument urzędowy – nie jest przedmiotem prawa autorskiego (art. 4 pkt 2 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "f86ed8e4718d5d04b364915b5fa9e727edde120dbf8f751bb0dd03eeb96c0fac"
+        }
+      ],
+      "terminy": [
+        {
+          "id": "oplata-mocowa-q1",
+          "od": "2027-Q1",
+          "do": null,
+          "dokladnosc": "kwartal",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 0.1925,
+            "jednostka": "zł/kWh netto"
+          },
+          "zrodlo": "ure-informacja-51-2026",
+          "miejsce": "s. 1, pkt II.1",
+          "historia": []
+        },
+        {
+          "id": "oplata-mocowa-q2",
+          "od": "2027-Q2",
+          "do": null,
+          "dokladnosc": "kwartal",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 0.2141,
+            "jednostka": "zł/kWh netto"
+          },
+          "zrodlo": "ure-informacja-51-2026",
+          "miejsce": "s. 1, pkt II.2",
+          "historia": []
+        },
+        {
+          "id": "oplata-mocowa-q3",
+          "od": "2027-Q3",
+          "do": null,
+          "dokladnosc": "kwartal",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 0.1984,
+            "jednostka": "zł/kWh netto"
+          },
+          "zrodlo": "ure-informacja-51-2026",
+          "miejsce": "s. 1, pkt II.3",
+          "historia": []
+        },
+        {
+          "id": "oplata-mocowa-q4",
+          "od": "2027-Q4",
+          "do": null,
+          "dokladnosc": "kwartal",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 0.195,
+            "jednostka": "zł/kWh netto"
+          },
+          "zrodlo": "ure-informacja-51-2026",
+          "miejsce": "s. 1, pkt II.4",
+          "historia": []
+        },
+        {
+          "id": "godziny-oplaty-mocowej",
+          "od": "2027",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "zrodlo": "ure-informacja-50-2026",
+          "miejsce": "s. 1",
+          "historia": []
+        },
+        {
+          "id": "oplata-oze",
+          "od": "2027",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 6.4,
+            "jednostka": "zł/MWh"
+          },
+          "zrodlo": "ure-informacja-52-2026",
+          "miejsce": "s. 1",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.oplaty-2027"
+    },
+    {
+      "id": "energochlonni-ustawa",
+      "kategoria": "ustawa",
+      "rodzaj": null,
+      "status": "przyjety",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "dz-u-2026-1584",
+          "dokument": "Ustawa z 5.11.2026 o wsparciu przedsiębiorców sektorów energochłonnych z tytułu ponoszenia kosztów energii elektrycznej, Dz.U. 2026 poz. 1584 (ogłoszona 30.11.2026)",
+          "wydawca": "Sejm RP (Dziennik Ustaw)",
+          "data": "2026-11-05",
+          "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1584/text.pdf",
+          "miejsce": "art. 6, art. 18 ust. 3, art. 27, art. 29 ust. 1, art. 31",
+          "rodzaj": "oryginal",
+          "licencja": "akt normatywny – nie jest przedmiotem prawa autorskiego (art. 4 pkt 1 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "95602fead65d8912fcf2eb5898d28bf01784ed9127337bb88ae0e26fe1fb845d",
+          "metadane_eli": {
+            "poziom": 4,
+            "sprawdzono": "2026-12-03",
+            "status": "obowiązujący"
+          }
+        }
+      ],
+      "terminy": [
+        {
+          "id": "wejscie-w-zycie",
+          "od": "2027-01-01",
+          "do": null,
+          "dokladnosc": "dzien",
+          "przyblizenie": "dokladnie",
+          "zrodlo": "dz-u-2026-1584",
+          "miejsce": "art. 31",
+          "historia": []
+        },
+        {
+          "id": "limit-2027",
+          "od": "2027",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 800,
+            "jednostka": "mln zł"
+          },
+          "warunek": "decyzja_KE",
+          "zrodlo": "dz-u-2026-1584",
+          "miejsce": "art. 29 ust. 1 pkt 1 (limit); art. 27 (wsparcie dopiero po pozytywnej decyzji KE)",
+          "historia": []
+        },
+        {
+          "id": "koniec-wsparcia",
+          "od": "2030-12-31",
+          "do": null,
+          "dokladnosc": "dzien",
+          "przyblizenie": "nie_pozniej_niz",
+          "zrodlo": "dz-u-2026-1584",
+          "miejsce": "art. 6 i art. 18 ust. 3",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.energochlonni-ustawa"
+    },
+    {
+      "id": "ej1-umowa-epc",
+      "kategoria": "elektrownia",
+      "rodzaj": "budowa",
+      "status": "przyjety",
+      "poziom_weryfikacji": 3,
+      "zrodla": [
+        {
+          "id": "m-p-2026-977",
+          "dokument": "Program polskiej energetyki jądrowej (aktualizacja) – uchwała nr 198 Rady Ministrów z 29.09.2026, M.P. 2026 poz. 977",
+          "wydawca": "Rada Ministrów (Monitor Polski)",
+          "data": "2026-09-29",
+          "url": "https://api.sejm.gov.pl/eli/acts/MP/2026/977/text.pdf",
+          "miejsce": "rozdz. 1.2, s. 19",
+          "rodzaj": "oryginal",
+          "licencja": "dokument urzędowy – nie jest przedmiotem prawa autorskiego (art. 4 pkt 2 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 3,
+          "sha256": "6f4e70c52de3fb16d77aaf10a514f56e9355cf5aa2c05c53cc925062725176c1",
+          "metadane_eli": {
+            "poziom": 4,
+            "sprawdzono": "2026-12-03",
+            "status": "obowiązujący"
+          },
+          "poziom_opis": "Ania, 3.12.2026, zrzuty s. 19 i 55: EPC „do końca 2026 r.”, prace budowlane 2028, komercyjna praca bloków 2036, 2037, 2038; s. 55 – 2028 pierwszy beton jądrowy, 2036/2037/2038 bloki 1–3"
+        }
+      ],
+      "terminy": [
+        {
+          "id": "umowa-epc",
+          "od": "2026",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "nie_pozniej_niz",
+          "nazwa_w_dokumencie": "podpisanie docelowej umowy na wykonanie elektrowni jądrowej (EPC) – „do końca 2026 r.”",
+          "zrodlo": "m-p-2026-977",
+          "miejsce": "rozdz. 1.2, s. 19",
+          "historia": [
+            {
+              "od": "2022",
+              "do": null,
+              "dokladnosc": "rok",
+              "przyblizenie": "dokladnie",
+              "nazwa_w_dokumencie": "podpisanie umowy z dostawcą technologii i głównym wykonawcą EPC",
+              "zrodlo": {
+                "dokument": "Program polskiej energetyki jądrowej (aktualizacja 2020) – uchwała nr 141 Rady Ministrów z 2.10.2020, M.P. 2020 poz. 946 (uchylona przez M.P. 2026 poz. 977)",
+                "data": "2020-10-02",
+                "url": "https://api.sejm.gov.pl/eli/acts/MP/2020/946/text.pdf",
+                "miejsce": "Załącznik 1 „Harmonogram realizacji inwestycji”, s. 28, wiersz 2022 r.",
+                "przeczytano": "calosc",
+                "poziom": 3,
+                "poziom_opis": "Ania, 3.12.2026, zrzut s. 28",
+                "sha256": "6031c7e0db250a0613c87b9d5d65c06515a898aa1c2361b28172ae93bdb95e86"
+              }
+            }
+          ]
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.ej1-umowa-epc"
+    },
+    {
+      "id": "ej1-budowa-blok1",
+      "kategoria": "elektrownia",
+      "rodzaj": "budowa",
+      "status": "przyjety",
+      "poziom_weryfikacji": 3,
+      "zrodla": [
+        {
+          "id": "m-p-2026-977",
+          "dokument": "Program polskiej energetyki jądrowej (aktualizacja) – uchwała nr 198 Rady Ministrów z 29.09.2026, M.P. 2026 poz. 977",
+          "wydawca": "Rada Ministrów (Monitor Polski)",
+          "data": "2026-09-29",
+          "url": "https://api.sejm.gov.pl/eli/acts/MP/2026/977/text.pdf",
+          "miejsce": "rozdz. 1.2, s. 19; Załącznik 1, s. 55",
+          "rodzaj": "oryginal",
+          "licencja": "dokument urzędowy – nie jest przedmiotem prawa autorskiego (art. 4 pkt 2 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 3,
+          "poziom_opis": "Ania, 3.12.2026, zrzuty s. 19 i 55: EPC „do końca 2026 r.”, prace budowlane 2028, komercyjna praca bloków 2036, 2037, 2038; s. 55 – 2028 pierwszy beton jądrowy, 2036/2037/2038 bloki 1–3",
+          "sha256": "6f4e70c52de3fb16d77aaf10a514f56e9355cf5aa2c05c53cc925062725176c1",
+          "metadane_eli": {
+            "poziom": 4,
+            "sprawdzono": "2026-12-03",
+            "status": "obowiązujący"
+          }
+        }
+      ],
+      "terminy": [
+        {
+          "id": "pierwszy-beton",
+          "od": "2028",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "nazwa_w_dokumencie": "Rozpoczęcie budowy (pierwszy beton jądrowy)",
+          "zrodlo": "m-p-2026-977",
+          "miejsce": "rozdz. 1.2, s. 19; Załącznik 1, s. 55",
+          "historia": [
+            {
+              "od": "2026",
+              "do": null,
+              "dokladnosc": "rok",
+              "przyblizenie": "dokladnie",
+              "nazwa_w_dokumencie": "uzyskanie pozwolenia na budowę i rozpoczęcie budowy EJ1",
+              "zrodlo": {
+                "dokument": "Program polskiej energetyki jądrowej (aktualizacja 2020) – uchwała nr 141 Rady Ministrów z 2.10.2020, M.P. 2020 poz. 946 (uchylona przez M.P. 2026 poz. 977)",
+                "data": "2020-10-02",
+                "url": "https://api.sejm.gov.pl/eli/acts/MP/2020/946/text.pdf",
+                "miejsce": "Załącznik 1 „Harmonogram realizacji inwestycji”, s. 28, wiersz 2026 r.",
+                "przeczytano": "calosc",
+                "poziom": 3,
+                "poziom_opis": "Ania, 3.12.2026, zrzut s. 28",
+                "sha256": "6031c7e0db250a0613c87b9d5d65c06515a898aa1c2361b28172ae93bdb95e86"
+              }
+            }
+          ]
+        },
+        {
+          "id": "blok-1",
+          "od": "2036",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "nazwa_w_dokumencie": "Rozpoczęcie komercyjnej pracy bloku 1",
+          "zrodlo": "m-p-2026-977",
+          "miejsce": "Wprowadzenie, s. 6; rozdz. 1.2, s. 19; Załącznik 1, s. 55",
+          "historia": [
+            {
+              "od": "2033",
+              "do": null,
+              "dokladnosc": "rok",
+              "przyblizenie": "dokladnie",
+              "nazwa_w_dokumencie": "wydanie zezwolenia na eksploatację przez Prezesa PAA i oddanie do eksploatacji pierwszego bloku EJ1",
+              "zrodlo": {
+                "dokument": "Program polskiej energetyki jądrowej (aktualizacja 2020) – uchwała nr 141 Rady Ministrów z 2.10.2020, M.P. 2020 poz. 946 (uchylona przez M.P. 2026 poz. 977)",
+                "data": "2020-10-02",
+                "url": "https://api.sejm.gov.pl/eli/acts/MP/2020/946/text.pdf",
+                "miejsce": "Załącznik 1 „Harmonogram realizacji inwestycji”, s. 28, wiersz 2033 r. (ten sam rok: Załącznik 5, s. 41)",
+                "przeczytano": "calosc",
+                "poziom": 3,
+                "poziom_opis": "Ania, 3.12.2026, zrzut s. 28",
+                "sha256": "6031c7e0db250a0613c87b9d5d65c06515a898aa1c2361b28172ae93bdb95e86"
+              }
+            }
+          ]
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.ej1-budowa-blok1"
+    },
+    {
+      "id": "baltica-2",
+      "kategoria": "elektrownia",
+      "rodzaj": "budowa",
+      "status": "zapowiedz",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "me-baltica-2-2026-05-11",
+          "dokument": "Ministerstwo Energii, „Polska buduje energetyczną siłę na Bałtyku. Projekt Baltica 2 rusza z budową na morzu” (gov.pl, 11.05.2026)",
+          "wydawca": "Ministerstwo Energii",
+          "data": "2026-05-11",
+          "url": "https://www.gov.pl/web/energia/polska-buduje-energetyczna-sile-na-baltyku-projekt-baltica-2-rusza-z-budowa-na-morzu",
+          "miejsce": "cały komunikat (strona HTML): moc 1,5 GW – akapit 1; termin 2027 – akapit o instalacji turbin",
+          "rodzaj": "oryginal",
+          "licencja": "teksty gov.pl: CC BY-SA 4.0 – na stronie tylko własnymi słowami",
+          "przeczytano": "calosc",
+          "poziom": 1
+        }
+      ],
+      "terminy": [
+        {
+          "id": "uruchomienie",
+          "od": "2027",
+          "do": null,
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "wielkosc": {
+            "wartosc": 1.5,
+            "jednostka": "GW"
+          },
+          "nazwa_w_dokumencie": "instalacja turbin oraz uruchomienie farmy – „planowane”",
+          "zrodlo": "me-baltica-2-2026-05-11",
+          "miejsce": "akapit o instalacji turbin",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.baltica-2"
+    },
+    {
+      "id": "ostroleka-c",
+      "kategoria": "elektrownia",
+      "rodzaj": "budowa",
+      "status": "zapowiedz",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "energa-rb-21-2026",
+          "dokument": "Energa SA, raport bieżący nr 21/2026 „Podpisanie aneksu do umowy z wykonawcą w ramach realizacji projektu CCGT Ostrołęka” (16.04.2026)",
+          "wydawca": "Energa SA",
+          "data": "2026-04-16",
+          "url": "https://ir.energa.pl/pr/868173/podpisanie-aneksu-do-umowy-z-wykonawca-w-ramach-realizacji-projektu-ccgt-ostroleka",
+          "miejsce": "cały raport (strona HTML) – zdanie o Operacyjnym Kamieniu Milowym",
+          "rodzaj": "oryginal",
+          "licencja": "brak informacji o licencji – na stronie tylko fakty własnymi słowami",
+          "przeczytano": "calosc",
+          "poziom": 3,
+          "poziom_opis": "Ania, 3.12.2026: „nie później niż w I kwartale 2027 roku”; OKM = koniec kar rynku mocy z RB 56/2025 i początek usługi mocowej"
+        },
+        {
+          "id": "energa-rb-56-2025",
+          "dokument": "Energa SA, raport bieżący nr 56/2025 „Niedotrzymanie terminu Operacyjnego Kamienia Milowego w CCGT Grudziądz 1 i CCGT Ostrołęka” (31.12.2025)",
+          "wydawca": "Energa SA",
+          "data": "2025-12-31",
+          "url": "https://ir.energa.pl/pr/862847/niedotrzymanie-terminu-operacyjnego-kamienia-milowego-w-ccgt-grudziadz-1-i-ccgt-ostroleka",
+          "miejsce": "cały raport (strona HTML) – informacja o niedotrzymaniu terminu; starej daty nie podaje",
+          "rodzaj": "oryginal",
+          "licencja": "brak informacji o licencji – na stronie tylko fakty własnymi słowami",
+          "przeczytano": "calosc",
+          "poziom": 1
+        }
+      ],
+      "terminy": [
+        {
+          "id": "okm",
+          "od": "2027-Q1",
+          "do": null,
+          "dokladnosc": "kwartal",
+          "przyblizenie": "nie_pozniej_niz",
+          "nazwa_w_dokumencie": "osiągnięcie Operacyjnego Kamienia Milowego (OKM)",
+          "zrodlo": "energa-rb-21-2026",
+          "miejsce": "cały raport (strona HTML)",
+          "historia": []
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.ostroleka-c"
+    },
+    {
+      "id": "rybnik-bloki-5-8",
+      "kategoria": "elektrownia",
+      "rodzaj": "zamkniecie",
+      "status": "zapowiedz",
+      "poziom_weryfikacji": 1,
+      "zrodla": [
+        {
+          "id": "me-interpelacja-17807",
+          "dokument": "Odpowiedź Ministra Energii (sekretarz stanu M. Zmarzły) na interpelację nr 17807 (23.07.2026)",
+          "wydawca": "Ministerstwo Energii (przez Sejm RP)",
+          "data": "2026-07-23",
+          "url": "https://api.sejm.gov.pl/sejm/term10/interpellations/attachment/ATTDWLHP6/i17807-o2.pdf",
+          "miejsce": "s. 1 (wyłączenie bloków 5–8 w latach 2026–2027)",
+          "rodzaj": "oryginal",
+          "licencja": "dokument urzędowy – nie jest przedmiotem prawa autorskiego (art. 4 pkt 2 ustawy o prawie autorskim)",
+          "przeczytano": "calosc",
+          "poziom": 1,
+          "sha256": "9a4a18223886751af66eb18f9c5286b4683f79487236f96818c22f33f2b744e9"
+        }
+      ],
+      "terminy": [
+        {
+          "id": "wylaczenie",
+          "od": "2026",
+          "do": "2027",
+          "dokladnosc": "rok",
+          "przyblizenie": "dokladnie",
+          "zrodlo": "me-interpelacja-17807",
+          "miejsce": "s. 1",
+          "historia": [
+            {
+              "od": "2023",
+              "do": null,
+              "dokladnosc": "rok",
+              "przyblizenie": "koniec",
+              "nazwa_w_dokumencie": "pierwotny termin wyłączenia elektrowni – koniec 2023 r. (komunikat ME powołuje się na pismo PGE GiEK z 30.12.2020)",
+              "zrodlo": {
+                "dokument": "Ministerstwo Energii, „Nowe daty wyłączenia bloków węglowych elektrowni Rybnik” (gov.pl, 6.12.2024)",
+                "data": "2024-12-06",
+                "url": "https://www.gov.pl/web/energia/nowe-daty-wylaczenia-blokow-weglowych-elektrowni-rybnik",
+                "miejsce": "cały komunikat (strona HTML) – zdanie o pierwotnym terminie",
+                "przeczytano": "calosc",
+                "poziom": 1
+              }
+            },
+            {
+              "od": "2026-06",
+              "do": "2027",
+              "dokladnosc": "miesiac",
+              "dokladnosc_do": "rok",
+              "przyblizenie": "dokladnie",
+              "nazwa_w_dokumencie": "dwa bloki do końca czerwca 2026 r., dwa kolejne także w 2027 r.",
+              "zrodlo": {
+                "dokument": "Ministerstwo Energii, „Nowe daty wyłączenia bloków węglowych elektrowni Rybnik” (gov.pl, 6.12.2024)",
+                "data": "2024-12-06",
+                "url": "https://www.gov.pl/web/energia/nowe-daty-wylaczenia-blokow-weglowych-elektrowni-rybnik",
+                "miejsce": "cały komunikat (strona HTML) – zdanie o dwóch i dwóch blokach",
+                "przeczytano": "calosc",
+                "poziom": 1
+              }
+            }
+          ]
+        }
+      ],
+      "sprzecznosci": [],
+      "tekst": "kal.rybnik-bloki-5-8"
+    }
+  ]
+}
