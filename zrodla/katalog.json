@@ -124,10 +124,10 @@
       "rodzaj": "api",
       "odczyt": {
         "format": "json",
-        "sposob": "rce-pln?$filter=business_date eq 'RRRR-MM-DD' (dziś, jutro, odtwarzana doba)",
+        "sposob": "rce-pln?$filter=business_date eq 'RRRR-MM-DD' (dziś, jutro, odtwarzana doba); historia godzinowa: scripts/rce-historia/pobierz.mjs, ręcznie, miesiąc po miesiącu – business_date ge … and le …, kolejne strony przez nextLink (100 rekordów na stronę, $top odrzucany – 3.12.2026)",
         "kiedy": "budowanie",
         "skrypt": "scripts/pobierz-pse.mjs",
-        "wynik": ["public/data/rce.json", "public/data/doba.json"],
+        "wynik": ["public/data/rce.json", "public/data/doba.json", "public/data/rce-historia.json"],
         "pomijaj": []
       },
       "licencja": {
@@ -144,7 +144,7 @@
       "data_sprawdzenia": "2026-11-19",
       "uzywane_w": ["strona"],
       "zrodla_md": "pse-rce",
-      "uwagi": "Cena na dobę D pojawia się w dobie D−1 ok. 13:34–14:14 (obserwacja, nie dokumentacja). Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
+      "uwagi": "Cena na dobę D pojawia się w dobie D−1 ok. 13:34–14:14 (obserwacja, nie dokumentacja). Historia w API od doby 2024-06-14 (2024-06-13 – brak; odczyt 3.12.2026); w dobie zmiany czasu jesienią pola dtime/period mają zapis „02a” – liczymy z dtime_utc. Licencja: warunki BIP/www.pse.pl; nie wiadomo, czy obejmują api.raporty.pse.pl – serwis API do nich nie odsyła (openapi: brak license i termsOfService, 2.12.2026)."
     },
     {
       "id": "pse-miks-paliw",
