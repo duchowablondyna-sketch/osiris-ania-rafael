@@ -1,13 +1,13 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-08T15:41:26.727Z",
+ "ostatni_przebieg": "2026-12-08T21:36:27.051Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-07T10:33:45",
    "ostatni_sukces": "2026-12-07T15:44:33.410Z",
-   "bledy_z_rzedu": 1,
+   "bledy_z_rzedu": 2,
    "ostatni_blad": {
-    "czas": "2026-12-08T15:41:26.727Z",
+    "czas": "2026-12-08T21:36:27.051Z",
     "komunikat": "nie mogę odczytać: niepoprawny JSON (/sejm/term10/processes)"
    },
    "widziane": {
@@ -243,9 +243,9 @@
   "eli": {
    "ostatnio_widziany": "2026-12-07T14:48:44",
    "ostatni_sukces": "2026-12-07T15:44:33.410Z",
-   "bledy_z_rzedu": 1,
+   "bledy_z_rzedu": 2,
    "ostatni_blad": {
-    "czas": "2026-12-08T15:41:26.727Z",
+    "czas": "2026-12-08T21:36:27.051Z",
     "komunikat": "nie mogę odczytać: niepoprawny JSON (/eli/changes/acts)"
    },
    "widziane": {
@@ -875,7 +875,7 @@
   },
   "me-aktualnosci": {
    "ostatnio_widziany": "2026-12-08",
-   "ostatni_sukces": "2026-12-08T15:41:26.727Z",
+   "ostatni_sukces": "2026-12-08T21:36:27.051Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -892,7 +892,9 @@
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-4-grudnia-2026-r": "2026-12-04",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-5-7-grudnia-2026-r": "2026-12-04",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-8-grudnia-2026-r": "2026-12-07",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-9-grudnia-2026-r": "2026-12-08"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-9-grudnia-2026-r": "2026-12-08",
+    "https://www.gov.pl/web/energia/chronimy-odbiorcow-gazu-przed-podwyzkami-w-2027-r-nowe-rozwiazania-przyjete-przez-senat2": "2026-12-08",
+    "https://www.gov.pl/web/energia/uszczelniamy-system-zapasow-interwencyjnych-paliw-jasne-zasady-dla-przedsiebiorcow-wieksze-mozliwosci-dzialania-rars": "2026-12-08"
    },
    "znane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
@@ -908,7 +910,9 @@
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-4-grudnia-2026-r": "2026-12-04",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-5-7-grudnia-2026-r": "2026-12-04",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-8-grudnia-2026-r": "2026-12-07",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-9-grudnia-2026-r": "2026-12-08"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-9-grudnia-2026-r": "2026-12-08",
+    "https://www.gov.pl/web/energia/chronimy-odbiorcow-gazu-przed-podwyzkami-w-2027-r-nowe-rozwiazania-przyjete-przez-senat2": "2026-12-08",
+    "https://www.gov.pl/web/energia/uszczelniamy-system-zapasow-interwencyjnych-paliw-jasne-zasady-dla-przedsiebiorcow-wieksze-mozliwosci-dzialania-rars": "2026-12-08"
    }
   }
  }
