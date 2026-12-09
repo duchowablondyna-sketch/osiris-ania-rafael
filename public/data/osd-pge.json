@@ -48,8 +48,8 @@
   2031
  ],
  "weryfikacja": {
-  "poziom_3": "Ania 26.11.2026 przeczytała w PDF PGE (ten sam plik, sha256 a15157fb…) grupy 7, 8, 35, 39, 44: numer, nazwa, strona, MW 2026 i 2031, liczba stacji, pierwsza i ostatnia stacja – zgodne z odczytem SOURCE.",
-  "poziom_1": "Pozostałe 42 grupy: odczyt SOURCE (PDFKit, położenie słów), 26.11.2026 – bez sprawdzenia przez człowieka."
+  "poziom_3": "Ania 26.11.2026 przeczytała w PDF PGE (ten sam plik, sha256 a15157fb…) grupy 7, 8, 35, 39, 44: numer, nazwa, strona, MW 2026 i 2031, liczba stacji, pierwsza i ostatnia stacja – zgodne z odczytem SOURCE. 9.12.2026 grupa 36 (s. 11): 9 stacji, Polichna z gwiazdką, MW 2026–2031 (75/75/75/90/90/90) – zgodne.",
+  "poziom_1": "Pozostałe 41 grup: odczyt SOURCE (PDFKit, położenie słów), 26.11.2026 – bez sprawdzenia przez człowieka."
  },
  "grupy": [
   {
@@ -2225,7 +2225,7 @@
     "2030": 90,
     "2031": 90
    },
-   "poziom_weryfikacji": 1
+   "poziom_weryfikacji": 3
   },
   {
    "nr": 37,
