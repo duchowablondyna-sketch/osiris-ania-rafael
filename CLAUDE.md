@@ -17,6 +17,7 @@ Mapa źródeł prądu, część 2 (działające elektrownie z GEM, legenda z prz
 Strona tytułowa na / i mapa na /mapa/ – zakończone (PR #16).
 Wolne moce przyłączeniowe – część 1: PSE (warstwa „Wolna moc dla odbiorców”, wykaz rozdzielni, Robot OSIRIS etap A) – zakończona 21.11.2026 (PR #17, #18).
 Robot OSIRIS etap B (co tydzień, środa 05:17 UTC i czwartek 05:47 UTC, sprawdza dokument PSE o dostępności mocy przyłączeniowej; ręczne uruchamianie zostaje) – działa od 21.11.2026 (PR #22).
+Robot RCE (poniedziałek 06:41 UTC, zapas wtorek; odświeża public/data/rce-historia.json, PR „[Robot OSIRIS] Historia RCE …” tylko przy ≥ 2 nowych dobach albo zmianach wstecz; scala Ania; BEZPIECZENSTWO.md → „Robot RCE”) – od 9.12.2026 (PR 1b).
 
 Cel: „Karta Polski”.
 - 5 kafelków: główne źródło (węgiel razem), cena RCE, ślad CO2 (szacunek OSIRIS), OZE %, wymiana z zagranicą.

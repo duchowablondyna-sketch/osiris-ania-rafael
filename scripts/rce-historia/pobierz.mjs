@@ -1,5 +1,6 @@
 // Historia cen RCE (E2, PR 1a, decyzje Ani 3.12.2026) – pobieranie z API PSE miesiąc po miesiącu.
-// Uruchamiany ręcznie na komputerze (nie przy budowaniu strony). Tygodniowe dopisywanie – robot w PR 1b.
+// Uruchamiany ręcznie na komputerze (nie przy budowaniu strony). Tygodniowe odświeżanie – robot (PR 1b, decyzje Ani
+// 9.12.2026): scripts/rce-historia/robot.mjs i .github/workflows/robot-rce.yml – korzysta z funkcji przebieg niżej.
 //
 //   node scripts/rce-historia/pobierz.mjs --od RRRR-MM --do RRRR-MM [--plik public/data/rce-historia.json]
 //
@@ -94,9 +95,10 @@ const miesiacPo = (m) => {
 
 /**
  * Cały przebieg: miesiące od..do, zapis po każdym. zapisz(historia) – zapis pliku (w testach: do pamięci).
+ * ponownie – miesiące pobierane jeszcze raz, nawet gdy w historii są już pełne (robot: kilka dób wstecz).
  * Zwraca podsumowanie { pelnych, brakujacych, pominiete, zapytan, ms }.
  */
-export async function przebieg({ od, do: doMiesiaca, historia, pobierz, licznik, zapisz, teraz = new Date(), log = () => {} }) {
+export async function przebieg({ od, do: doMiesiaca, historia, pobierz, licznik, zapisz, teraz = new Date(), log = () => {}, ponownie = [] }) {
   const t0 = Date.now();
   const dzis = dobaPL(teraz.getTime());
   const wczoraj = dobaPL(teraz.getTime() - 86_400_000);
@@ -107,7 +109,7 @@ export async function przebieg({ od, do: doMiesiaca, historia, pobierz, licznik,
   for (let m = od; m <= doMiesiaca; m = miesiacPo(m)) {
     if (m < odOkna) { pominiete.push(`${m} (przed oknem, od ${odOkna})`); continue; }
     if (`${m}-01` > wczoraj) { pominiete.push(`${m} (jeszcze bez pełnych dób)`); continue; }
-    if (m < biezacy && miesiacPelny(h, m, null)) { pominiete.push(`${m} (już pełny)`); continue; }
+    if (m < biezacy && !ponownie.includes(m) && miesiacPelny(h, m, null)) { pominiete.push(`${m} (już pełny)`); continue; }
     const doDoby = m === biezacy || m === wczoraj.slice(0, 7) ? wczoraj : null;
     const przed = licznik.zapytan;
     const rekordy = await pobierzMiesiac({ pobierz, miesiac: m, doDoby });

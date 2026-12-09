@@ -1,0 +1,143 @@
+name: Robot OSIRIS – historia RCE
+
+# PR 1b (decyzje Ani 9.12.2026): raz w tygodniu odświeża public/data/rce-historia.json (13 pełnych miesięcy + bieżący,
+# doby do wczoraj) i otwiera PR z opisem różnic. Robot NIGDY nie scala – nie ma takiego kroku; scala tylko Ania.
+# Zasada wszystko albo nic: błąd API → żadnego PR z częścią danych, czerwony przebieg i issue do właścicielki repo.
+# Powiadomienia o przebiegach z harmonogramu GitHub wysyła osobie, która ostatnia zmieniła linijkę „cron” w tym pliku.
+# Opis i procedura dla Ani: BEZPIECZENSTWO.md → „Robot RCE”.
+on:
+  schedule:
+    # Poniedziałek 06:41 UTC = 07:41 czasu polskiego zimą, 08:41 latem. Minuta nieokrągła – GitHub mocniej opóźnia
+    # przebiegi o pełnych godzinach. Najwyżej dwa razy w tygodniu, ok. 60–90 zapytań na przebieg – nie obciążamy API PSE.
+    - cron: "41 6 * * 1"
+    # Wtorek 06:41 UTC – zapas: GitHub gubi i spóźnia przebiegi z harmonogramu (cloudflare/zegar/README.md).
+    # Drugi przebieg niczego nie dubluje: otwarty PR „[Robot OSIRIS] Historia RCE” albo gałąź z tą samą datą → nic nie
+    # wysyła; po scalonym poniedziałkowym PR dochodzi 1 doba → bez PR (próg: 2 nowe doby albo zmiany wstecz)
+    # (scripts/rce-historia/zglos.mjs i porownaj.mjs, testy w testy-robot.mjs); concurrency niżej – nigdy dwa naraz.
+    - cron: "41 6 * * 2"
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: "normalny – pobierz i zgłoś; proba – wszystko bez PR/issue; wymus-pr – testowy PR; wymus-problem – udawany błąd i testowe issue"
+        type: choice
+        options: [normalny, proba, wymus-pr, wymus-problem]
+        default: normalny
+
+# Domyślnie żadnych uprawnień – każde zadanie dostaje tylko to, czego potrzebuje.
+permissions: {}
+
+concurrency:
+  group: robot-rce
+  cancel-in-progress: false
+
+jobs:
+  pobierz:
+    name: Pobierz z API PSE
+    # Czyta dane z zewnątrz – bez żadnych uprawnień i bez tokena. Sam Node (bez npm ci, bez pakietów).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {}
+    outputs:
+      stan: ${{ steps.robot.outputs.stan }}
+    steps:
+      - name: Pobierz kod repo (publiczne, bez tokena)
+        run: |
+          git init -q repo
+          git -C repo fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git -C repo checkout -q FETCH_HEAD
+          node --version
+
+      - name: Testy historii RCE i robota
+        working-directory: repo
+        run: node --test scripts/rce-historia/testy.mjs scripts/rce-historia/testy-robot.mjs
+
+      - name: Robot – pobierz miesiące, porównaj, opisz
+        id: robot
+        working-directory: repo
+        env:
+          # Przebieg z harmonogramu nie ma wyboru trybu – wtedy zawsze „normalny”.
+          TRYB: ${{ inputs.tryb || 'normalny' }}
+        run: |
+          WYNIK="${RUNNER_TEMP}/wynik"
+          KOD=0
+          node scripts/rce-historia/robot.mjs --tryb "$TRYB" --wyjscie "$WYNIK" || KOD=$?
+          if [ -f "$WYNIK/wynik.json" ]; then
+            echo "stan=$(node -p "require(process.argv[1]).stan" "$WYNIK/wynik.json")" >> "$GITHUB_OUTPUT"
+            cat "$WYNIK/podsumowanie.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$KOD"
+
+      - name: Przekaż wynik dalej (także komunikat błędu)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wynik-robota-rce
+          path: ${{ runner.temp }}/wynik/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  zglos-pr:
+    name: Zgłoś PR (bez scalania)
+    needs: pobierz
+    if: inputs.tryb != 'proba' && (needs.pobierz.outputs.stan == 'zmiany' || inputs.tryb == 'wymus-pr')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Tylko to, co potrzebne: gałąź robot-osiris/… (contents) i PR z prośbą o przegląd (pull-requests).
+    # contents: write pozwala pisać na każdą gałąź poza main (main chroni ruleset „ochrona-main”) – jedyny push
+    # w scripts/rce-historia/zglos.mjs podaje gałąź robot-osiris/… jawnie (test w testy-robot.mjs).
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Odbierz wynik z zadania „Pobierz z API PSE”
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wynik-robota-rce
+          path: ${{ runner.temp }}/wynik
+
+      - name: Otwórz PR (bez scalania)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRYB: ${{ inputs.tryb || 'normalny' }}
+          RECENZENT: ${{ github.repository_owner }}
+        run: |
+          gh auth setup-git
+          git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          node repo/scripts/rce-historia/zglos.mjs pr --wynik "${RUNNER_TEMP}/wynik" --repo repo --tryb "$TRYB"
+
+  zglos-problem:
+    name: Zgłoś problem (issue)
+    needs: [pobierz, zglos-pr]
+    # Także przy „cancelled” (np. przekroczony timeout-minutes), nie tylko przy „failure”. Nigdy w trybie próba.
+    if: always() && inputs.tryb != 'proba' && (needs.pobierz.result == 'failure' || needs.pobierz.result == 'cancelled' || needs.zglos-pr.result == 'failure' || needs.zglos-pr.result == 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Tylko issue. Bez prawa push GitHub może odrzucić albo pominąć przypisanie – wtedy issue bez przypisania,
+    # powiadomienie przez wzmiankę @ w treści, informacja w podsumowaniu (decyzja Ani 9.12.2026, wariant a).
+    permissions:
+      issues: write
+    steps:
+      - name: Odbierz komunikat błędu (jeśli zadanie „Pobierz” zdążyło go zapisać)
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wynik-robota-rce
+          path: ${{ runner.temp }}/wynik
+
+      - name: Pobierz kod repo (publiczne, bez tokena)
+        run: |
+          git init -q repo
+          git -C repo fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git -C repo checkout -q FETCH_HEAD
+
+      - name: Otwórz issue (bez duplikatów)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRYB: ${{ inputs.tryb || 'normalny' }}
+          RECENZENT: ${{ github.repository_owner }}
+          PRZEBIEG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WYNIK_POBIERZ: ${{ needs.pobierz.result }}
+          WYNIK_ZGLOS_PR: ${{ needs.zglos-pr.result }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/wynik"
+          node repo/scripts/rce-historia/zglos.mjs problem --wynik "${RUNNER_TEMP}/wynik" --tryb "$TRYB" --pobierz "$WYNIK_POBIERZ" --zglos-pr "$WYNIK_ZGLOS_PR"
