@@ -11,31 +11,9 @@ import {
 import {
   utworzPobieranie, pobierzMiesiac, przebieg, adresMiesiaca, BladApi, USER_AGENT, PRZERWA_MS, LIMIT_CZASU_MS, MAKS_STRON,
 } from './pobierz.mjs';
+// Generator PRZYKŁADU TESTOWEGO – wspólny z testy-robot.mjs.
+import { doba, odp, udawaneApi } from './przyklad-testowy.mjs';
 
-// ── Generator PRZYKŁADU TESTOWEGO ──────────────────────────────────────────────────────────────────────
-
-const fmtUtc = (ms) => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
-const hhmm = (ms) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
-
-/** Rekordy jednej doby; cena(i) – cena i-tego kwadransu (od 0). W dobie zmiany czasu jesienią powtórzona
- *  godzina 2 ma w dtime/period zapis „02a”, jak w API (odczyt 3.12.2026). */
-function doba(d, cena = (i) => 100 + i) {
-  const start = polnocPL(d);
-  const n = kwadransowDoby(d);
-  const widziane = new Set();
-  return Array.from({ length: n }, (_, i) => {
-    const koniec = start + (i + 1) * KWADRANS_MS;
-    let lok = hhmm(koniec);
-    const klucz = `${lok}`;
-    if (widziane.has(klucz)) lok = lok.replace(/^(\d\d)/, '$1a');
-    widziane.add(klucz);
-    return {
-      dtime: `${d} ${lok}:00`, period: `${hhmm(koniec - KWADRANS_MS)} - ${lok}`, rce_pln: cena(i),
-      dtime_utc: fmtUtc(koniec), period_utc: `${fmtUtc(koniec - KWADRANS_MS).slice(11, 16)} - ${fmtUtc(koniec).slice(11, 16)}`,
-      business_date: d, publication_ts: `${d} 13:45:00.000`, publication_ts_utc: `${d} 12:45:00.000`,
-    };
-  });
-}
 const ok = (w) => { assert.equal(w.ok, true, w.powod); return w.dane; };
 
 // ── a) zwykła doba ─────────────────────────────────────────────────────────────────────────────────────
@@ -132,8 +110,6 @@ test('g) błędny rekord (PRZYKŁAD TESTOWY) → cała doba jako brak; rekord sp
 
 // ── h) i i) pobieranie: nextLink tylko z API PSE, limit stron ─────────────────────────────────────────
 
-const odp = (cialo, status = 200) => new Response(JSON.stringify(cialo), { status });
-
 test('h) nextLink na obcy host, inną ścieżkę albo http → błąd, bez połączenia z tym adresem', async () => {
   for (const obcy of ['https://example.com/api/rce-pln?x', 'https://api.raporty.pse.pl/api/his-wlk-cal?x', 'http://api.raporty.pse.pl/api/rce-pln?x']) {
     const odwiedzone = [];
@@ -219,26 +195,6 @@ test('m) User-Agent SOURCE, przerwa ≥ 2 s, limit czasu, bez przekierowań; zap
 });
 
 // ── Przebieg: zapis po każdym miesiącu, wznowienie, pomijanie pełnych ─────────────────────────────────
-
-const zakresy = new Map(); // rekordy zakresu liczone raz (przyspiesza test)
-function udawaneApi({ zepsuty = null } = {}) {
-  return async (url) => {
-    const f = decodeURIComponent(url.searchParams.get('$filter') ?? '');
-    const [, od, doD] = f.match(/ge '(\S+)' and business_date le '(\S+)'/);
-    if (zepsuty && od.startsWith(zepsuty)) return odp({}, 500);
-    if (!zakresy.has(f)) {
-      const r = [];
-      for (let d = od; d <= doD; d = new Date(Date.parse(d) + 86_400_000).toISOString().slice(0, 10)) r.push(...doba(d));
-      zakresy.set(f, r);
-    }
-    const rek = zakresy.get(f);
-    // strony po 100 rekordów jak w API; kursor $after = numer strony (PRZYKŁAD TESTOWY)
-    const nr = Number(url.searchParams.get('$after') ?? 0);
-    const value = rek.slice(nr * 100, nr * 100 + 100);
-    const dalej = (nr + 1) * 100 < rek.length ? `${url.origin}${url.pathname}?$filter=${encodeURIComponent(f)}&$after=${nr + 1}` : undefined;
-    return odp(dalej ? { value, nextLink: dalej } : { value });
-  };
-}
 
 test('przebieg: zapis po każdym miesiącu; po przerwaniu ponowne uruchomienie pomija miesiące pełne; bieżący zawsze', async () => {
   const teraz = new Date('2026-12-03T08:00:00Z');
