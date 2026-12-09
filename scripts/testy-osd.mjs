@@ -39,8 +39,8 @@ test('grupy: 47, numery 1–47 bez przerw, nazwy bez powtórzeń, strona 9–12,
     assert.ok([9, 10, 11, 12].includes(g.strona), `gr ${g.nr}: strona ${g.strona}`);
     assert.ok([1, 3].includes(g.poziom_weryfikacji), `gr ${g.nr}: poziom ${g.poziom_weryfikacji}`);
   }
-  // Poziom 3 tylko dla grup, które Ania przeczytała w PDF 26.11.2026 (reszta – 1).
-  assert.deepEqual(nr(G.filter((g) => g.poziom_weryfikacji === 3)), [7, 8, 35, 39, 44]);
+  // Poziom 3 tylko dla grup, które Ania przeczytała w PDF: 26.11.2026 – 7, 8, 35, 39, 44; 9.12.2026 – 36 (reszta – 1).
+  assert.deepEqual(nr(G.filter((g) => g.poziom_weryfikacji === 3)), [7, 8, 35, 36, 39, 44]);
   assert.match(G.find((g) => g.nr === 5).uwagi.join(' '), /kończy się przecinkiem/);
 });
 
@@ -154,8 +154,8 @@ test('Energa – grupy: 48, numery 1–51 bez 24, 43, 49, nazwy bez powtórzeń,
     assert.ok([5, 6, 7].includes(g.strona_sklad) && g.strona_mw === 16, `gr ${g.nr}: strony`);
     assert.ok([1, 3].includes(g.poziom_weryfikacji), `gr ${g.nr}: poziom`);
   }
-  // Ania: 26.11.2026 – 7, 12, 31, 41, 44; 27.11.2026 – 11, 36, 37 (s. 5, 7, 16). Grupa 21 – poziom 1.
-  assert.deepEqual(nr(E.filter((g) => g.poziom_weryfikacji === 3)), [7, 11, 12, 31, 36, 37, 41, 44]);
+  // Ania: 26.11.2026 – 7, 12, 31, 41, 44; 27.11.2026 – 11, 36, 37 (s. 5, 7, 16); 9.12.2026 – 30 (s. 6, 16). Grupa 21 – poziom 1.
+  assert.deepEqual(nr(E.filter((g) => g.poziom_weryfikacji === 3)), [7, 11, 12, 30, 31, 36, 37, 41, 44]);
 });
 
 test('Energa – stacje: liczba = długość listy, 401 wpisów, 85 czerwonych, bez gwiazdek i przecinków w nazwach', () => {

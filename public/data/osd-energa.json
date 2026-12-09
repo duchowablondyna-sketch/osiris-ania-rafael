@@ -69,8 +69,8 @@
  "rok_docelowy": 2035,
  "rok_filtra": 2031,
  "weryfikacja": {
-  "poziom_3": "Ania przeczytała w PDF Energi (sha256 43abdeed…): 26.11.2026 grupy 7, 12, 31, 41, 44 – skład (s. 5–7) i MW (s. 16); 27.11.2026 grupy 11, 36, 37 – s. 5, 7, 16. Zgodne z odczytem SOURCE.",
-  "poziom_1": "Pozostałe 40 grup (w tym 21): odczyt SOURCE (PDFKit, położenie słów, kolor z obrazu strony), 26.11.2026; 27.11.2026 MW wszystkich 48 grup porównane automatycznie z tekstem Tabeli 2.3 (0 różnic), nazwy stacji – z tekstem s. 5–7 (wszystkie znalezione). Bez sprawdzenia przez człowieka."
+  "poziom_3": "Ania przeczytała w PDF Energi (sha256 43abdeed…): 26.11.2026 grupy 7, 12, 31, 41, 44 – skład (s. 5–7) i MW (s. 16); 27.11.2026 grupy 11, 36, 37 – s. 5, 7, 16; 9.12.2026 grupa 30 – skład s. 6 (Drumet na czerwono, nowe stacje Kowal 2031–2035 i Kruszyn 2029–2035) i MW s. 16 (45/45/45/125/125/125, 2035: 125). Zgodne z odczytem SOURCE.",
+  "poziom_1": "Pozostałe 39 grup (w tym 21): odczyt SOURCE (PDFKit, położenie słów, kolor z obrazu strony), 26.11.2026; 27.11.2026 MW wszystkich 48 grup porównane automatycznie z tekstem Tabeli 2.3 (0 różnic), nazwy stacji – z tekstem s. 5–7 (wszystkie znalezione). Bez sprawdzenia przez człowieka."
  },
  "grupy": [
   {
@@ -1908,7 +1908,7 @@
     "2031": 125
    },
    "mw_2035": 125,
-   "poziom_weryfikacji": 1
+   "poziom_weryfikacji": 3
   },
   {
    "nr": 31,
