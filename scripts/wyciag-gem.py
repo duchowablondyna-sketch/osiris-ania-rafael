@@ -12,7 +12,8 @@ Co robi:
   według arkusza About są na licencji CC BY-NC 4.0, a reszta GEM na CC BY 4.0,
 - zapisuje tylko potrzebne pola do public/data/zrodla-gem.geojson (jeden punkt = jedna faza/blok),
 - właściciel (kolumna „Owner(s)”, D2 – decyzje Ani 10.12.2026): dosłownie jak w GEM, z udziałami w nawiasach;
-  „unknown” i spółka cywilna („s.c.”/„SC”) – puste pole (jak osoba prywatna); nazwa bez formy spółki spoza listy
+  „unknown” i spółka cywilna („s.c.”/„SC”) – puste pole (jak osoba prywatna); gdy pominięto tylko część
+  właścicieli – dodatkowe pole wlasciciel_niepelny: true (D3); nazwa bez formy spółki spoza listy
   sprawdzonych zatrzymuje wyciąg – najpierw ręczne sprawdzenie, czy to nie osoba prywatna.
 """
 import json
@@ -63,9 +64,10 @@ UDZIAL = re.compile(r'\s*\[[^\]]*\]\s*$')
 
 
 def wlasciciel(tekst, licznik, nieznane):
-    """Pole „Owner(s)” → napis dosłownie albo None. Pomija „unknown” i spółki cywilne; nieznane nazwy bez formy – do listy."""
+    """Pole „Owner(s)” → (napis dosłownie albo None, czy część pominięta). Pomija „unknown” i spółki cywilne;
+    nieznane nazwy bez formy – do listy. Drugi element True tylko, gdy coś pominięto, a ktoś został."""
     if tekst is None:
-        return None
+        return None, False
     czesci = [c.strip() for c in str(tekst).split(';')]
     zostaja = []
     for c in czesci:
@@ -80,8 +82,10 @@ def wlasciciel(tekst, licznik, nieznane):
             nieznane.add(nazwa)
         zostaja.append(c)
     if not zostaja:
-        return None
-    return str(tekst) if len(zostaja) == len(czesci) else '; '.join(zostaja)
+        return None, False
+    if len(zostaja) == len(czesci):
+        return str(tekst), False
+    return '; '.join(zostaja), True
 
 
 def numer_kolumny(ref):
@@ -157,7 +161,10 @@ def main():
             continue
         wl = {nowa: w.get(idx[stara]) for stara, nowa in POLA.items()}
         wl['moc_mw'] = liczba(wl['moc_mw'])
-        wl['wlasciciel'] = wlasciciel(wl['wlasciciel'], licznik_wl, nieznane)
+        wl['wlasciciel'], niepelny = wlasciciel(wl['wlasciciel'], licznik_wl, nieznane)
+        if niepelny:
+            # D3 (decyzja Ani 10.12.2026): okienko pokaże „pozostali właściciele – brak danych”. Pole tylko przy True.
+            wl['wlasciciel_niepelny'] = True
         if wl['faza'] in ('--', ''):
             wl['faza'] = None
         cechy.append({
@@ -188,7 +195,8 @@ def main():
     print(f'Pominięte: fotowoltaika {pominiete_pv}, z oznaczeniem TZ {pominiete_tz} (w tym poza fotowoltaiką: {tz_poza_pv}), bez współrzędnych {bez_wspolrzednych}')
     print(f'Zapisane do {WYNIK}: {len(cechy)} punktów')
     z_wl = sum(1 for c in cechy if c['properties']['wlasciciel'])
-    print(f'Właściciel: {z_wl} z {len(cechy)} punktów; pominięte części: unknown {licznik_wl["unknown"]}, spółka cywilna {licznik_wl["spolka_cywilna"]}')
+    niepelne = sum(1 for c in cechy if c['properties'].get('wlasciciel_niepelny'))
+    print(f'Właściciel: {z_wl} z {len(cechy)} punktów; pominięte części: unknown {licznik_wl["unknown"]}, spółka cywilna {licznik_wl["spolka_cywilna"]}; niepełny: {niepelne}')
     print(f'Wiatr lądowy: {len(lad)} wierszy, działające {len(dzialajace)}, suma mocy działających {sum(p["moc_mw"] or 0 for p in dzialajace):.1f} MW')
 
 

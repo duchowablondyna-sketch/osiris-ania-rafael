@@ -1,6 +1,7 @@
 // Testy wyciągu GEM (public/data/zrodla-gem.geojson ze scripts/wyciag-gem.py). Uruchomienie: node --test scripts/testy-gem.mjs
 // D2 (decyzje Ani 10.12.2026): pole „wlasciciel” = kolumna „Owner(s)” dosłownie, z udziałami w nawiasach;
 // „unknown” i spółka cywilna („s.c.”/„SC”) – pominięte (puste pole albo tylko pozostali współwłaściciele).
+// D3 (decyzja Ani 10.12.2026): gdy pominięto tylko część właścicieli – pole „wlasciciel_niepelny: true” (tylko wtedy).
 // Prywatność (nazwy bez formy spółki) pilnuje sam skrypt wyciągu – zatrzymuje się, zanim zapisze plik.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,9 +17,23 @@ const CZESC = /^[^;[\]]*[^;[\]\s](?: \[\d+(?:\.\d+)?%\])?$/;
 const czesci = (w) => w.split('; ');
 const bezUdzialu = (c) => c.replace(/ \[[^\]]*\]$/, '');
 
-test('wyciąg GEM: 699 punktów, każdy ma dokładnie te same pola (z „wlasciciel”)', () => {
+test('wyciąg GEM: 699 punktów, każdy ma dokładnie te same pola (z „wlasciciel”; „wlasciciel_niepelny” tylko przy true)', () => {
   assert.equal(geo.features.length, 699);
-  for (const { properties: p } of geo.features) assert.deepEqual(Object.keys(p), POLA, p.nazwa);
+  for (const { properties: p } of geo.features) {
+    const pola = 'wlasciciel_niepelny' in p ? [...POLA, 'wlasciciel_niepelny'] : POLA;
+    assert.deepEqual(Object.keys(p), pola, p.nazwa);
+  }
+});
+
+test('właściciel niepełny: znacznik tylko „true” i tylko przy niepustym właścicielu (stan GEM 09.2026: Golice, Orla 1 i 2, Poniec II)', () => {
+  const z = geo.features.map((f) => f.properties).filter((p) => 'wlasciciel_niepelny' in p);
+  for (const p of z) {
+    assert.equal(p.wlasciciel_niepelny, true, p.nazwa);
+    assert.ok(p.wlasciciel, `${p.nazwa}: znacznik bez właściciela`);
+  }
+  assert.deepEqual(z.map((p) => `${p.nazwa}${p.faza ? ` ${p.faza}` : ''}`).sort(), [
+    'Golice wind farm', 'Orla wind farm 1', 'Orla wind farm 2', 'Poniec II wind farm',
+  ]);
 });
 
 test('wyciąg GEM: atrybucja i licencja CC BY 4.0, bez wierszy TransitionZero', () => {
