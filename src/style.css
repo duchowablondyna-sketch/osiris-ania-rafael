@@ -2925,3 +2925,140 @@ button.panel-moce__nazwa:hover {
     transform: translateY(-50%);
   }
 }
+
+/* ── D1: puste stany (plan zatwierdzony przez Anię 10.12.2026) ──────────────────────────────────────────────
+   Komunikat na mapie, gdy plik warstwy się nie wczyta (src/brak-danych.js): u dołu na środku (wariant M2),
+   szkło jak panele, ✕ zamyka, bez animacji. */
+.mapa-brak {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(440px, calc(100% - 32px));
+  padding: 8px 6px 8px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--tekst);
+  background: var(--szklo-tlo);
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 8px;
+  -webkit-backdrop-filter: var(--szklo-rozmycie);
+  backdrop-filter: var(--szklo-rozmycie);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+}
+
+.mapa-brak[hidden] {
+  display: none;
+}
+
+.mapa-brak__zamknij {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--tekst);
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.mapa-brak__zamknij:hover {
+  background: rgba(232, 238, 247, 0.12);
+}
+
+.mapa-brak__zamknij:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 1px;
+}
+
+/* Pole warstwy bez danych (legenda i zakładka SKĄD): odznaczone, zablokowane; dopisek widoczny także w trybie spokojnym. */
+.warstwa--brak label {
+  cursor: default;
+}
+
+.warstwa__brak {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* Wariant P2 (spokojny): nazwa szara, znaczek przygaszony, dopisek szary po „·”. */
+.warstwa--brak .znak {
+  opacity: 0.4;
+}
+
+.warstwa--brak strong,
+.warstwa__brak {
+  color: var(--tekst-pomocniczy);
+}
+
+.warstwa__brak::before {
+  content: "· ";
+}
+
+/* Łagodniejsza plakietka Karty (wariant Z2): dane „nie najnowsze” / „stare” – sam szary tekst, bez ramki i znaku;
+   prawdziwy brak danych – pomarańczowy ⚠ w ramce jak dotąd. */
+.karta__plakietka--stare {
+  padding: 0;
+  color: var(--tekst-pomocniczy);
+  border: 0;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mapa-brak {
+    background: rgba(11, 18, 32, 0.94);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mapa-brak {
+    background: rgb(11, 18, 32);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Węższy komputer (641–1343 px): na środku komunikat wszedłby na Kartę Polski (16 + 420 px) – zaczyna się zaraz za nią
+   (452 px = 16 + 420 + 16) i stoi nad podpisem „© OpenStreetMap contributors” w prawym dolnym rogu.
+   Od 1344 px środek (50% − 220 px) jest już za Kartą – bez zmian. */
+@media (min-width: 641px) and (max-width: 1343px) {
+  .mapa-brak {
+    bottom: 28px;
+    left: 452px;
+    max-width: min(440px, calc(100% - 468px));
+    transform: none;
+  }
+}
+
+/* Telefon: komunikat na całą szerokość, nad przyciskiem powrotu (u góry są przyciski okien); ✕ z polem dotyku 44 × 44 px. */
+@media (max-width: 640px) {
+  .mapa-brak {
+    right: 16px;
+    bottom: 68px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .mapa-brak__zamknij::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: '';
+    transform: translate(-50%, -50%);
+  }
+}

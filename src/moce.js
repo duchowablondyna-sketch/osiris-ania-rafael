@@ -167,7 +167,7 @@ function opisLokalizacji(s, promien) {
   return t('moce.lok_brak');
 }
 
-export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka }) {
+export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zglosBrak }) {
   // „OSD” w zdaniu o operatorach dystrybucyjnych (F1, 25.11.2026) – tekst stały w HTML, więc bez czekania na dane.
   oznaczTerminy(
     document.getElementById('moce-osd-wstep'),
@@ -648,6 +648,7 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka }) 
     })
     .catch(() => {
       ustawLicznik('moce', t('wspolne.brak_danych'), true);
+      zglosBrak?.('moce');
       document.getElementById('legenda-moce-pusty').textContent = t('leg.moce_pusty', null);
       document.getElementById('moce-stan').textContent = t('moce.brak');
       document.getElementById('moce-stan').classList.add('brak-danych');

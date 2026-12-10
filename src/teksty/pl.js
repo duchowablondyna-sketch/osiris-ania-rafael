@@ -22,6 +22,11 @@ export default {
   // ── Wspólne dla obu stron ──
   'wspolne.jezyki_etykieta': 'Wersja językowa',
   'wspolne.brak_danych': 'brak danych',
+  // D1: komunikat na mapie, gdy plik warstwy się nie wczyta (src/brak-danych.js); lista – nazwy z legendy.
+  'mapa.brak': (lista) => `Nie udało się wczytać części mapy: ${lista}. Odśwież stronę.`,
+  'mapa.brak_zamknij': 'Zamknij komunikat',
+  'mapa.brak_elektrownie': 'Elektrownie',
+  'mapa.brak_kontur': 'Obrys Polski',
   'wspolne.wiecej_ponizej': '↓ więcej poniżej',
 
   // ── Strona tytułowa ──
@@ -589,7 +594,10 @@ export default {
   'karta.przetworzenie': 'przetworzenie i ślad CO2: SOURCE',
   'karta.pytajnik_aria': 'Dlaczego znak zapytania? – wyjaśnienie',
   'karta.pytajnik_tytul': 'Dlaczego znak zapytania?',
-  'karta.skrot_stare': (skrot) => `${skrot} · ⚠ dane nie są najnowsze`,
+  // D1 (łagodniejszy znak, wariant Z2): dopisek po „stan na …” w zwiniętej Karcie i kafelkach telefonu – sam tekst.
+  'karta.skrot_nie_najnowsze': 'dane nie są najnowsze',
+  'karta.skrot_godzin_temu': (godzin) => `ponad ${godzin}\u00a0h temu`,
+  'karta.plakietka_stare_krotko': (godzin, stan) => `Pokazujemy stan na ${stan} (ponad ${godzin}\u00a0h temu).`,
   'karta.zrodlo_pobrano': (kiedy) => `PSE · pobrano: ${kiedy}`,
   'karta.zrodlo_brak': 'PSE · brak danych',
   'karta.brak_miksu': 'brak danych PSE o miksie',

@@ -58,6 +58,10 @@ export default {
   // ── Wspólne ──
   'wspolne.jezyki_etykieta': 'Language',
   'wspolne.brak_danych': 'no data',
+  'mapa.brak': (lista) => `Part of the map failed to load: ${lista}. Reload the page.`,
+  'mapa.brak_zamknij': 'Close message',
+  'mapa.brak_elektrownie': 'Power plants',
+  'mapa.brak_kontur': 'Outline of Poland',
   'wspolne.wiecej_ponizej': '↓ more below',
 
   // ── Strona tytułowa ──
@@ -569,7 +573,9 @@ export default {
   'karta.przetworzenie': 'processing and carbon intensity: SOURCE',
   'karta.pytajnik_aria': 'Why the question mark? – explanation',
   'karta.pytajnik_tytul': 'Why the question mark?',
-  'karta.skrot_stare': (skrot) => `${skrot} · ⚠ data not the latest`,
+  'karta.skrot_nie_najnowsze': 'data not the latest',
+  'karta.skrot_godzin_temu': (godzin) => `over ${godzin}\u00a0h ago`,
+  'karta.plakietka_stare_krotko': (godzin, stan) => `Showing the state as of ${stan} (over ${godzin}\u00a0h ago).`,
   'karta.zrodlo_pobrano': (kiedy) => `PSE · retrieved: ${kiedy}`,
   'karta.zrodlo_brak': 'PSE · no data',
   'karta.brak_miksu': 'no PSE data on the mix',

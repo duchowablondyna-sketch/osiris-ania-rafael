@@ -13,6 +13,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { zbudujKarte } from './karta/licz.mjs';
+import { PROG_STARYCH_H } from '../src/karta-teksty.js';
+import pl from '../src/teksty/pl.js';
+import en from '../src/teksty/en.js';
 
 const KATALOG = resolve(import.meta.dirname, '..');
 const PORT = 4173;
@@ -606,6 +610,145 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
   return { bledy };
 }
 
+// ── D1: puste stany (decyzje Ani 10.12.2026: komunikat na dole – M2, pola szare – P2, Karta bez „⚠” przy starych danych – Z2) ──
+// Brak danych mapy: odcinamy pliki linii i GEM (404). Sprawdzamy komunikat (role="status", tekst ze słownika, ✕ zamyka,
+// na telefonie pole dotyku ✕ ≥ 44 × 44 px, nie nachodzi na Kartę Polski), 6 zablokowanych i odznaczonych pól z dopiskiem
+// widocznym przy zwiniętej legendzie (tryb spokojny) i brak przewijania w bok. Sprawdzenie odwrotne: pliki są –
+// nie ma komunikatu ani zablokowanych pól. Stare dane Karty: próbka PSE z 20.11.2026 (zawsze „ponad 6 h”) – bez „⚠”.
+const BRAK_PLIKI = new Set(['/data/linie-nn.geojson', '/data/zrodla-gem.geojson']);
+const BRAK_POLA = ['linie', 'ladowe', 'wegiel', 'gaz', 'woda', 'pompowa'];
+const BRAK_WIDOKI = [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+  { width: 390, height: 844 },
+];
+const STARE_WIDOKI = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
+const PROBKA_KARTY = JSON.parse(readFileSync(join(KATALOG, 'scripts/karta/testy/pse-2026-11-20-1200.json'), 'utf-8'));
+const STARA_KARTA = zbudujKarte(PROBKA_KARTY['his-gen-pal-sire'], PROBKA_KARTY['his-wlk-cal'], '2026-11-20T12:30:00.000Z');
+const malaLitera = (tekst, lokal) => tekst.charAt(0).toLocaleLowerCase(lokal) + tekst.slice(1);
+
+async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
+  const bledy = [];
+  const odciete = new Set();
+  const slownik = sciezka.startsWith('/en/') ? en : pl;
+  const lokal = sciezka.startsWith('/en/') ? 'en-GB' : 'pl-PL';
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce' });
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) {
+      odciete.add(adres.host);
+      return trasa.abort('blockedbyclient');
+    }
+    if (tryb === 'brak' && BRAK_PLIKI.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test D1)' });
+    if (tryb === 'stare' && adres.pathname === '/data/karta.json')
+      return trasa.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(STARA_KARTA) });
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  strona.on('console', (wiad) => {
+    if (wiad.type() !== 'error') return;
+    const tekst = wiad.text();
+    if (tekst.startsWith('Failed to load resource') || [...odciete].some((host) => tekst.includes(host))) return;
+    bledy.push(`console.error: ${tekst}`);
+  });
+  const telefon = viewport.width <= 640;
+  try {
+    await strona.goto(BAZA + sciezka, { waitUntil: 'load', timeout: 30_000 });
+    await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    const komunikat = strona.locator('#mapa-brak');
+    const pola = () =>
+      strona.evaluate(() =>
+        [...document.querySelectorAll('.legenda input[data-warstwa]')].map((p) => ({ w: p.dataset.warstwa, wyl: p.disabled, zazn: p.checked })),
+      );
+    const wBok = () => strona.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+
+    if (tryb === 'brak') {
+      await komunikat.waitFor({ state: 'visible', timeout: 15_000 });
+      if ((await komunikat.getAttribute('role')) !== 'status') bledy.push('komunikat bez role="status"');
+      const nazwy = ['leg.linie', 'leg.ladowe', 'mapa.brak_elektrownie'].map((k) => malaLitera(slownik[k], lokal));
+      const oczekiwany = slownik['mapa.brak'](nazwy.join(', '));
+      const tekst = (await strona.locator('#mapa-brak-tekst').textContent()).trim();
+      if (tekst !== oczekiwany) bledy.push(`tekst komunikatu: „${tekst}” (oczekiwany „${oczekiwany}”)`);
+      const r = await strona.evaluate(() => {
+        const prost = (s) => document.querySelector(s)?.getBoundingClientRect();
+        const z = document.getElementById('mapa-brak-zamknij');
+        const przed = getComputedStyle(z, '::before');
+        return {
+          k: prost('#mapa-brak'),
+          karta: prost('#karta'),
+          z: z.getBoundingClientRect(),
+          przed: { w: parseFloat(przed.width) || 0, h: parseFloat(przed.height) || 0, tresc: przed.content },
+          ekran: { w: document.documentElement.clientWidth, h: document.documentElement.clientHeight },
+        };
+      });
+      if (r.k.left < 0 || r.k.right > r.ekran.w || r.k.bottom > r.ekran.h) bledy.push('komunikat wychodzi poza ekran');
+      // Komputer: komunikat nie wchodzi na zwiniętą Kartę Polski (telefon: Karta jest przyciskiem u góry).
+      if (!telefon) {
+        const nakladka = Math.max(0, Math.min(r.k.right, r.karta.right) - Math.max(r.k.left, r.karta.left)) * Math.max(0, Math.min(r.k.bottom, r.karta.bottom) - Math.max(r.k.top, r.karta.top));
+        if (nakladka > 0) bledy.push(`komunikat nachodzi na Kartę Polski (${Math.round(nakladka)} px²)`);
+      }
+      if (telefon) {
+        const w = Math.max(r.z.width, r.przed.tresc !== 'none' ? r.przed.w : 0);
+        const h = Math.max(r.z.height, r.przed.tresc !== 'none' ? r.przed.h : 0);
+        if (w < 44 || h < 44) bledy.push(`pole dotyku ✕ ${w}×${h} px (min. 44×44)`);
+      }
+      if (await wBok()) bledy.push('przewijanie w bok');
+      const p = await pola();
+      for (const w of BRAK_POLA) {
+        const pole = p.find((x) => x.w === w);
+        if (!pole?.wyl || pole.zazn) bledy.push(`pole „${w}”: ${pole ? `zablokowane ${pole.wyl}, zaznaczone ${pole.zazn}` : 'nie ma'}`);
+      }
+      const inne = p.filter((x) => !BRAK_POLA.includes(x.w) && x.wyl).map((x) => x.w);
+      if (inne.length) bledy.push(`zablokowane pola z danymi: ${inne.join(', ')}`);
+      // ✕ zamyka komunikat.
+      await strona.locator('#mapa-brak-zamknij').click();
+      if (await komunikat.isVisible()) bledy.push('✕ nie zamyka komunikatu');
+      // Dopisek „brak danych” przy zwiniętej legendzie (tryb spokojny, bez „więcej”); telefon – po otwarciu legendy.
+      if (telefon) await strona.locator('.legenda > summary').click();
+      if (await strona.locator('.legenda').evaluate((e) => e.classList.contains('legenda--pelna'))) bledy.push('legenda rozwinięta do „więcej” na starcie');
+      const dopiski = strona.locator('.legenda .warstwa__brak');
+      const widoczne = await dopiski.evaluateAll((el) => el.filter((e) => e.offsetParent !== null && e.textContent.trim()).length);
+      if (widoczne !== BRAK_POLA.length) bledy.push(`widoczne dopiski „brak danych” w legendzie: ${widoczne} (oczekiwane ${BRAK_POLA.length})`);
+      const tekstDopisku = (await dopiski.first().textContent()).trim();
+      if (tekstDopisku !== slownik['wspolne.brak_danych']) bledy.push(`dopisek: „${tekstDopisku}”`);
+      if (await wBok()) bledy.push('przewijanie w bok (otwarta legenda)');
+    } else if (tryb === 'jest') {
+      await strona.waitForTimeout(1_000);
+      if (await komunikat.isVisible()) bledy.push(`komunikat przy wczytanych danych: „${await komunikat.textContent()}”`);
+      const zablokowane = (await pola()).filter((x) => x.wyl).map((x) => x.w);
+      if (zablokowane.length) bledy.push(`zablokowane pola przy wczytanych danych: ${zablokowane.join(', ')}`);
+      if (await strona.locator('.warstwa__brak').count()) bledy.push('dopisek „brak danych” przy wczytanych danych');
+    } else {
+      // Stare dane Karty: plakietka – sam szary tekst (klasa --stare, bez widocznego ⚠); zwinięta linijka i kafelki – bez „⚠”.
+      await strona.waitForFunction(() => !document.getElementById('karta-plakietka').hidden, null, { timeout: 15_000 });
+      const k = await strona.evaluate(() => ({
+        lagodna: document.getElementById('karta-plakietka').classList.contains('karta__plakietka--stare'),
+        znak: !document.getElementById('karta-plakietka-znak').hidden,
+        plakietka: document.getElementById('karta-plakietka').textContent,
+        skrot: document.getElementById('skrot-stan').textContent,
+        kafel: document.getElementById('kafel-stan').textContent,
+      }));
+      if (!k.lagodna) bledy.push('plakietka bez klasy karta__plakietka--stare');
+      if (k.znak) bledy.push('plakietka: widać znak ⚠');
+      const dopisek = slownik['karta.skrot_godzin_temu'](PROG_STARYCH_H);
+      for (const [gdzie, tekst] of [['zwinięta linijka', k.skrot], ['kafelki', k.kafel]]) {
+        if (tekst.includes('⚠')) bledy.push(`${gdzie}: „⚠” przy starych danych`);
+        if (!tekst.includes(dopisek)) bledy.push(`${gdzie}: brak „${dopisek}” („${tekst}”)`);
+      }
+    }
+  } catch (blad) {
+    bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
+}
+
 let przegladarka;
 let czerwone = 0;
 try {
@@ -645,6 +788,19 @@ try {
       if (bledy.length) czerwone++;
     }
   }
+  for (const sciezka of ['/mapa/', '/en/map/']) {
+    const przebiegi = [
+      ...BRAK_WIDOKI.map((v) => [v, 'brak', 'brak linii i GEM → komunikat, ✕, 6 pól z dopiskiem']),
+      ...STARE_WIDOKI.map((v) => [v, 'jest', 'dane są → bez komunikatu i zablokowanych pól']),
+      ...STARE_WIDOKI.map((v) => [v, 'stare', 'stare dane Karty → bez „⚠”']),
+    ];
+    for (const [viewport, tryb, opis] of przebiegi) {
+      const { bledy } = await sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb });
+      console.log(`${bledy.length ? '✗' : '✓'} puste    ${sciezka} ${viewport.width}×${viewport.height}  (${opis})`);
+      for (const b of bledy) console.log(`    ${b}`);
+      if (bledy.length) czerwone++;
+    }
+  }
   for (const sciezka of ['/', '/en/']) {
     for (const viewport of OPIS_WIDOKI) {
       const { bledy, zapas } = await sprawdzOpis(przegladarka, sciezka, viewport);
@@ -659,7 +815,8 @@ try {
   serwer.kill();
 }
 
-const SPRAWDZEN = STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length;
+const SPRAWDZEN =
+  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length);
 if (czerwone) {
   console.error(`\nPrzeglądarka: ${czerwone} z ${SPRAWDZEN} sprawdzeń z błędem.`);
   process.exit(1);
