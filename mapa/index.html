@@ -93,35 +93,6 @@
               <svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="5" fill="#5cc8ff" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="none" stroke="#5cc8ff" stroke-width="2" /></svg>
               <span><strong>{{leg.morskie}}</strong> <span class="legenda__licznik" data-licznik="morskie">{{wspolne.wczytywanie}}</span></span></label></li>
           </ul>
-          <!-- Opisy znaczków z dawnej legendy (pola warstw są wyżej; te same opisy, skala i źródła). -->
-          <details class="znaczki">
-            <summary>{{leg.tytul}}</summary>
-            <ul class="znaczki__lista">
-              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="5" fill="#5cc8ff" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="none" stroke="#5cc8ff" stroke-width="2" /></svg>
-                <span><strong>{{leg.morskie}}</strong> <span class="legenda__opis">{{leg.morskie_opis}} <span id="morskie-duplikaty"></span></span></span></li>
-              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="4" fill="#4ade80" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="#05070d" stroke="#4ade80" stroke-width="2" /><circle cx="18" cy="8" r="1.5" fill="#4ade80" /></svg>
-                <span><strong>{{leg.ladowe}}</strong> <span class="legenda__opis">{{leg.ladowe_opis}}</span></span></li>
-              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect x="6" y="2" width="12" height="12" style="fill: var(--kolor-wegiel)" stroke="#05070d" stroke-width="1.5" /></svg>
-                <span><strong>{{leg.wegiel}}</strong> <span class="legenda__opis">{{leg.kwadrat}}</span></span></li>
-              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect x="6" y="2" width="12" height="12" style="fill: var(--kolor-gaz)" stroke="#05070d" stroke-width="1.5" /></svg>
-                <span><strong>{{leg.gaz}}</strong> <span class="legenda__opis">{{leg.kwadrat}}</span></span></li>
-              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="6" style="fill: var(--kolor-woda)" stroke="#05070d" stroke-width="1.5" /></svg>
-                <span><strong>{{leg.woda}}</strong></span></li>
-              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><polygon points="12,1 19,8 12,15 5,8" style="fill: var(--kolor-woda)" stroke="#05070d" stroke-width="1.5" /></svg>
-                <span><strong>{{leg.pompowa}}</strong> <span class="legenda__opis">{{leg.pompowa_opis}}</span></span></li>
-            </ul>
-            <p class="legenda__uwaga">{{leg.elektrownie_uwaga}}</p>
-            <p class="legenda__uwaga"><strong>{{leg.rozmiar}}</strong></p>
-          <div class="legenda__skala" aria-hidden="true">
-            <!-- Wzorce w tej samej skali co na mapie przy widoku całej Polski: bok = 0,35 px · √MW. -->
-            <svg viewBox="0 0 28 28" width="28" height="28"><rect x="12.25" y="12.25" width="3.5" height="3.5" fill="#a9b7cc" stroke="#05070d" stroke-width="1" /></svg><span>100 MW</span>
-            <svg viewBox="0 0 28 28" width="28" height="28"><rect x="8.45" y="8.45" width="11.1" height="11.1" fill="#a9b7cc" stroke="#05070d" stroke-width="1" /></svg><span>{{leg.skala_1000}}</span>
-            <svg viewBox="0 0 28 28" width="28" height="28"><rect x="1.65" y="1.65" width="24.7" height="24.7" fill="#a9b7cc" stroke="#05070d" stroke-width="1" /></svg><span>{{leg.skala_5000}}</span>
-          </div>
-          <p class="tylko-czytnik">{{leg.wzorce}}</p>
-            <p class="legenda__uwaga">{{leg.zrodla}}</p>
-          </details>
-          <p class="karta__uwaga">{{karta.skad_uwaga}}</p>
           <dl class="karta__liczby">
             <div>
               <dt class="etykieta-mala">{{karta.slad_co2}}</dt>
@@ -134,25 +105,6 @@
               <dd class="karta__opis" id="karta-wymiana-opis"></dd>
             </div>
           </dl>
-          <!-- Paski „produkcja teraz na tle mocy zainstalowanej” (PR d, decyzje Ani 23.11.2026): zwinięte na starcie.
-               Liczby: src/karta-teksty.js (tekstyMocy); moc: PSE, Raport 2025 KSE, Tabela 1.1 (ZRODLA.md). -->
-          <details class="karta__moce" id="karta-moce">
-            <summary>{{karta.moce_tytul}}</summary>
-            <p class="karta__podpis" id="karta-moce-podpis"></p>
-            <!-- Etap C2: zapotrzebowanie PSE i wiatr + słońce (procent od produkcji w Polsce) – z karta.json; bez danych ukryte. -->
-            <p class="karta__zapotrzebowanie" id="karta-zapotrzebowanie" hidden></p>
-            <p class="karta__wiatr-slonce" id="karta-wiatr-slonce" hidden></p>
-            <ul class="karta__moce-lista" id="karta-moce-lista" aria-label="{{karta.moce_aria}}"></ul>
-            <ul class="karta__moce-uwagi">
-              <li>{{karta.uwaga_dostepna}}</li>
-              <li>{{karta.uwaga_pogoda}}</li>
-              <!-- Jedno źródło wyjaśnienia: ten sam tekst (#karta-moce-niepewnosc) pokazuje okienko C po kliknięciu „?” przy pasku OZE (src/karta.js). -->
-              <li>{{karta.pytajnik_znak}} <span id="karta-moce-niepewnosc">{{karta.niepewnosc}}</span></li>
-              <li>{{karta.uwaga_bez_paska}}</li>
-              <li>{{karta.uwaga_mapa}}</li>
-            </ul>
-            <p class="zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="karta-moce-zrodlo">{{karta.raport_kse}}</span></p>
-          </details>
           <!-- Dawne okienko PSE (bez ceny): zwinięte do linijki „Wiatr i słońce teraz” ze skrótem; zwinięcie w trakcie
                odtwarzania doby kończy je (src/main.js). id „okienko-pse” zostało (aria-live na czas odtwarzania). -->
           <details class="wiatr-slonce" id="okienko-pse" aria-live="polite">
@@ -185,20 +137,8 @@
             <p class="zrodlo" id="pse-zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="pse-zrodlo-tekst">PSE · {{wspolne.wczytywanie}}</span></p>
           </details>
           <p class="zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="karta-zrodlo">PSE · {{wspolne.wczytywanie}}</span></p>
-          <p class="zrodlo">{{karta.przetworzenie}}</p>
           <div class="karta__stopka">
-            <!-- Metodologia: krótko, prostym językiem – na podstawie ZRODLA.md, sekcja „Karta Polski”. -->
-            <details class="karta__metodologia">
-              <summary>{{met.tytul}}</summary>
-              <ul>
-                <li>{{met.skad}}</li>
-                <li>{{met.sprawdzian}} <span id="karta-sprawdzian">{{wspolne.brak_danych}}</span>.</li>
-                <li>{{met.udzialy}}</li>
-                <li>{{met.co2}} <span class="liczby" id="karta-co2-dokladnie">{{wspolne.brak_danych}}</span>.</li>
-                <li>{{met.kobize}}</li>
-                <li>{{met.wymiana}}</li>
-              </ul>
-            </details>
+            <button type="button" class="panel__wiemy" data-karta="skad" aria-haspopup="dialog">{{panel.wiemy}}</button>
             <span class="karta__klodka"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor" /><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg> {{karta.klodka}}</span>
           </div>
         </div>
@@ -219,6 +159,7 @@
           <div id="rce-wykres"></div>
           <!-- To samo źródło co w linijce „Wiatr i słońce teraz” (rce.json i wiatr.json – src/main.js wypełnia obie). -->
           <p class="zrodlo" id="cena-zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="cena-zrodlo-tekst">PSE · {{wspolne.wczytywanie}}</span></p>
+          <p class="panel__wiemy-wiersz"><button type="button" class="panel__wiemy" data-karta="cena" aria-haspopup="dialog">{{panel.wiemy}}</button></p>
           <!-- Klasa panel-moce: te same style co dotąd w zakładce „Gdzie” (akapity, przyciski). -->
           <div class="panel-moce">
           <!-- Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW potrzebujesz?”
@@ -422,6 +363,104 @@
       <!-- D1: komunikat, gdy plik warstwy mapy się nie wczyta (src/brak-danych.js). Nie znika sam; ✕ zamyka. -->
       <div class="mapa-brak" id="mapa-brak" role="status" hidden><span class="mapa-brak__tekst" id="mapa-brak-tekst"></span><button type="button" class="mapa-brak__zamknij" id="mapa-brak-zamknij" aria-label="{{mapa.brak_zamknij}}">×</button></div>
     </main>
+
+    <!-- D6.2 – duża karta do czytania (decyzje Ani 10.12.2026; wzór: makieta D6, wariant K1). Na komputerze na środku
+         ekranu (ok. 80% szerokości i wysokości), na telefonie pełny ekran z „Zamknij” u góry. Zamykanie: ✕, Esc,
+         kliknięcie obok; po zamknięciu fokus wraca na link, który ją otworzył (panel pod spodem zostaje). Treść kart stoi
+         tu na stałe (id występują raz, wypełnia je ten sam kod co dotąd); widać jedną sekcję naraz. Na dole każdej karty –
+         „Źródła”: kopie wpisów stopki oznaczonych data-zrodlo (bez id). − / + i szczypanie – wielkość tekstu w karcie (50–400%).
+         Kod: src/karta-duza.js. -->
+    <div class="karta-duza-tlo" id="karta-duza-tlo" hidden></div>
+    <section class="karta-duza" id="karta-duza" role="dialog" aria-modal="true" aria-labelledby="karta-duza-tytul" hidden>
+      <div class="karta-duza__naglowek">
+        <h2 class="karta-duza__tytul" id="karta-duza-tytul"></h2>
+        <!-- Wielkość tekstu w karcie: − / + co 10% (50–400%), między nimi bieżący procent – kliknięcie wraca do 100%. -->
+        <div class="karta-duza__skala" role="group" aria-label="{{karta_duza.skala_aria}}">
+          <button type="button" class="karta-duza__przycisk" id="karta-duza-mniej" aria-label="{{karta_duza.mniej}}">−</button>
+          <button type="button" class="karta-duza__przycisk karta-duza__procent" id="karta-duza-procent" aria-label="{{karta_duza.reset}}">100%</button>
+          <button type="button" class="karta-duza__przycisk" id="karta-duza-wiecej" aria-label="{{karta_duza.wiecej}}">+</button>
+        </div>
+        <!-- Komputer: ✕; telefon: „Zamknij” (pełny ekran). Nazwa dla czytnika – aria-label. -->
+        <button type="button" class="karta-duza__przycisk karta-duza__zamknij" id="karta-duza-zamknij" aria-label="{{karta_duza.zamknij}}"><span class="karta-duza__zamknij-x" aria-hidden="true">✕</span><span class="karta-duza__zamknij-tekst" aria-hidden="true">{{karta_duza.zamknij}}</span></button>
+      </div>
+      <div class="karta-duza__tresc karta__tresc" id="karta-duza-tresc">
+        <!-- SKĄD JEST PRĄD? · Skąd to wiemy – metodologia, „Ile pracuje z tego, co mamy”, opis znaczków, przetworzenie. -->
+        <div class="karta-duza__sekcja" id="karta-duza-skad" data-karta="skad" hidden>
+          <!-- Metodologia: krótko, prostym językiem – na podstawie ZRODLA.md, sekcja „Karta Polski”. -->
+          <section class="karta__metodologia" aria-labelledby="karta-duza-metodologia">
+            <h3 class="karta-duza__podtytul" id="karta-duza-metodologia">{{met.tytul}}</h3>
+            <ul>
+              <li>{{met.skad}}</li>
+              <li>{{met.sprawdzian}} <span id="karta-sprawdzian">{{wspolne.brak_danych}}</span>.</li>
+              <li>{{met.udzialy}}</li>
+              <li>{{met.co2}} <span class="liczby" id="karta-co2-dokladnie">{{wspolne.brak_danych}}</span>.</li>
+              <li>{{met.kobize}}</li>
+              <li>{{met.wymiana}}</li>
+            </ul>
+          </section>
+          <!-- Paski „produkcja teraz na tle mocy zainstalowanej” (PR d, decyzje Ani 23.11.2026): D6.2 – w karcie „Skąd to wiemy” (decyzja Ani 10.12.2026).
+               Liczby: src/karta-teksty.js (tekstyMocy); moc: PSE, Raport 2025 KSE, Tabela 1.1 (ZRODLA.md). -->
+          <section class="karta__moce" id="karta-moce" aria-labelledby="karta-duza-moce">
+            <h3 class="karta-duza__podtytul" id="karta-duza-moce">{{karta.moce_tytul}}</h3>
+            <p class="karta__podpis" id="karta-moce-podpis"></p>
+            <!-- Etap C2: zapotrzebowanie PSE i wiatr + słońce (procent od produkcji w Polsce) – z karta.json; bez danych ukryte. -->
+            <p class="karta__zapotrzebowanie" id="karta-zapotrzebowanie" hidden></p>
+            <p class="karta__wiatr-slonce" id="karta-wiatr-slonce" hidden></p>
+            <ul class="karta__moce-lista" id="karta-moce-lista" aria-label="{{karta.moce_aria}}"></ul>
+            <ul class="karta__moce-uwagi">
+              <li>{{karta.uwaga_dostepna}}</li>
+              <li>{{karta.uwaga_pogoda}}</li>
+              <!-- Jedno źródło wyjaśnienia: ten sam tekst (#karta-moce-niepewnosc) pokazuje okienko C po kliknięciu „?” przy pasku OZE (src/karta.js). -->
+              <li>{{karta.pytajnik_znak}} <span id="karta-moce-niepewnosc">{{karta.niepewnosc}}</span></li>
+              <li>{{karta.uwaga_bez_paska}}</li>
+              <li>{{karta.uwaga_mapa}}</li>
+            </ul>
+            <p class="zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="karta-moce-zrodlo">{{karta.raport_kse}}</span></p>
+          </section>
+          <!-- Opisy znaczków z dawnej legendy (pola warstw są w panelu „Skąd jest prąd?”; te same opisy, skala i źródła). -->
+          <section class="znaczki" aria-labelledby="karta-duza-znaczki">
+            <h3 class="karta-duza__podtytul" id="karta-duza-znaczki">{{leg.tytul}}</h3>
+            <ul class="znaczki__lista">
+              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="5" fill="#5cc8ff" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="none" stroke="#5cc8ff" stroke-width="2" /></svg>
+                <span><strong>{{leg.morskie}}</strong> <span class="legenda__opis">{{leg.morskie_opis}} <span id="morskie-duplikaty"></span></span></span></li>
+              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="4" fill="#4ade80" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="#05070d" stroke="#4ade80" stroke-width="2" /><circle cx="18" cy="8" r="1.5" fill="#4ade80" /></svg>
+                <span><strong>{{leg.ladowe}}</strong> <span class="legenda__opis">{{leg.ladowe_opis}}</span></span></li>
+              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect x="6" y="2" width="12" height="12" style="fill: var(--kolor-wegiel)" stroke="#05070d" stroke-width="1.5" /></svg>
+                <span><strong>{{leg.wegiel}}</strong> <span class="legenda__opis">{{leg.kwadrat}}</span></span></li>
+              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect x="6" y="2" width="12" height="12" style="fill: var(--kolor-gaz)" stroke="#05070d" stroke-width="1.5" /></svg>
+                <span><strong>{{leg.gaz}}</strong> <span class="legenda__opis">{{leg.kwadrat}}</span></span></li>
+              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="6" style="fill: var(--kolor-woda)" stroke="#05070d" stroke-width="1.5" /></svg>
+                <span><strong>{{leg.woda}}</strong></span></li>
+              <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><polygon points="12,1 19,8 12,15 5,8" style="fill: var(--kolor-woda)" stroke="#05070d" stroke-width="1.5" /></svg>
+                <span><strong>{{leg.pompowa}}</strong> <span class="legenda__opis">{{leg.pompowa_opis}}</span></span></li>
+            </ul>
+            <p class="legenda__uwaga">{{leg.elektrownie_uwaga}}</p>
+            <p class="legenda__uwaga"><strong>{{leg.rozmiar}}</strong></p>
+          <div class="legenda__skala" aria-hidden="true">
+            <!-- Wzorce w tej samej skali co na mapie przy widoku całej Polski: bok = 0,35 px · √MW. -->
+            <svg viewBox="0 0 28 28" width="28" height="28"><rect x="12.25" y="12.25" width="3.5" height="3.5" fill="#a9b7cc" stroke="#05070d" stroke-width="1" /></svg><span>100 MW</span>
+            <svg viewBox="0 0 28 28" width="28" height="28"><rect x="8.45" y="8.45" width="11.1" height="11.1" fill="#a9b7cc" stroke="#05070d" stroke-width="1" /></svg><span>{{leg.skala_1000}}</span>
+            <svg viewBox="0 0 28 28" width="28" height="28"><rect x="1.65" y="1.65" width="24.7" height="24.7" fill="#a9b7cc" stroke="#05070d" stroke-width="1" /></svg><span>{{leg.skala_5000}}</span>
+          </div>
+          <p class="tylko-czytnik">{{leg.wzorce}}</p>
+            <p class="legenda__uwaga">{{leg.zrodla}}</p>
+          </section>
+          <p class="zrodlo">{{karta.przetworzenie}}</p>
+        </div>
+        <!-- ILE KOSZTUJE? · Skąd to wiemy – opis metody z public/data/rce-historia.json (meta.metoda, PL i EN – dosłownie),
+             wczytany dopiero przy pierwszym otwarciu karty (ten sam plik i to samo pobranie co kalkulator). -->
+        <div class="karta-duza__sekcja" id="karta-duza-cena" data-karta="cena" hidden>
+          <section aria-labelledby="karta-duza-metoda">
+            <h3 class="karta-duza__podtytul" id="karta-duza-metoda">{{karta_duza.metoda_rce}}</h3>
+            <p id="karta-duza-metoda-rce">{{wspolne.wczytywanie}}</p>
+          </section>
+        </div>
+        <section class="karta-duza__zrodla" aria-labelledby="karta-duza-zrodla-tytul">
+          <h3 class="karta-duza__podtytul" id="karta-duza-zrodla-tytul">{{karta_duza.zrodla}}</h3>
+          <div id="karta-duza-zrodla"></div>
+        </section>
+      </div>
+    </section>
 
     <!-- Stopka zwinięta do jednej linijki (więcej miejsca na mapę); <details> działa z klawiatury (Tab, Enter, Spacja). -->
     <!-- STOPKA -->

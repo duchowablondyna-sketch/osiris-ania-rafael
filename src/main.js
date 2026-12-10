@@ -11,6 +11,7 @@ import { uruchomKarte, podlaczOkienkoPolski } from './karta.js';
 import { wiecejPonizej } from './wiecej-ponizej.js';
 import { TELEFON } from './zwijanie.js';
 import { uruchomPanele, naZmianePanelu } from './panele.js';
+import { uruchomKarteDuza } from './karta-duza.js';
 import { poZmroku } from './slonce.js';
 import { wniosekCeny, tekstOgraniczenia, formatCeny, dobaPL } from './pse-teksty.js';
 import { oznaczTerminy, objasnienie, terminRce } from './terminy.js';
@@ -1272,4 +1273,6 @@ if (BEZ_RUCHU) {
 }
 
 // D6.1: menu pytań i panel – na końcu, gdy słuchacze zmian panelu (kalendarz, odtwarzanie doby) są już podpięci.
+// Duża karta (D6.2) przed panelami: jej Esc ma pierwszeństwo przed Esc panelu.
+uruchomKarteDuza();
 uruchomPanele();

@@ -1,7 +1,9 @@
 <!-- Wspólna stopka „Źródła i licencje” – wstawiana przy budowaniu do obu stron (vite.config.js, znacznik STOPKA).
      Teksty: słowniki src/teksty/pl.js i en.js (klucze stopka.…). Nazwy licencji, wymagane podpisy i linki są w obu wersjach
      te same (wyjątek: streszczenie CC BY 4.0 – deed.pl / deed.en; pilnuje tego test języków). Podpis NASA – w oryginale,
-     wspólny dla obu wersji. Miejsca na daty (span z id) wypełnia JavaScript; do tego czasu „wczytywanie…”. -->
+     wspólny dla obu wersji. Miejsca na daty (span z id) wypełnia JavaScript; do tego czasu „wczytywanie…”.
+     D6.2: wpisy oznaczone data-zrodlo (skad, cena, …) pokazuje też sekcja „Źródła” dużej karty na mapie – jako kopię
+     bez id (src/karta-duza.js); stopka zostaje cała i wygląda tak samo. -->
 <footer class="stopka">
   <!-- Prawy róg wiersza „Źródła i licencje”: prawa autorskie i „O nas” (nic się nie przesuwa). Na telefonie (do 640 px)
        prawa autorskie są tylko na górze rozwiniętej treści niżej – wysokość stopki bez zmian (decyzja Ani 25.11.2026). -->
@@ -18,23 +20,23 @@
   {{stopka.wiatr}}
   {{stopka.ograniczenia}}
   <br />
-  {{stopka.rce}}
+  <span data-zrodlo="cena">{{stopka.rce}}</span>
   {{stopka.odtworzenie}}
-  {{stopka.kalkulator}}
+  <span data-zrodlo="cena">{{stopka.kalkulator}}</span>
   {{stopka.prosumenci}}
   <br />
-  {{stopka.karta}}
+  <span data-zrodlo="skad">{{stopka.karta}}</span>
   <br />
-  {{stopka.morskie}}
-  {{stopka.baltic}}
+  <span data-zrodlo="skad">{{stopka.morskie}}
+  {{stopka.baltic}}</span>
   <br />
-  {{stopka.ladowe}}
+  <span data-zrodlo="skad">{{stopka.ladowe}}
   <strong>{{stopka.ladowe_tylko}}</strong>
-  {{stopka.ladowe_znaczki}}
+  {{stopka.ladowe_znaczki}}</span>
   <br />
-  {{stopka.elektrownie}}
+  <span data-zrodlo="skad">{{stopka.elektrownie}}
   {{stopka.progi}}
-  {{stopka.dane}}
+  {{stopka.dane}}</span>
   <br />
   {{stopka.tlo_dzien}} We acknowledge the use of imagery provided by
   services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information

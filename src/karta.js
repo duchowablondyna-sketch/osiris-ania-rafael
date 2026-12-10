@@ -4,6 +4,7 @@
 // z src/main.js, bez drugiego pobrania).
 import { tekstyKarty, formatCzasu, CO2_SKALA_MAX, PROG_STARYCH_H } from './karta-teksty.js';
 import { otworzPanel, naZmianePanelu } from './panele.js';
+import { otworzKarte } from './karta-duza.js';
 import { t, liczba } from './jezyk.js';
 import { oznaczTerminy, objasnienie, terminRce } from './terminy.js';
 
@@ -145,7 +146,7 @@ function oznaczStaleTerminy() {
     okienkaKarty,
   );
   oznaczTerminy(
-    document.querySelector('#panel-skad .karta__metodologia ul'),
+    document.querySelector('#karta-duza-skad .karta__metodologia ul'),
     [termin(t('slownik.saldo_w_zdaniu'), 'slownik.saldo'), termin('KOBiZE', 'slownik.kobize'), termin('IPCC', 'slownik.ipcc')],
     okienkaKarty,
   );
@@ -350,13 +351,12 @@ export function podlaczOkienkoPolski(okienka) {
   okienkaKarty = okienka;
   oznaczStaleTerminy();
   oznaczKarte();
-  // „Więcej”: okienko się zamyka, w panelu „Skąd jest prąd?” rozwija się Metodologia, fokus na jej nagłówek.
+  // „Więcej”: okienko się zamyka, otwiera się panel „Skąd jest prąd?” i nad nim karta „Skąd to wiemy” (metodologia,
+  // D6.2); po zamknięciu karty fokus wraca na „Skąd to wiemy ▸” w panelu.
   const wiecej = () => {
     okienka.zamknij();
     otworzPanel('skad');
-    const metodologia = document.querySelector('#panel-skad .karta__metodologia');
-    metodologia.open = true;
-    metodologia.querySelector('summary').focus();
+    otworzKarte('skad', document.querySelector('#panel-skad [data-karta="skad"]'));
   };
   okienka.podlacz($('karta-procent'), () => trescOkienka(ostatnie, wiecej));
   okienka.podlacz(pytajnikOze, trescPytajnika); // „?” przy pasku OZE → „Dlaczego znak zapytania?”

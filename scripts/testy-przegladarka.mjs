@@ -1065,6 +1065,259 @@ async function sprawdzMenu(przegladarka, sciezka, viewport) {
   return { bledy };
 }
 
+// ── D6.2a: duża karta (decyzje Ani 10.12.2026) – „Skąd to wiemy” w SKĄD i CENA ──
+const KARTA_WIDOKI = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
+const HISTORIA_RCE = JSON.parse(readFileSync(join(KATALOG, 'public/data/rce-historia.json'), 'utf-8'));
+
+async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = false } = {}) {
+  const bledy = [];
+  const odciete = new Set();
+  const slownik = sciezka.startsWith('/en/') ? en : pl;
+  const jezyk = sciezka.startsWith('/en/') ? 'en' : 'pl';
+  const telefon = viewport.width <= 640;
+  let zapytanCen = 0;
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce', hasTouch: telefon, isMobile: telefon });
+  // Zapis w przeglądarce zablokowany (tryb prywatny, ustawienia) – karta działa, zostaje 100%.
+  if (bezZapisu) {
+    await kontekst.addInitScript(() => {
+      for (const m of ['getItem', 'setItem', 'removeItem']) Storage.prototype[m] = () => { throw new Error('zablokowane (test)'); };
+    });
+  }
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) {
+      odciete.add(adres.host);
+      return trasa.abort('blockedbyclient');
+    }
+    if (adres.pathname === '/data/rce-historia.json') zapytanCen++;
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  strona.on('console', (wiad) => {
+    if (wiad.type() !== 'error') return;
+    const tekst = wiad.text();
+    if (tekst.startsWith('Failed to load resource') || [...odciete].some((host) => tekst.includes(host))) return;
+    bledy.push(`console.error: ${tekst}`);
+  });
+  const stan = () =>
+    strona.evaluate(() => {
+      const k = document.getElementById('karta-duza');
+      return {
+        otwarta: !k.hidden,
+        fokus: document.activeElement?.id || document.activeElement?.dataset?.karta || document.activeElement?.className || '',
+        wKarcie: k.contains(document.activeElement),
+        panel: document.querySelector('.menu-pytan [aria-expanded="true"]')?.dataset.pytanie ?? null,
+        skala: k.dataset.skala,
+      };
+    });
+  const otworz = async (nazwa) => {
+    const pytanie = strona.locator(`.menu-pytan [data-pytanie="${nazwa}"]`);
+    if ((await pytanie.getAttribute('aria-expanded')) !== 'true') await pytanie.click();
+    const link = strona.locator(`#panel-${nazwa} [data-karta="${nazwa}"]`);
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await strona.locator('#karta-duza').waitFor({ state: 'visible', timeout: 5_000 });
+  };
+  try {
+    await strona.goto(`${BAZA}${sciezka}?test=1`, { waitUntil: 'load', timeout: 30_000 });
+    await strona.waitForFunction(() => window.__sourceTest, null, { timeout: 15_000 });
+    await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+
+    for (const nazwa of ['skad', 'cena']) {
+      if (nazwa === 'cena' && zapytanCen) bledy.push(`plik cen pobrany przed otwarciem karty „cena” (${zapytanCen}×)`);
+      await otworz(nazwa);
+      const k = await strona.evaluate(() => {
+        const karta = document.getElementById('karta-duza');
+        const tresc = document.getElementById('karta-duza-tresc');
+        const r = karta.getBoundingClientRect();
+        const zrodla = document.querySelector('.karta-duza__zrodla');
+        return {
+          rola: karta.getAttribute('role'),
+          modal: karta.getAttribute('aria-modal'),
+          tytul: document.getElementById(karta.getAttribute('aria-labelledby'))?.textContent.trim(),
+          szer: r.width / innerWidth,
+          wys: r.height / innerHeight,
+          srodek: [Math.round(r.left + r.width / 2 - innerWidth / 2), Math.round(r.top + r.height / 2 - innerHeight / 2)],
+          inert: document.querySelector('body > main').inert && document.querySelector('body > footer').inert,
+          zrodlaOstatnie: tresc.lastElementChild === zrodla,
+          zrodel: zrodla.querySelectorAll('#karta-duza-zrodla > p').length,
+          idWZrodlach: zrodla.querySelectorAll('#karta-duza-zrodla [id]').length,
+          widoczne: [...karta.querySelectorAll('.karta-duza__sekcja')].filter((x) => !x.hidden).map((x) => x.dataset.karta),
+        };
+      });
+      if (k.rola !== 'dialog' || k.modal !== 'true') bledy.push(`${nazwa}: role=${k.rola}, aria-modal=${k.modal}`);
+      if (k.tytul !== slownik[`karta_duza.tytul.${nazwa}`]) bledy.push(`${nazwa}: tytuł „${k.tytul}”`);
+      if (k.widoczne.join() !== nazwa) bledy.push(`${nazwa}: widoczne sekcje ${k.widoczne.join() || '–'}`);
+      if (!k.inert) bledy.push(`${nazwa}: reszta strony bez inert`);
+      if (!k.zrodlaOstatnie || !k.zrodel) bledy.push(`${nazwa}: „Źródła” nie na dole albo puste (${k.zrodel})`);
+      if (k.idWZrodlach) bledy.push(`${nazwa}: kopie źródeł mają id (${k.idWZrodlach})`);
+      if (telefon) {
+        if (k.szer < 0.999 || k.wys < 0.999) bledy.push(`${nazwa}: telefon – karta nie na pełny ekran (${k.szer.toFixed(2)}×${k.wys.toFixed(2)})`);
+        const z = await strona.evaluate(() => {
+          const b = document.getElementById('karta-duza-zamknij');
+          const r = b.getBoundingClientRect();
+          return { tekst: b.querySelector('.karta-duza__zamknij-tekst').getClientRects().length > 0, gora: r.top, male: [...document.querySelectorAll('.karta-duza__przycisk')].filter((x) => x.getBoundingClientRect().height < 44 || x.getBoundingClientRect().width < 44).length };
+        });
+        if (!z.tekst || z.gora > 60) bledy.push(`${nazwa}: telefon – „Zamknij” nie u góry (słowo: ${z.tekst}, góra ${Math.round(z.gora)} px)`);
+        if (z.male) bledy.push(`${nazwa}: przyciski karty < 44 px: ${z.male}`);
+      } else {
+        if (Math.abs(k.szer - 0.8) > 0.03 || Math.abs(k.wys - 0.8) > 0.03) bledy.push(`${nazwa}: karta ${k.szer.toFixed(2)}×${k.wys.toFixed(2)} ekranu (ma być ok. 0,8)`);
+        if (Math.abs(k.srodek[0]) > 2 || Math.abs(k.srodek[1]) > 2) bledy.push(`${nazwa}: karta nie na środku (${k.srodek})`);
+      }
+      let s = await stan();
+      if (s.fokus !== 'karta-duza-zamknij') bledy.push(`${nazwa}: po otwarciu fokus na „${s.fokus}”`);
+      if (nazwa === 'cena') {
+        await strona.waitForFunction(() => document.getElementById('karta-duza-metoda-rce').dataset.wczytane && !/…/.test(document.getElementById('karta-duza-metoda-rce').textContent), null, { timeout: 10_000 }).catch(() => {});
+        const metoda = (await strona.locator('#karta-duza-metoda-rce').textContent()).trim();
+        if (metoda !== HISTORIA_RCE.meta.metoda[jezyk]) bledy.push(`cena: metoda „${metoda.slice(0, 60)}…” (ma być meta.metoda.${jezyk})`);
+        if (zapytanCen !== 1) bledy.push(`cena: plik cen pobrany ${zapytanCen}× (ma być 1×)`);
+      }
+
+      // Zamykanie trzema sposobami; fokus wraca na „Skąd to wiemy ▸”, panel ten sam.
+      const sposoby = telefon ? ['przycisk', 'esc'] : ['przycisk', 'esc', 'obok'];
+      for (const [i, sposob] of sposoby.entries()) {
+        if (i) await otworz(nazwa);
+        if (sposob === 'przycisk') await strona.locator('#karta-duza-zamknij').click();
+        else if (sposob === 'esc') await strona.keyboard.press('Escape');
+        else await strona.mouse.click(Math.round(viewport.width * 0.95), Math.round(viewport.height * 0.5));
+        s = await stan();
+        if (s.otwarta) bledy.push(`${nazwa}: „${sposob}” nie zamyka karty`);
+        if (s.fokus !== nazwa) bledy.push(`${nazwa}: po „${sposob}” fokus na „${s.fokus}” (ma być „Skąd to wiemy”)`);
+        if (s.panel !== nazwa) bledy.push(`${nazwa}: po „${sposob}” otwarty panel „${s.panel}”`);
+        if (await strona.evaluate(() => document.querySelector('body > main').inert)) bledy.push(`${nazwa}: po „${sposob}” strona zostaje inert`);
+      }
+    }
+
+    // Fokus nie ucieka: 40 × Tab i 10 × Shift+Tab – zawsze w karcie.
+    await otworz('skad');
+    for (let i = 0; i < 50; i++) {
+      await strona.keyboard.press(i < 40 ? 'Tab' : 'Shift+Tab');
+      if (!(await stan()).wKarcie) {
+        bledy.push(`fokus uciekł z karty po ${i + 1}. naciśnięciu (${(await stan()).fokus})`);
+        break;
+      }
+    }
+
+    // Mapa pod spodem się nie rusza: kółko, przeciąganie i ctrl + kółko nad kartą.
+    const punkt = () => strona.evaluate(() => window.__sourceTest.punktNaEkranie(19.33056, 51.26639));
+    const przed = await punkt();
+    const srodek = { x: Math.round(viewport.width / 2), y: Math.round(viewport.height / 2) };
+    await strona.mouse.move(srodek.x, srodek.y);
+    await strona.mouse.wheel(0, 400);
+    await strona.mouse.down();
+    await strona.mouse.move(srodek.x + 150, srodek.y + 80, { steps: 5 });
+    await strona.mouse.up();
+    await strona.waitForTimeout(300);
+    const po = await punkt();
+    if (Math.hypot(po.x - przed.x, po.y - przed.y) > 0.5) bledy.push(`mapa ruszyła się pod kartą (${Math.round(przed.x)},${Math.round(przed.y)} → ${Math.round(po.x)},${Math.round(po.y)})`);
+
+    // Wielkość tekstu (zmiana decyzji Ani 10.12.2026): − / + co 10% w zakresie 50–400%, procent między nimi
+    // (kliknięcie → 100%), przyciski wyłączone na końcach; przy 50 i 400% nic nie przewija się w bok, nagłówek
+    // z przyciskami stoi (nie rośnie razem z tekstem).
+    const przyciski = () =>
+      strona.evaluate(() => {
+        const $ = (id) => document.getElementById(id);
+        return { mniej: $('karta-duza-mniej').disabled, wiecej: $('karta-duza-wiecej').disabled, procent: $('karta-duza-procent').textContent.trim(), reset: $('karta-duza-procent').getAttribute('aria-label'), mniejTekst: $('karta-duza-mniej').textContent.trim(), wiecejTekst: $('karta-duza-wiecej').textContent.trim() };
+      });
+    const klik = async (id, ile = 1) => {
+      for (let i = 0; i < ile; i++) await strona.locator(`#${id}`).click();
+    };
+    const naglowek = () =>
+      strona.evaluate(() => {
+        const k = document.getElementById('karta-duza').getBoundingClientRect();
+        const n = document.querySelector('.karta-duza__naglowek').getBoundingClientRect();
+        const poza = ['karta-duza-mniej', 'karta-duza-procent', 'karta-duza-wiecej', 'karta-duza-zamknij'].filter((id) => {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return !r.width || r.left < k.left || r.right > k.right || r.top < n.top || r.bottom > n.bottom;
+        });
+        return { wys: Math.round(n.height), poza };
+      });
+    const wBokKart = async (opis) => {
+      for (const nazwa of ['skad', 'cena']) {
+        await strona.locator('#karta-duza-zamknij').click();
+        await otworz(nazwa);
+        const w = await strona.evaluate(() => {
+          const t = document.getElementById('karta-duza-tresc');
+          const k = document.getElementById('karta-duza').getBoundingClientRect();
+          const wystaje = [...t.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && e.getClientRects().length && r.right > k.right + 1; }).length;
+          return { wBok: t.scrollWidth - t.clientWidth, strona: document.documentElement.scrollWidth - innerWidth, wystaje };
+        });
+        if (w.wBok > 1 || w.strona > 0 || w.wystaje) bledy.push(`${nazwa} ${opis}: przewijanie w bok (treść ${w.wBok} px, strona ${w.strona} px, wystaje ${w.wystaje})`);
+      }
+    };
+    let pr = await przyciski();
+    if ((await stan()).skala !== '100' || pr.procent !== '100%' || pr.mniej || pr.wiecej) bledy.push(`start: ${(await stan()).skala}, „${pr.procent}”, − wyłączone ${pr.mniej}, + wyłączone ${pr.wiecej}`);
+    if (pr.mniejTekst !== '−' || pr.wiecejTekst !== '+') bledy.push(`przyciski: „${pr.mniejTekst}” / „${pr.wiecejTekst}” (mają być − i +)`);
+    if (pr.reset !== slownik['karta_duza.reset']) bledy.push(`podpis procentu dla czytnika: „${pr.reset}”`);
+    const naglowek100 = await naglowek();
+    await klik('karta-duza-wiecej', 3);
+    pr = await przyciski();
+    if ((await stan()).skala !== '130' || pr.procent !== '130%') bledy.push(`3 × +: ${(await stan()).skala}, „${pr.procent}” (ma być 130%)`);
+    await klik('karta-duza-procent');
+    if ((await stan()).skala !== '100') bledy.push(`kliknięcie w procent: ${(await stan()).skala} (ma być 100)`);
+    await klik('karta-duza-mniej', 5);
+    pr = await przyciski();
+    if ((await stan()).skala !== '50' || !pr.mniej || pr.wiecej) bledy.push(`5 × −: ${(await stan()).skala}, − wyłączone ${pr.mniej} (ma być 50%, − wyłączone)`);
+    if ((await stan()).fokus !== 'karta-duza-procent') bledy.push(`fokus po wyłączeniu −: „${(await stan()).fokus}” (ma być procent)`);
+    await wBokKart('50%');
+    await klik('karta-duza-wiecej', 35);
+    pr = await przyciski();
+    if ((await stan()).skala !== '400' || !pr.wiecej || pr.mniej) bledy.push(`do końca +: ${(await stan()).skala}, + wyłączone ${pr.wiecej} (ma być 400%, + wyłączone)`);
+    await wBokKart('400%');
+    // Ta sama karta co przy pomiarze 100% (tytuły kart mają różną długość – na telefonie zawijają się inaczej).
+    await strona.locator('#karta-duza-zamknij').click();
+    await otworz('skad');
+    const naglowek400 = await naglowek();
+    if (naglowek400.poza.length) bledy.push(`400%: poza nagłówkiem karty: ${naglowek400.poza.join(', ')}`);
+    if (naglowek400.wys !== naglowek100.wys) bledy.push(`nagłówek karty rośnie z tekstem (${naglowek100.wys} → ${naglowek400.wys} px)`);
+
+    // Ctrl + kółko (gładzik) nad kartą – płynnie, w zakresie; potem + do następnej dziesiątki; zapamiętane.
+    let oczekiwana = '400';
+    if (!telefon) {
+      await strona.mouse.move(srodek.x, srodek.y);
+      await strona.keyboard.down('Control');
+      await strona.mouse.wheel(0, 30);
+      await strona.keyboard.up('Control');
+      const plynnie = Number((await stan()).skala);
+      if (!(plynnie > 50 && plynnie < 400) || plynnie % 10 === 0) bledy.push(`ctrl + kółko nad kartą: ${plynnie}% (ma być płynnie między 50 a 400, nie co 10)`);
+      await klik('karta-duza-wiecej');
+      oczekiwana = String(Math.floor(plynnie / 10) * 10 + 10);
+      if ((await stan()).skala !== oczekiwana) bledy.push(`+ po szczypaniu ${plynnie}%: ${(await stan()).skala} (ma być ${oczekiwana})`);
+    }
+    if (bezZapisu) oczekiwana = '100';
+    await strona.waitForTimeout(600); // szczypanie zapisuje się po zatrzymaniu
+    await strona.reload({ waitUntil: 'load' });
+    await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    await otworz('skad');
+    if ((await stan()).skala !== oczekiwana) bledy.push(`po przeładowaniu ${(await stan()).skala}% (ma być ${oczekiwana}%${bezZapisu ? ' – zapis zablokowany' : ''})`);
+    await klik('karta-duza-procent');
+
+    // Okienko C w karcie (komputer): pierwsze Esc zamyka okienko, drugie kartę.
+    if (!telefon) {
+      const termin = strona.locator('#karta-duza-skad .termin').first();
+      await termin.scrollIntoViewIfNeeded();
+      await termin.click();
+      const okienko = strona.locator('.okienko');
+      if (!(await okienko.isVisible())) bledy.push('okienko „?” w karcie się nie otwiera');
+      await strona.keyboard.press('Escape');
+      if (await okienko.isVisible()) bledy.push('Esc nie zamyka okienka „?” w karcie');
+      if (!(await stan()).otwarta) bledy.push('pierwsze Esc (okienko) zamknęło też kartę');
+      await strona.keyboard.press('Escape');
+      if ((await stan()).otwarta) bledy.push('drugie Esc nie zamyka karty');
+    }
+  } catch (blad) {
+    bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
+}
+
 let przegladarka;
 let czerwone = 0;
 try {
@@ -1126,6 +1379,18 @@ try {
     }
   }
   for (const sciezka of ['/mapa/', '/en/map/']) {
+    for (const viewport of KARTA_WIDOKI) {
+      const { bledy } = await sprawdzKarteDuza(przegladarka, sciezka, viewport);
+      console.log(`${bledy.length ? '✗' : '✓'} karta    ${sciezka} ${viewport.width}×${viewport.height}  (Skąd i Cena: dialog, 3 sposoby zamykania, fokus, − / + 50–400%, reset, szczypanie, mapa stoi)`);
+      for (const b of bledy) console.log(`    ${b}`);
+      if (bledy.length) czerwone++;
+    }
+    const { bledy } = await sprawdzKarteDuza(przegladarka, sciezka, { width: 1440, height: 900 }, { bezZapisu: true });
+    console.log(`${bledy.length ? '✗' : '✓'} karta    ${sciezka} 1440×900  (zapis w przeglądarce zablokowany → 100%)`);
+    for (const b of bledy) console.log(`    ${b}`);
+    if (bledy.length) czerwone++;
+  }
+  for (const sciezka of ['/mapa/', '/en/map/']) {
     const { bledy, punkt } = await sprawdzOkienkoGem(przegladarka, sciezka);
     const gdzie = punkt ? `Bełchatów w (${punkt.x}, ${punkt.y})` : 'Bełchatów nieznaleziony';
     console.log(`${bledy.length ? '✗' : '✓'} okienko  ${sciezka} 1440×900  (${gdzie}; właściciel, lata, GEM.wiki, 320 px)`);
@@ -1147,7 +1412,7 @@ try {
 }
 
 const SPRAWDZEN =
-  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length) + 2 * MENU_WIDOKI.length + 2;
+  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length) + 2 * MENU_WIDOKI.length + 2 * (KARTA_WIDOKI.length + 1) + 2;
 if (czerwone) {
   console.error(`\nPrzeglądarka: ${czerwone} z ${SPRAWDZEN} sprawdzeń z błędem.`);
   process.exit(1);
