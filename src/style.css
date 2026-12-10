@@ -8,6 +8,8 @@
    i się nie zmieniają. */
 :root {
   --tlo: #05070d;
+  /* D6.1: pytania menu i tytuł panelu – pomarańcz (decyzja Ani 10.12.2026, makieta D6). */
+  --pytanie: #f5a524;
   --tekst: #e8eef7;
   --tekst-pomocniczy: #a9b7cc;
   --zloto: #f2c14e;
@@ -80,6 +82,8 @@ main {
 .legenda,
 .przelacznik,
 .karta,
+.menu-pytan,
+.panel,
 .okienko {
   background: var(--szklo-tlo);
   border: 1px solid var(--szklo-ramka);
@@ -94,6 +98,8 @@ main {
   .legenda,
   .przelacznik,
   .karta,
+  .menu-pytan,
+  .panel,
   .okienko {
     background: rgba(11, 18, 32, 0.94);
   }
@@ -104,6 +110,8 @@ main {
   .legenda,
   .przelacznik,
   .karta,
+  .menu-pytan,
+  .panel,
   .okienko {
     background: rgb(11, 18, 32);
     -webkit-backdrop-filter: none;
@@ -1093,10 +1101,10 @@ main {
   color: var(--tekst);
 }
 
-.karta summary:focus-visible,
-.karta button:focus-visible,
+.panel summary:focus-visible,
+.panel button:focus-visible,
 .karta__tresc:focus-visible,
-.karta input:focus-visible {
+.panel input:focus-visible {
   outline: 2px solid var(--fokus);
   outline-offset: 2px;
 }
@@ -1142,8 +1150,8 @@ main {
   padding: 8px 12px 10px;
 }
 
-/* Atrybut hidden ma wygrać z display: flex/grid (zakładki, pasek przy braku danych). */
-.karta [hidden] {
+/* Atrybut hidden ma wygrać z display: flex/grid/block (pasek przy braku danych, ograniczenie wiatru w trakcie odtwarzania). */
+.panel [hidden] {
   display: none;
 }
 
@@ -1158,7 +1166,7 @@ main {
   border-radius: 6px;
 }
 
-.karta .karta__bohater {
+.panel .karta__bohater {
   display: flex;
   gap: 10px;
   align-items: baseline;
@@ -1204,7 +1212,7 @@ button.karta__procent:disabled {
   color: var(--kolor-oze);
 }
 
-.karta .karta__podpis {
+.panel .karta__podpis {
   margin-top: 4px;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -1606,7 +1614,7 @@ button.panel-moce__nazwa:hover {
   color: var(--tekst);
 }
 
-.legenda .znak-maly {
+.panel .znak-maly {
   width: 12px;
   height: 12px;
   vertical-align: -2px;
@@ -2428,17 +2436,21 @@ button.panel-moce__nazwa:hover {
   }
 
   .odtw-przyciski button,
-  .karta__zakladki button,
   .karta__procent,
-  .karta[open] details > summary,
+  .panel details > summary,
   .wiecej-ponizej {
     box-sizing: border-box;
     min-height: 44px;
   }
 
-  .karta[open] details > summary {
+  .panel details > summary {
     display: flex;
     align-items: center;
+  }
+
+  /* Pola warstw w panelach (dawniej w legendzie – 44 px) – pod palec. Pole wyboru u góry wiersza (długie opisy). */
+  .karta__warstwy label {
+    min-height: 44px;
   }
 
   .karta__zakladki button,
@@ -3110,4 +3122,309 @@ button.panel-moce__nazwa:hover {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--zloto);
+}
+
+/* ══ D6.1: menu „4 pytania” i jeden panel naraz (src/panele.js; decyzje Ani 10.12.2026, wzór: makieta D6) ══
+   Menu: jedna ramka w lewym górnym rogu, pytania WIELKIMI LITERAMI na pomarańczowo, bez nagłówka; aktywne – jasne tło
+   i kreska z lewej. Panel: zaraz pod menu (--panel-od-gory liczy src/panele.js), szerokość dawnej Karty Polski (420 px);
+   nagłówek stoi, przewija się tylko treść. Treść ma dawne klasy (karta__…, wskaznik__…, panel-moce) – ten sam wygląd. */
+.menu-pytan {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+.menu-pytan__pytanie {
+  padding: 8px 12px 8px 9px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--pytanie);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+}
+
+.menu-pytan__pytanie:hover {
+  background: rgba(245, 165, 36, 0.08);
+}
+
+.menu-pytan__pytanie[aria-expanded='true'] {
+  background: rgba(245, 165, 36, 0.14);
+  border-left-color: var(--pytanie);
+}
+
+.menu-pytan__pytanie:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.panel {
+  position: absolute;
+  top: var(--panel-od-gory, 200px);
+  left: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 420px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - var(--panel-od-gory, 200px) - 56px); /* nad „←” (strona tytułowa), jak dawna Karta */
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  border-radius: 10px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+/* Niski ekran komputera (np. telefon obrócony poziomo, 844×390): pod menu zostałoby za mało miejsca na treść –
+   panel stoi obok menu (--panel-od-lewej liczy src/panele.js), pod rzędem PL | EN, DZIEŃ | NOC i + / −
+   (nie zasłania ich), nad stopką. */
+@media (min-width: 641px) and (max-height: 560px) {
+  .panel {
+    top: 76px;
+    left: var(--panel-od-lewej, 236px);
+    max-width: calc(100% - var(--panel-od-lewej, 236px) - 16px);
+    max-height: calc(100% - 76px - 48px);
+  }
+}
+
+.panel__naglowek {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 8px 4px 12px;
+}
+
+.panel__tytul {
+  flex: 1;
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pytanie);
+}
+
+.panel__zamknij {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 0.8125rem;
+  color: var(--tekst-pomocniczy);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 6px;
+}
+
+.panel__zamknij:hover {
+  color: var(--tekst);
+}
+
+.panel__zamknij-strzalka {
+  display: none;
+}
+
+.panel .karta__tresc {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* „Wiatr i słońce teraz” – dawne okienko PSE, rozwijane w panelu „Skąd jest prąd?” (złota strzałka ▸/▾ jak dotąd). */
+.wiatr-slonce {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--szklo-ramka);
+}
+
+.wiatr-slonce__naglowek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  cursor: pointer;
+  list-style: none;
+}
+
+.wiatr-slonce__naglowek::-webkit-details-marker {
+  display: none;
+}
+
+.wiatr-slonce__naglowek::after {
+  margin-left: auto;
+  content: '▸';
+  color: var(--zloto);
+}
+
+.wiatr-slonce[open] > .wiatr-slonce__naglowek {
+  margin-bottom: 6px;
+}
+
+.wiatr-slonce[open] > .wiatr-slonce__naglowek::after {
+  content: '▾';
+}
+
+.wiatr-slonce[open] .wskaznik__skrot {
+  display: none;
+}
+
+/* „Co oznaczają znaczki” – opisy, skala i źródła z dawnej legendy; rozwijane jak „Ile pracuje” i Metodologia. */
+.znaczki {
+  margin-top: 10px;
+  font-size: 0.75rem;
+}
+
+.znaczki > summary {
+  color: var(--tekst);
+  cursor: pointer;
+  text-decoration: underline dotted var(--zloto);
+  text-underline-offset: 3px;
+}
+
+.znaczki__lista {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.znaczki__lista li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+  align-items: start;
+}
+
+.znaczki__lista li + li {
+  margin-top: 4px;
+}
+
+.znaczki__lista .znak {
+  margin-top: 1px;
+}
+
+/* Telefon (do 640 px): pytania – przyciski przy lewej krawędzi (jak dotąd przyciski okien: złota strzałka ▸, min. 44 px),
+   kafelki 2×2 pod nimi; otwarty panel – od dołu, najwyżej 70% wysokości, ▾ zamyka, kafelki wtedy znikają.
+   Pasek pytań na dole (E1) – dopiero D6.3. */
+@media (max-width: 640px) {
+  .menu-pytan {
+    top: 70px;
+    left: 12px;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .menu-pytan__pytanie {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: var(--przycisk-okna);
+    padding: 0 12px 0 9px;
+    background: var(--szklo-tlo);
+    border: 1px solid var(--szklo-ramka);
+    border-left: 3px solid transparent;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: var(--szklo-rozmycie);
+    backdrop-filter: var(--szklo-rozmycie);
+  }
+
+  .menu-pytan__pytanie::after {
+    content: '▸';
+    color: var(--zloto);
+  }
+
+  .menu-pytan__pytanie[aria-expanded='true'] {
+    background: rgb(11, 18, 32);
+    border-left-color: var(--pytanie);
+  }
+
+  .menu-pytan__pytanie[aria-expanded='true']::after {
+    content: '▾';
+  }
+
+  .kafelki-polski {
+    top: calc(70px + 4 * (var(--przycisk-okna) + 8px));
+  }
+
+  main:has(.panel:not([hidden])) .kafelki-polski {
+    display: none;
+  }
+
+  .panel {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    width: auto;
+    max-width: none;
+    max-height: 70dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .panel__naglowek {
+    min-height: var(--przycisk-okna);
+    padding: 0 4px 0 16px;
+  }
+
+  .panel__zamknij {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1rem;
+    color: var(--zloto);
+    border: 0;
+  }
+
+  .panel__zamknij-x {
+    display: none;
+  }
+
+  .panel__zamknij-strzalka {
+    display: inline;
+  }
+}
+
+/* Przeglądarka bez rozmycia albo widz, który prosi o mniej przezroczystości: przyciski pytań na telefonie – pełne tło. */
+@media (max-width: 640px) {
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .menu-pytan__pytanie {
+      background: rgba(11, 18, 32, 0.94);
+    }
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-transparency: reduce) {
+  .menu-pytan__pytanie {
+    background: rgb(11, 18, 32);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

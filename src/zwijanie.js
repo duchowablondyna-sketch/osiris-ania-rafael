@@ -1,5 +1,4 @@
-// Tryb spokojny mapy (decyzja Ani 23.11.2026): okienko PSE i Karta Polski startują zwinięte do jednej linijki,
-// legenda – do listy warstw (kolor i nazwa; liczniki, opisy i skala po „więcej ▸”).
+// Tryb spokojny mapy (decyzja Ani 23.11.2026; od D6.1 – menu „4 pytania”, na starcie bez otwartego panelu).
 // Rozwinięcie pamiętamy tylko w tej karcie przeglądarki (sessionStorage): odświeżenie albo powrót ze strony tytułowej
 // pokazuje to, co widz sam otworzył; nowa karta / nowa wizyta – znowu spokojny widok.
 // Gdy przeglądarka nie pozwala zapisywać (tryb prywatny, blokada) – zawsze start zwinięty, bez błędu.
@@ -31,4 +30,22 @@ export function pamietajRozwiniecie(details, klucz) {
   if (!details) return;
   details.open = !TELEFON.matches && czytajRozwiniecie(klucz);
   details.addEventListener('toggle', () => zapiszRozwiniecie(klucz, details.open));
+}
+
+// D6.1: które pytanie menu jest otwarte (src/panele.js) – napis zamiast „otwarte/zamknięte”, ta sama pamięć karty.
+export function czytajWartosc(klucz) {
+  try {
+    return window.sessionStorage.getItem(PREFIKS + klucz);
+  } catch {
+    return null;
+  }
+}
+
+export function zapiszWartosc(klucz, wartosc) {
+  try {
+    if (wartosc) window.sessionStorage.setItem(PREFIKS + klucz, wartosc);
+    else window.sessionStorage.removeItem(PREFIKS + klucz);
+  } catch {
+    // zapis zablokowany – następny start i tak będzie bez otwartego panelu
+  }
 }

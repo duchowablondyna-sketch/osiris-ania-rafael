@@ -565,9 +565,6 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
       : t('moce.sprawdzono', formatDaty(dane.przyjeto));
     document.getElementById('moce-stan').textContent = t('moce.stan', formatDaty(dane.stan_na), sp);
     document.getElementById('moce-zrodlo').replaceChildren(linijkaZrodla('PSE', 'stan', formatDaty(dane.stan_na)));
-    const legZdanie = document.getElementById('legenda-moce-zrodla');
-    legZdanie.textContent = zdanieZDopiskiem ?? t('moce.zrodla_brak');
-    legZdanie.append(linijkaZrodla('PSE', 'stan', formatDaty(dane.stan_na)));
   }
 
   const sprawdzonoGotowe = fetch(`${import.meta.env.BASE_URL}data/moce-pse-sprawdzono.json`, { cache: 'no-store' })
@@ -632,13 +629,10 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
         ),
         !wykaz,
       );
-      // Legenda: opis pustego sześciokąta z datą wykazu z danych (zamiast „obecnie”).
+      // Opis pustego sześciokąta (dawniej w legendzie, od D6.1 przy polu warstwy w „Gdzie się podłączyć?”) z datą wykazu.
       document.getElementById('legenda-moce-pusty').textContent = t('leg.moce_pusty', wykaz ? formatDaty(wykaz.stan_na) : null);
-      // Etap C2 (P1): liczba stacji z wolną mocą w zwiniętej Karcie i w kafelku telefonu (te same dane).
+      // Etap C2 (P1): liczba stacji z wolną mocą w kafelku telefonu.
       const sm = tekstMocySkrot(d);
-      const skrotMoce = document.getElementById('skrot-moce');
-      skrotMoce.textContent = sm?.skrot ?? '';
-      skrotMoce.hidden = !sm;
       document.getElementById('kafel-moce').textContent = sm?.kafelLiczba ?? '–';
       document.getElementById('kafel-moce-opis').textContent = sm?.kafelOpis ?? '';
       wypelnijPanel(await sprawdzonoGotowe, await planGotowy);
@@ -652,7 +646,8 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
       document.getElementById('legenda-moce-pusty').textContent = t('leg.moce_pusty', null);
       document.getElementById('moce-stan').textContent = t('moce.brak');
       document.getElementById('moce-stan').classList.add('brak-danych');
-      document.getElementById('legenda-moce-zrodla').textContent = t('moce.zrodla_brak');
+      // Dawniej ten napis stał w legendzie (#legenda-moce-zrodla) – od D6.1 w bliźniaczej linijce w „Gdzie”.
+      document.getElementById('moce-zrodla-zdanie').textContent = t('moce.zrodla_brak');
     });
 
   return { warstwy: WARSTWY, panel };

@@ -1,9 +1,9 @@
-// Karta Polski – panel B na /mapa/ (lewy dolny róg). Napisy liczy src/karta-teksty.js; tu tylko wstawiamy je na stronę,
-// obsługujemy zakładki i pilnujemy wysokości panelu. Dane: public/data/karta.json (scripts/karta/pobierz.mjs)
-// i rce.json (ten sam plik co w okienku PSE – przekazywany z src/main.js, bez drugiego pobrania).
+// Karta Polski – liczby miksu, ceny, CO₂ i wymiany. Od D6.1 stoją w panelach pytań „Skąd jest prąd?” i „Ile kosztuje?”
+// (src/panele.js); na telefonie także w kafelkach. Napisy liczy src/karta-teksty.js; tu tylko wstawiamy je na stronę.
+// Dane: public/data/karta.json (scripts/karta/pobierz.mjs) i rce.json (ten sam plik co cena teraz – przekazywany
+// z src/main.js, bez drugiego pobrania).
 import { tekstyKarty, formatCzasu, CO2_SKALA_MAX, PROG_STARYCH_H } from './karta-teksty.js';
-import { wiecejPonizej, wysokoscPrzycisku } from './wiecej-ponizej.js';
-import { TELEFON } from './zwijanie.js';
+import { otworzPanel, naZmianePanelu } from './panele.js';
 import { t, liczba } from './jezyk.js';
 import { oznaczTerminy, objasnienie, terminRce } from './terminy.js';
 
@@ -109,17 +109,10 @@ function wypelnijPlakietke(p, znak, tekst, k) {
   tekst.textContent = lagodna ? (k.plakietkaKrotka ?? k.plakietka) : (k.plakietka ?? '');
 }
 
-// Etap C2 (P1): zwinięta Karta (komputer) i kafelki 2×2 (telefon) – te same napisy z tekstyKarty(). Wolna moc – src/moce.js.
-function pokazSkrot(k) {
-  const c = k.ok ? k.skrotCzesci : null;
-  const stan = c ? c.stan : null;
-  pokazTekst('skrot-produkcja', c ? c.produkcja : k.skrot);
-  pokazTekst('skrot-bohater', c?.bohater);
-  pokazTekst('skrot-drugi', c?.drugi);
-  pokazTekst('skrot-rce', c?.rce);
-  pokazTekst('skrot-stan', stan);
-  if (stan) dopiszStare($('skrot-stan'), k);
-  pokazTekst('skrot-wniosek', k.wnioski?.krotki);
+// Etap C2 (P1): kafelki 2×2 (telefon) – te same napisy z tekstyKarty(). Wolna moc – src/moce.js.
+// D6.1: zwinięta linijka Karty na komputerze zniknęła (zastąpiło ją menu pytań; krótki wniosek – decyzja Ani D0).
+function pokazKafelki(k) {
+  const stan = (k.ok && k.skrotCzesci?.stan) || null;
   $('kafel-bohater').textContent = k.ok ? k.kafle.bohater : '–';
   $('kafel-drugi').textContent = k.ok ? k.kafle.drugi : '–';
   $('kafel-rce').textContent = k.kafle?.rce ?? '–';
@@ -128,20 +121,11 @@ function pokazSkrot(k) {
   pokazTekst('kafel-wniosek', k.wnioski?.krotki);
 }
 
-// Kawałek zwiniętej Karty albo kafelek → Karta otwarta na zakładce z data-zakladka (P1, Etap C2).
-function otwieraniePoZakladce() {
-  const karta = $('karta');
-  const naZakladce = (z) => document.getElementById(`zakladka-${z}`)?.click();
-  karta.querySelector('.karta__naglowek').addEventListener('click', (e) => {
-    const z = e.target.closest('[data-zakladka]')?.dataset.zakladka;
-    if (z && !karta.open) setTimeout(() => naZakladce(z)); // po przełączeniu <details>
-  });
-  for (const kafel of document.querySelectorAll('#kafelki-polski [data-zakladka]')) {
-    kafel.setAttribute('aria-label', t('karta.kafel_aria', kafel.textContent.trim()));
-    kafel.addEventListener('click', () => {
-      karta.open = true;
-      naZakladce(kafel.dataset.zakladka);
-    });
+// Kafelek (telefon) → panel jego pytania (data-pytanie: skad, cena, siec).
+function otwieranieZKafelkow() {
+  for (const kafel of document.querySelectorAll('#kafelki-polski [data-pytanie]')) {
+    kafel.setAttribute('aria-label', t('karta.kafel_aria', kafel.textContent.trim(), t(`menu.${kafel.dataset.pytanie}`)));
+    kafel.addEventListener('click', () => otworzPanel(kafel.dataset.pytanie));
   }
 }
 
@@ -161,7 +145,7 @@ function oznaczStaleTerminy() {
     okienkaKarty,
   );
   oznaczTerminy(
-    document.querySelector('#karta-ile .karta__metodologia ul'),
+    document.querySelector('#panel-skad .karta__metodologia ul'),
     [termin(t('slownik.saldo_w_zdaniu'), 'slownik.saldo'), termin('KOBiZE', 'slownik.kobize'), termin('IPCC', 'slownik.ipcc')],
     okienkaKarty,
   );
@@ -176,8 +160,7 @@ function pokaz(karta, rce) {
 
   $('karta-plakietka').hidden = !k.plakietka;
   wypelnijPlakietke($('karta-plakietka'), $('karta-plakietka-znak'), $('karta-plakietka-tekst'), k);
-  pokazSkrot(k);
-  $('karta-skrot').classList.toggle('brak-danych', k.plakietkaRodzaj === 'brak');
+  pokazKafelki(k);
 
   ustaw('karta-cena', k.cena.wartosc, !k.cena.ok);
   $('karta-cena-kwh').textContent = k.cena.kwh ?? '';
@@ -248,63 +231,10 @@ function pokaz(karta, rce) {
   $('karta-sprawdzian').textContent = k.metodologia.sprawdzian ?? t('wspolne.brak_danych');
 }
 
-// Kalendarz energetyki („Co się zmieni”): moduł i dane dopiero przy pierwszym otwarciu zakładki (Etap K3).
+// Kalendarz energetyki („Co się zmieni?”): moduł i dane dopiero przy pierwszym otwarciu tego pytania (Etap K3).
 let kalendarz = null;
 function otworzKalendarz() {
   kalendarz ??= import('./kalendarz.js').then((m) => m.pokazKalendarz($('karta-kalendarz'), () => okienkaKarty));
-}
-
-// Zakładki (wzorzec WAI-ARIA „Tabs”): kliknięcie albo strzałki ←/→, Home, End; aktywna zakładka ma tabindex 0.
-function zakladki() {
-  const lista = [...document.querySelectorAll('.karta [role="tab"]')];
-  function wybierz(zakladka, fokus = false) {
-    for (const z of lista) {
-      const wybrana = z === zakladka;
-      z.setAttribute('aria-selected', String(wybrana));
-      z.tabIndex = wybrana ? 0 : -1;
-      $(z.getAttribute('aria-controls')).hidden = !wybrana;
-    }
-    if (zakladka.id === 'zakladka-zmiany') otworzKalendarz();
-    if (fokus) zakladka.focus();
-  }
-  for (const z of lista) {
-    z.addEventListener('click', () => wybierz(z));
-    z.addEventListener('keydown', (e) => {
-      const i = lista.indexOf(z);
-      const cel = { ArrowRight: lista[(i + 1) % lista.length], ArrowLeft: lista[(i - 1 + lista.length) % lista.length], Home: lista[0], End: lista.at(-1) }[e.key];
-      if (!cel) return;
-      e.preventDefault();
-      wybierz(cel, true);
-    });
-  }
-}
-
-// Wysokość: rozwinięty panel kończy się 12 px pod okienkiem PSE (nie zasłania „Odtwórz dobę”).
-// Nagłówek i zakładki stoją na stałe u góry; przewija się tylko treść zakładki (zmienna --karta-tresc-max).
-// Wcześniej przewijał się cały panel i zakładki wjeżdżały pod półprzezroczysty nagłówek „Karta Polski” (23.11.2026).
-// Okienko PSE zmienia wysokość (dane, odtwarzanie doby) – stąd obserwator rozmiaru zamiast jednego pomiaru.
-const NAJMNIEJ_PX = 160;
-function pilnujWysokosci() {
-  const karta = $('karta');
-  const okno = document.querySelector('.wskaznik');
-  const main = karta.parentElement;
-  const naglowek = karta.querySelector('.karta__naglowek');
-  const zakladki = karta.querySelector('.karta__zakladki');
-  const dopasuj = () => {
-    const gora = okno ? okno.offsetTop + okno.offsetHeight + 12 : 16;
-    const dol = parseFloat(getComputedStyle(karta).bottom) || 0; // odstęp od dołu z CSS (nad „← OSIRIS”)
-    // Telefon: rozwinięta Karta to panel od dołu, najwyżej 70% wysokości ekranu (src/style.css).
-    const panel = TELEFON.matches ? Math.round(window.innerHeight * 0.7) : Math.max(NAJMNIEJ_PX, main.clientHeight - gora - dol);
-    const ramka = karta.offsetHeight - karta.clientHeight; // górna + dolna krawędź panelu
-    // Stałe części panelu + miejsce na „↓ więcej poniżej” pod treścią (src/wiecej-ponizej.js).
-    const stale = naglowek.offsetHeight + zakladki.offsetHeight + ramka + wysokoscPrzycisku();
-    karta.style.setProperty('--karta-tresc-max', `${Math.max(60, panel - stale)}px`);
-  };
-  const obserwator = new ResizeObserver(dopasuj);
-  obserwator.observe(main);
-  if (okno) obserwator.observe(okno);
-  obserwator.observe(naglowek);
-  dopasuj();
 }
 
 // ── Okienko Polski (wzór C, src/okienko.js): po najechaniu na dużą liczbę „XX%” albo Tabem; kliknięcie przypina. ──
@@ -420,11 +350,11 @@ export function podlaczOkienkoPolski(okienka) {
   okienkaKarty = okienka;
   oznaczStaleTerminy();
   oznaczKarte();
-  // „Więcej”: okienko się zamyka, w zakładce ILE I JAK CZYSTO rozwija się Metodologia, fokus na jej nagłówek.
+  // „Więcej”: okienko się zamyka, w panelu „Skąd jest prąd?” rozwija się Metodologia, fokus na jej nagłówek.
   const wiecej = () => {
     okienka.zamknij();
-    document.getElementById('zakladka-ile').click();
-    const metodologia = document.querySelector('#karta-ile .karta__metodologia');
+    otworzPanel('skad');
+    const metodologia = document.querySelector('#panel-skad .karta__metodologia');
     metodologia.open = true;
     metodologia.querySelector('summary').focus();
   };
@@ -434,11 +364,8 @@ export function podlaczOkienkoPolski(okienka) {
 
 // rceGotowe: obietnica z obiektem rce.json albo null (src/main.js).
 export function uruchomKarte(rceGotowe) {
-  zakladki();
-  otwieraniePoZakladce();
-  pilnujWysokosci();
-  // Każda zakładka, która się nie mieści: zanikanie u dołu i „↓ więcej poniżej” (jak w okienku C).
-  for (const tresc of document.querySelectorAll('.karta__tresc')) wiecejPonizej(tresc);
+  otwieranieZKafelkow();
+  naZmianePanelu((pytanie) => pytanie === 'zmiany' && otworzKalendarz());
   // Cloudflare Pages na brakujący plik odpowiada stroną HTML (kod 200) – wtedy .json() rzuca błąd i mamy „brak danych”.
   const kartaGotowa = fetch(`${import.meta.env.BASE_URL}data/karta.json`, { cache: 'no-store' })
     .then((odp) => (odp.ok ? odp.json() : null))

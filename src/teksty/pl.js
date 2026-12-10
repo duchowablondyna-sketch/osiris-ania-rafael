@@ -279,6 +279,15 @@ export default {
   'linie.napiecie': (kv) => `linia najwyższego napięcia: ${kv} kV`,
   'okienko.zamknij': 'Zamknij okienko',
 
+  // ── D6.1: menu „4 pytania” i panel (src/panele.js; decyzje Ani 10.12.2026). Na ekranie pytania WIELKIMI LITERAMI (CSS). ──
+  'menu.aria': 'Pytania',
+  'menu.skad': 'Skąd jest prąd?',
+  'menu.cena': 'Ile kosztuje?',
+  'menu.siec': 'Gdzie się podłączyć?',
+  'menu.zmiany': 'Co się zmieni?',
+  'panel.zamknij': 'Zamknij panel',
+  'panel.wiatr_slonce': 'Wiatr i słońce teraz',
+
   // ── Karta Polski: nagłówek, zakładki, SKĄD ──
   'karta.tytul': 'Karta Polski',
   'karta.zakladka_skad': 'Skąd',
@@ -289,7 +298,7 @@ export default {
   'karta.prog_bloki_30': 'na mapie · bloki od 30 MW (GEM)',
   'karta.prog_bloki_20': 'na mapie · bloki od 20 MW (GEM)',
   'karta.prog_30': 'na mapie · od 30 MW (GEM)',
-  'karta.skad_uwaga': 'Rozmiar znaczka elektrowni = moc zainstalowana, nie bieżąca produkcja. Opis wszystkich znaczków: legenda po prawej.',
+  'karta.skad_uwaga': 'Rozmiar znaczka elektrowni = moc zainstalowana, nie bieżąca produkcja. Opis wszystkich znaczków: „Co oznaczają znaczki” wyżej.',
   'karta.klodka': 'Karta lokalizacji – wkrótce',
 
   // ── GDZIE: wolna moc dla odbiorców (PSE) ──
@@ -598,7 +607,7 @@ export default {
   'karta.niepewnosc':
     'PSE w raporcie podaje jedną moc dla wiatru (na lądzie i na morzu), słońca i innych OZE – bez podziału. Raport nie podaje też, czy i jak ta moc obejmuje panele na dachach. Wody tu nie wliczamy.',
   'karta.uwaga_bez_paska': 'Bez paska: woda, olej, odpady i „inne” – raport PSE nie podaje dla nich mocy, którą da się porównać z produkcją.',
-  'karta.uwaga_mapa': 'Mapa pokazuje tylko większe elektrownie, dlatego suma mocy na mapie (zakładka „Skąd”) jest mniejsza.',
+  'karta.uwaga_mapa': 'Mapa pokazuje tylko większe elektrownie, dlatego suma mocy na mapie („Skąd jest prąd?”) jest mniejsza.',
   'karta.raport_kse': 'PSE, Raport 2025 KSE, Tabela 1.1',
   'karta.cena_rce': 'Cena RCE',
   // Etap C2: jedno znaczenie w PL i EN (decyzja Ani 25.11.2026).
@@ -666,7 +675,7 @@ export default {
   'karta.kafel_udzial': 'z produkcji',
   'karta.kafel_rce': 'cena RCE',
   'karta.kafel_moce': (rok) => `wolna moc PSE (na ${rok})`,
-  'karta.kafel_aria': (co) => `${co} – otwiera Kartę Polski`,
+  'karta.kafel_aria': (co, pytanie) => `${co} – otwiera pytanie: ${pytanie}`,
   // Krótki wniosek pierwszego ekranu (czas przeszły, kwadrans z danych). K1 – z liczbami.
   // Wariant K2: sam wniosek, bez powtarzania liczb z nagłówka. „większość” przy ≥ 50%, „najwięcej” – gdy ta grupa ma najwięcej.
   'karta.wniosek_krotki': (okres, wiekszosc, k1) =>
@@ -697,7 +706,7 @@ export default {
   'okienko_polski.razem': '= razem',
   'okienko_polski.co2_tytul': 'Ślad CO<sub>2</sub> w cyklu życia',
   'okienko_polski.wiecej': 'Więcej',
-  'okienko_polski.wiecej_aria': 'Więcej – Metodologia w panelu Karty Polski',
+  'okienko_polski.wiecej_aria': 'Więcej – Metodologia w „Skąd jest prąd?”',
 
   // ── Metodologia (w panelu ILE I JAK CZYSTO) ──
   'met.tytul': 'Metodologia',
@@ -733,7 +742,7 @@ export default {
   'stopka.odtworzenie':
     'Odtworzenie doby: PSE S.A., raporty his-wlk-cal i rce-pln, doba <span id="odtw-zrodlo-doba">wczytywanie…</span>, przetworzone.',
   'stopka.kalkulator':
-    'Kalkulator kosztu energii (zakładka „Gdzie”): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">raport „Rynkowa cena energii elektrycznej”</a>, średnie godzinowe RCE z dób podanych przy wyniku, data pobrania – przy wyniku. Informacja została przetworzona w całości lub w części.',
+    'Kalkulator kosztu energii („Ile kosztuje?”): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">raport „Rynkowa cena energii elektrycznej”</a>, średnie godzinowe RCE z dób podanych przy wyniku, data pobrania – przy wyniku. Informacja została przetworzona w całości lub w części.',
   'stopka.prosumenci':
     'Moc paneli fotowoltaicznych prosumentów: Agencja Rynku Energii S.A., <a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">„Energetyka w liczbach”</a>, wykres „Prosumenci energii odnawialnej – moc zainstalowana”, stan na koniec września 2026, dane wstępne, odczyt 27.11.2026; Prezes URE, <a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">raport o mikroinstalacjach za 2025 r.</a> (art. 6a ustawy OZE, 25.03.2026), Tabela 3. Zaokrąglone do 1 MW.',
   'stopka.karta':
@@ -769,9 +778,9 @@ export default {
     'Miejsca stacji: OpenStreetMap (ODbL) – planowane stacje z OSM albo koła 20 km wokół miejscowości z opisu PSE (lokalizacja przybliżona, wybór SOURCE).',
   // F2.1: grupy stacji PGE w zakładce „Gdzie” (public/data/osd-pge.json, ZRODLA.md). Link do strony, nie do pliku z wersją.
   'stopka.osd_pge':
-    'Grupy stacji 110\u00a0kV z wolną mocą dla odbiorców (zakładka „Gdzie”): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">„Informacja o łącznej dostępnej mocy przyłączeniowej” – III kwartał 2026</a>, stan na 30.09.2026, plik pobrany 26.11.2026, przetworzone (odczyt tabeli mocy odbiorczej; mocy grup nie sumujemy). Wartości szacunkowe według PGE. SOURCE nie jest powiązany z PGE Dystrybucja S.A.',
+    'Grupy stacji 110\u00a0kV z wolną mocą dla odbiorców („Gdzie się podłączyć?”): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">„Informacja o łącznej dostępnej mocy przyłączeniowej” – III kwartał 2026</a>, stan na 30.09.2026, plik pobrany 26.11.2026, przetworzone (odczyt tabeli mocy odbiorczej; mocy grup nie sumujemy). Wartości szacunkowe według PGE. SOURCE nie jest powiązany z PGE Dystrybucja S.A.',
   'stopka.osd_energa':
-    'Grupy stacji 110\u00a0kV Energa-Operator z wolną mocą dla odbiorców (zakładka „Gdzie”): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">„Informacja o wartości łącznej dostępnej odbiorczej mocy przyłączeniowej” (napięcie wyższe niż 1\u00a0kV)</a>, stan na 31.08.2026, plik pobrany 26.11.2026, przetworzone (odczyt tabel 2.1 i 2.3; mocy grup nie sumujemy). Wartości szacunkowe według Energi. SOURCE nie jest powiązany z Energa-Operator S.A.',
+    'Grupy stacji 110\u00a0kV Energa-Operator z wolną mocą dla odbiorców („Gdzie się podłączyć?”): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">„Informacja o wartości łącznej dostępnej odbiorczej mocy przyłączeniowej” (napięcie wyższe niż 1\u00a0kV)</a>, stan na 31.08.2026, plik pobrany 26.11.2026, przetworzone (odczyt tabel 2.1 i 2.3; mocy grup nie sumujemy). Wartości szacunkowe według Energi. SOURCE nie jest powiązany z Energa-Operator S.A.',
   'stopka.linie':
     'Linie najwyższych napięć: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a> (podpis widoczny też stale na mapie, w prawym dolnym rogu).',
   'stopka.czcionki':
