@@ -212,6 +212,7 @@ export function tekstyKarty(karta, rce, teraz = Date.now()) {
     return {
       ok: false,
       plakietka: powod ? t('karta.plakietka_brak_powod', powodPlakietki(powod)) : t('karta.plakietka_brak'),
+      plakietkaRodzaj: 'brak', // D1: prawdziwy brak – zostaje pomarańczowy ⚠
       skrot: t('wspolne.brak_danych_pse'),
       cena: cenaMiksu(rce, null, teraz), // bez miksu nie ma kwadransu – „–”
       pobrano: null, // czas_pobrania przy braku danych to tylko czas nieudanej próby
@@ -223,11 +224,17 @@ export function tekstyKarty(karta, rce, teraz = Date.now()) {
   const stan = chwila(koniec, teraz);
   const stanZData = chwila(koniec, teraz, true);
 
+  // D1: rodzaj plakietki – „nie_najnowsze” (powód od PSE) i „stare” (ponad PROG_STARYCH_H h) dostają łagodniejszy znak.
   let plakietka = null;
+  let plakietkaRodzaj = null;
+  let plakietkaKrotka = null;
   if (typeof karta.plakietka === 'string' && karta.plakietka) {
     plakietka = t('karta.plakietka_nie_najnowsze', powodPlakietki(karta.plakietka), stanZData);
+    plakietkaRodzaj = 'nie_najnowsze';
   } else if (teraz - koniec > PROG_STARYCH_H * 3_600_000) {
     plakietka = t('karta.plakietka_stare', PROG_STARYCH_H, stanZData);
+    plakietkaRodzaj = 'stare';
+    plakietkaKrotka = t('karta.plakietka_stare_krotko', PROG_STARYCH_H, stanZData);
   }
 
   // Liczba-bohater: tego, czego więcej – węgla (razem) albo OZE; przy remisie węgiel (decyzja Ani 21.11.2026).
@@ -253,6 +260,8 @@ export function tekstyKarty(karta, rce, teraz = Date.now()) {
   return {
     ok: true,
     plakietka,
+    plakietkaRodzaj,
+    plakietkaKrotka,
     skrot: t('karta.skrot', `${bohater.procent} ${bohater.krotko}`, stan),
     // Etap C2 (P1): kawałki zwiniętej Karty i kafelków telefonu – te same liczby (jedna funkcja procent0).
     skrotCzesci: {

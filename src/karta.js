@@ -1,7 +1,7 @@
 // Karta Polski – panel B na /mapa/ (lewy dolny róg). Napisy liczy src/karta-teksty.js; tu tylko wstawiamy je na stronę,
 // obsługujemy zakładki i pilnujemy wysokości panelu. Dane: public/data/karta.json (scripts/karta/pobierz.mjs)
 // i rce.json (ten sam plik co w okienku PSE – przekazywany z src/main.js, bez drugiego pobrania).
-import { tekstyKarty, formatCzasu, CO2_SKALA_MAX } from './karta-teksty.js';
+import { tekstyKarty, formatCzasu, CO2_SKALA_MAX, PROG_STARYCH_H } from './karta-teksty.js';
 import { wiecejPonizej, wysokoscPrzycisku } from './wiecej-ponizej.js';
 import { TELEFON } from './zwijanie.js';
 import { t, liczba } from './jezyk.js';
@@ -94,20 +94,37 @@ const pokazTekst = (id, tekst) => {
   $(id).hidden = !tekst;
 };
 
+// D1 – łagodniejszy znak (decyzja Ani 10.12.2026, wariant Z2 – sam tekst, szaro, bez znaku): dane „nie najnowsze”
+// i „stare” (ponad PROG_STARYCH_H h). Prawdziwy brak danych o miksie zostaje z pomarańczowym ⚠.
+// Po „stan na …”: „ · ponad 6 h temu” (stare) albo „ · dane nie są najnowsze” (powód od PSE).
+function dopiszStare(el, k) {
+  if (!k.plakietka) return;
+  el.append(' · ', k.plakietkaRodzaj === 'stare' ? t('karta.skrot_godzin_temu', PROG_STARYCH_H) : t('karta.skrot_nie_najnowsze'));
+}
+// Plakietka (panel i okienko Polski): brak danych – ⚠ i pomarańcz jak dotąd; nie najnowsze / stare – sam szary tekst.
+function wypelnijPlakietke(p, znak, tekst, k) {
+  const lagodna = Boolean(k.plakietka) && k.plakietkaRodzaj !== 'brak';
+  p.classList.toggle('karta__plakietka--stare', lagodna);
+  znak.hidden = lagodna;
+  tekst.textContent = lagodna ? (k.plakietkaKrotka ?? k.plakietka) : (k.plakietka ?? '');
+}
+
 // Etap C2 (P1): zwinięta Karta (komputer) i kafelki 2×2 (telefon) – te same napisy z tekstyKarty(). Wolna moc – src/moce.js.
 function pokazSkrot(k) {
   const c = k.ok ? k.skrotCzesci : null;
-  const stan = c ? (k.plakietka ? t('karta.skrot_stare', c.stan) : c.stan) : null;
+  const stan = c ? c.stan : null;
   pokazTekst('skrot-produkcja', c ? c.produkcja : k.skrot);
   pokazTekst('skrot-bohater', c?.bohater);
   pokazTekst('skrot-drugi', c?.drugi);
   pokazTekst('skrot-rce', c?.rce);
   pokazTekst('skrot-stan', stan);
+  if (stan) dopiszStare($('skrot-stan'), k);
   pokazTekst('skrot-wniosek', k.wnioski?.krotki);
   $('kafel-bohater').textContent = k.ok ? k.kafle.bohater : '–';
   $('kafel-drugi').textContent = k.ok ? k.kafle.drugi : '–';
   $('kafel-rce').textContent = k.kafle?.rce ?? '–';
   $('kafel-stan').textContent = stan ?? k.skrot;
+  if (stan) dopiszStare($('kafel-stan'), k);
   pokazTekst('kafel-wniosek', k.wnioski?.krotki);
 }
 
@@ -158,9 +175,9 @@ function pokaz(karta, rce) {
   ostatnie = k;
 
   $('karta-plakietka').hidden = !k.plakietka;
-  $('karta-plakietka-tekst').textContent = k.plakietka ?? '';
+  wypelnijPlakietke($('karta-plakietka'), $('karta-plakietka-znak'), $('karta-plakietka-tekst'), k);
   pokazSkrot(k);
-  $('karta-skrot').classList.toggle('brak-danych', Boolean(k.plakietka));
+  $('karta-skrot').classList.toggle('brak-danych', k.plakietkaRodzaj === 'brak');
 
   ustaw('karta-cena', k.cena.wartosc, !k.cena.ok);
   $('karta-cena-kwh').textContent = k.cena.kwh ?? '';
@@ -344,9 +361,11 @@ function trescOkienka(k, wiecej) {
   el.append(element('strong', '', o.naglowek), element('div', 'okienko-polski__stan', o.stan));
   if (k.plakietka) {
     const p = element('p', 'karta__plakietka okienko-polski__plakietka');
-    const znak = element('span', '', '⚠');
+    const znak = element('span', 'karta__plakietka-znak', '⚠');
     znak.setAttribute('aria-hidden', 'true');
-    p.append(znak, ` ${k.plakietka}`);
+    const tekst = element('span');
+    p.append(znak, ' ', tekst);
+    wypelnijPlakietke(p, znak, tekst, k);
     el.append(p);
   }
 

@@ -341,7 +341,7 @@
 
         <!-- ILE I JAK CZYSTO (otwarta na starcie): liczba-bohater, pasek miksu, trzy liczby, źródło, Metodologia. -->
         <section class="karta__tresc" role="tabpanel" id="karta-ile" aria-labelledby="zakladka-ile" tabindex="0">
-          <p class="karta__plakietka" id="karta-plakietka" hidden><span aria-hidden="true">⚠</span> <span id="karta-plakietka-tekst"></span></p>
+          <p class="karta__plakietka" id="karta-plakietka" hidden><span class="karta__plakietka-znak" id="karta-plakietka-znak" aria-hidden="true">⚠</span> <span id="karta-plakietka-tekst"></span></p>
           <p class="karta__bohater"><button type="button" class="karta__procent liczby" id="karta-procent" aria-haspopup="dialog" disabled></button> <span id="karta-zdanie">{{wspolne.wczytywanie}}</span></p>
           <p class="karta__podpis" id="karta-podpis"></p>
           <!-- Pełniejszy wniosek (Etap C2): produkcja, udziały, wymiana planowa PSE, ślad CO₂ – z danych; bez danych ukryty. -->
@@ -427,6 +427,8 @@
       <!-- Bez napisu – strzałka „←” i ikona zaćmienia jak w logo (decyzja Ani 26.11.2026). Nazwę dla czytnika daje
            aria-label („SOURCE – strona tytułowa”); strzałka i ikona ukryte przed czytnikiem. Styl: src/style.css (.powrot). -->
       <a class="powrot" href="{{@adres:tytulowa}}" aria-label="{{mapa.powrot_aria}}"><span class="powrot__strzalka" aria-hidden="true">←</span><span class="o" aria-hidden="true"><span class="iskra"></span></span></a>
+      <!-- D1: komunikat, gdy plik warstwy mapy się nie wczyta (src/brak-danych.js). Nie znika sam; ✕ zamyka. -->
+      <div class="mapa-brak" id="mapa-brak" role="status" hidden><span class="mapa-brak__tekst" id="mapa-brak-tekst"></span><button type="button" class="mapa-brak__zamknij" id="mapa-brak-zamknij" aria-label="{{mapa.brak_zamknij}}">×</button></div>
     </main>
 
     <!-- Stopka zwinięta do jednej linijki (więcej miejsca na mapę); <details> działa z klawiatury (Tab, Enter, Spacja). -->

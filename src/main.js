@@ -5,6 +5,7 @@ import { formatMocy, zbierzElektrownie, podsumujLadowe, podsumujElektrownie, pod
 import { t, tn, liczba, zDanych, tekstPl, LOCALE, formatCzasu, formatDoby, formatMiesiaca } from './jezyk.js';
 import { dodajWarstweMocy } from './moce.js';
 import { utworzOkienka } from './okienko.js';
+import { utworzBrakDanych } from './brak-danych.js';
 import { uruchomKarte, podlaczOkienkoPolski } from './karta.js';
 import { wiecejPonizej, wysokoscPrzycisku } from './wiecej-ponizej.js';
 import { pamietajRozwiniecie, czytajRozwiniecie, zapiszRozwiniecie, TELEFON } from './zwijanie.js';
@@ -282,6 +283,9 @@ function lotDoPolski() {
   if (k) map.flyTo({ ...k, duration: 3500, essential: false });
 }
 
+// D1: komunikat na mapie i pola warstw bez danych (src/brak-danych.js).
+const brakDanych = utworzBrakDanych();
+
 const map = new maplibregl.Map({
   container: 'mapa',
   // Własny przycisk atrybucji (niżej): rozwinięty od razu, żeby „© OpenStreetMap contributors” był stale widoczny
@@ -463,6 +467,15 @@ function filtrElektrowni() {
   return ['in', ['get', 'rodzaj'], ['literal', [...widoczneElektrownie]]];
 }
 
+// D1: obrys Polski to źródło mapy bez osobnego pobrania – błąd wczytania pliku zgłasza MapLibre.
+// Linie, GEM i farmy morskie zgłasza już pobranie dla liczników (brakDanych.zglos) – bez drugiego wpisu w konsoli.
+// Własny nasłuch 'error' wyłącza domyślny wpis MapLibre w konsoli, więc pozostałe błędy wypisujemy jak dotąd.
+const ZRODLA_ZE_ZGLOSZENIEM = new Set(['linie-nn', 'zrodla-gem', 'farmy']);
+map.on('error', (e) => {
+  if (e.sourceId === 'polska') brakDanych.zglos('kontur');
+  else if (!ZRODLA_ZE_ZGLOSZENIEM.has(e.sourceId)) console.error(e.error ?? e);
+});
+
 map.on('load', () => {
   // Okienka wzoru C (src/okienko.js): pierwszeństwo ma obiekt narysowany najwyżej – stacje z wolną mocą (src/moce.js)
   // wygrywają z elektrowniami i farmami w tym samym miejscu, a kropki – z liniami.
@@ -554,6 +567,7 @@ map.on('load', () => {
     })
     .catch(() => {
       for (const w of ['ladowe', 'wegiel', 'gaz', 'woda', 'pompowa']) ustawLicznik(w, t('wspolne.brak_danych'), true);
+      brakDanych.zglos('ladowe', 'wegiel', 'gaz', 'woda', 'pompowa');
     });
   // Liczniki linii i farm morskich – z tych samych plików, które wczytuje mapa.
   fetch(`${import.meta.env.BASE_URL}data/linie-nn.geojson`)
@@ -562,7 +576,10 @@ map.on('load', () => {
       if (!geo?.features) throw new Error('brak pliku');
       ustawLicznik('linie', t('licznik.linie', tn('liczba.odcinek', geo.features.length), formatDoby(STAN_OSM)));
     })
-    .catch(() => ustawLicznik('linie', t('wspolne.brak_danych'), true));
+    .catch(() => {
+      ustawLicznik('linie', t('wspolne.brak_danych'), true);
+      brakDanych.zglos('linie');
+    });
   fetch(`${import.meta.env.BASE_URL}data/farmy-baltyk.geojson`)
     .then((odp) => (odp.ok ? odp.json() : null))
     .then((geo) => {
@@ -572,7 +589,10 @@ map.on('load', () => {
       const duplikaty = document.getElementById('morskie-duplikaty');
       if (duplikaty) duplikaty.textContent = m.duplikaty ? t('leg.morskie_duplikaty', tn('liczba.duplikat', m.duplikaty)) : '';
     })
-    .catch(() => ustawLicznik('morskie', t('wspolne.brak_danych'), true));
+    .catch(() => {
+      ustawLicznik('morskie', t('wspolne.brak_danych'), true);
+      brakDanych.zglos('morskie');
+    });
 
   okienka.dodaj({ id: 'elektrownie', warstwy: ['elektrownie'], tresc: (obiekty) => {
     const p = obiekty[0].properties;
@@ -779,7 +799,7 @@ map.on('load', () => {
   });
 
   // Wolna moc dla odbiorców (PSE): na samym wierzchu, bo to najważniejsza warstwa dla pytania „gdzie się podłączyć” (src/moce.js).
-  dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka });
+  dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zglosBrak: brakDanych.zglos });
 
   // Kursor „rączka” nad wszystkim, co da się kliknąć.
   for (const id of ['linie-nn-klik', ...KROPKI_I_ZNACZKI]) {
