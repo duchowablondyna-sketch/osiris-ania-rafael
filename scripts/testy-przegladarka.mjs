@@ -750,9 +750,13 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
 }
 
 // ── D3: okienko elektrowni z GEM (Bełchatów) – kliknięcie w znaczek na kadrze startowym (1440×900, bez ruchu) ──
-// Punkt Bełchatowa na ekranie zmierzony 10.12.2026 (kadr PL i EN różni się szerokością okienka PSE). Najpierw
-// kliknięcie w punkt; przy chybieniu szukanie najechaniem w promieniu 24 px. Gdy i to chybi – czytelny komunikat
-// (kadr startowy się zmienił → zmierzyć punkt na nowo).
+// Punkt Bełchatowa na ekranie zmierzony 10.12.2026 na Macu (kadr PL i EN różni się szerokością okienka PSE; na GitHubie –
+// Chrome na Ubuntu – kadr wychodzi trochę inny). Najpierw kliknięcie w punkt; przy chybieniu szukanie najechaniem
+// od środka na zewnątrz, w promieniu 80 px (decyzja Ani 10.12.2026). Trafienie liczy się tylko, gdy tytuł okienka
+// to „Belchatow power station” – inne obiekty po drodze są pomijane. Znaleziony punkt trafia do logu.
+// Gdy i to chybi – czytelny komunikat (kadr startowy się zmienił → zmierzyć punkt na nowo).
+const PROMIEN_SZUKANIA = 80;
+const KROK_SZUKANIA = 6;
 const OKIENKO_GEM_PUNKT = { '/mapa/': { x: 804, y: 525 }, '/en/map/': { x: 802, y: 509 } };
 const BELCHATOW = 'Belchatow power station';
 async function sprawdzOkienkoGem(przegladarka, sciezka) {
@@ -778,16 +782,25 @@ async function sprawdzOkienkoGem(przegladarka, sciezka) {
     await strona.mouse.click(start.x, start.y);
     await strona.waitForTimeout(300);
     if ((await tytul()) === BELCHATOW) punkt = start;
-    for (let dy = -24; !punkt && dy <= 24; dy += 4) {
-      for (let dx = -24; !punkt && dx <= 24; dx += 4) {
-        await strona.mouse.move(start.x + dx, start.y + dy);
-        await strona.waitForTimeout(40);
-        if ((await tytul()) === BELCHATOW) punkt = { x: start.x + dx, y: start.y + dy };
+    if (!punkt) {
+      // Kliknięcie mogło przypiąć inne okienko – Esc je zamyka, żeby najechanie pokazywało to, co pod kursorem.
+      await strona.keyboard.press('Escape');
+      // Kolejne „pierścienie” kwadratu wokół punktu: najpierw blisko, potem dalej.
+      for (let pierscien = 1; !punkt && pierscien * KROK_SZUKANIA <= PROMIEN_SZUKANIA; pierscien++) {
+        const d = pierscien * KROK_SZUKANIA;
+        for (let dy = -d; !punkt && dy <= d; dy += KROK_SZUKANIA) {
+          for (let dx = -d; !punkt && dx <= d; dx += KROK_SZUKANIA) {
+            if (Math.abs(dx) !== d && Math.abs(dy) !== d) continue;
+            await strona.mouse.move(start.x + dx, start.y + dy);
+            await strona.waitForTimeout(30);
+            if ((await tytul()) === BELCHATOW) punkt = { x: start.x + dx, y: start.y + dy };
+          }
+        }
       }
     }
     if (!punkt) {
-      bledy.push(`nie trafiono w elektrownię Bełchatów koło (${start.x}, ${start.y}) – kadr startowy się zmienił? zmierz punkt na nowo (OKIENKO_GEM_PUNKT)`);
-      return { bledy };
+      bledy.push(`nie trafiono w elektrownię Bełchatów w promieniu ${PROMIEN_SZUKANIA} px od (${start.x}, ${start.y}) – kadr startowy się zmienił? zmierz punkt na nowo (OKIENKO_GEM_PUNKT)`);
+      return { bledy, punkt: null };
     }
     if (punkt !== start) {
       await strona.mouse.click(punkt.x, punkt.y);
@@ -822,10 +835,10 @@ async function sprawdzOkienkoGem(przegladarka, sciezka) {
     }
     if (Math.round(o.szer) !== 320) bledy.push(`szerokość okienka ${Math.round(o.szer)} px (ma być 320)`);
     if (o.l < 0 || o.t < 0 || o.p > viewport.width || o.d > viewport.height) bledy.push('okienko wychodzi poza ekran');
+    return { bledy, punkt };
   } finally {
     await kontekst.close();
   }
-  return { bledy };
 }
 
 let przegladarka;
@@ -881,8 +894,9 @@ try {
     }
   }
   for (const sciezka of ['/mapa/', '/en/map/']) {
-    const { bledy } = await sprawdzOkienkoGem(przegladarka, sciezka);
-    console.log(`${bledy.length ? '✗' : '✓'} okienko  ${sciezka} 1440×900  (Bełchatów: właściciel, lata, GEM.wiki, 320 px)`);
+    const { bledy, punkt } = await sprawdzOkienkoGem(przegladarka, sciezka);
+    const gdzie = punkt ? `Bełchatów w (${punkt.x}, ${punkt.y})` : 'Bełchatów nieznaleziony';
+    console.log(`${bledy.length ? '✗' : '✓'} okienko  ${sciezka} 1440×900  (${gdzie}; właściciel, lata, GEM.wiki, 320 px)`);
     for (const b of bledy) console.log(`    ${b}`);
     if (bledy.length) czerwone++;
   }
