@@ -84,6 +84,7 @@ main {
 .karta,
 .menu-pytan,
 .panel,
+.karta-duza,
 .okienko {
   background: var(--szklo-tlo);
   border: 1px solid var(--szklo-ramka);
@@ -100,6 +101,7 @@ main {
   .karta,
   .menu-pytan,
   .panel,
+  .karta-duza,
   .okienko {
     background: rgba(11, 18, 32, 0.94);
   }
@@ -112,6 +114,7 @@ main {
   .karta,
   .menu-pytan,
   .panel,
+  .karta-duza,
   .okienko {
     background: rgb(11, 18, 32);
     -webkit-backdrop-filter: none;
@@ -1103,6 +1106,8 @@ main {
 
 .panel summary:focus-visible,
 .panel button:focus-visible,
+.karta-duza button:focus-visible,
+.karta-duza a:focus-visible,
 .karta__tresc:focus-visible,
 .panel input:focus-visible {
   outline: 2px solid var(--fokus);
@@ -3426,5 +3431,233 @@ button.panel-moce__nazwa:hover {
     background: rgb(11, 18, 32);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* ── D6.2 – duża karta do czytania (src/karta-duza.js; decyzje Ani 10.12.2026, wzór: makieta D6, wariant K1) ──
+   Komputer: na środku, ok. 80% szerokości i wysokości, przyciemnione tło (kliknięcie w nie zamyka kartę).
+   Warstwy: nad panelem (także panelem od dołu na telefonie, z-index 25), pod okienkiem C (30) – wyjaśnienia „?”
+   w karcie są na wierzchu. Wielkość tekstu (− / + co 10%, 50–400%, szczypanie): CSS zoom treści – nagłówek z
+   przyciskami nie rośnie; wykresy mają stałą największą szerokość ok. 760 px – nie rosną razem z tekstem. */
+.karta-duza-tlo {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  background: rgba(3, 5, 10, 0.55);
+}
+
+.karta-duza {
+  position: fixed;
+  inset: 10vh 10vw;
+  z-index: 27;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: clip; /* nie hidden: tego pojemnika nie da się przewinąć (fokus, scrollIntoView) – nagłówek zawsze stoi */
+  color: var(--tekst);
+  border-radius: 12px;
+  touch-action: pan-y; /* szczypanie w karcie obsługuje karta (stopień tekstu), nie przeglądarka */
+}
+
+.karta-duza[hidden],
+.karta-duza-tlo[hidden],
+.karta-duza__sekcja[hidden],
+.karta-duza [hidden] {
+  display: none;
+}
+
+.karta-duza__naglowek {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 16px 12px 28px;
+  border-bottom: 1px solid var(--szklo-ramka);
+}
+
+.karta-duza__tytul {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pytanie);
+}
+
+.karta-duza__przycisk {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  font: 600 0.9375rem var(--font-sans);
+  color: var(--tekst);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 8px;
+}
+
+.karta-duza__przycisk:hover:not(:disabled) {
+  border-color: var(--tekst-pomocniczy);
+}
+
+.karta-duza__przycisk:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.karta-duza__zamknij-tekst {
+  display: none;
+}
+
+.karta-duza__skala {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+/* Bieżący procent – stała szerokość (50% … 400%), cyfry równej szerokości: przyciski obok się nie przesuwają. */
+.karta-duza__procent {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+.karta-duza__naglowek .karta-duza__przycisk {
+  flex: 0 0 auto;
+}
+
+.karta-duza .karta-duza__tresc {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 12px 28px 28px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Wielkość tekstu – każdy blok treści osobno (nagłówek karty z − / + stoi w tej samej wielkości). */
+.karta-duza__tresc > * {
+  zoom: var(--skala-karty, 1);
+  max-width: 920px;
+}
+
+/* Przy dużym powiększeniu (do 400%, telefon) na wiersz zostaje kilkadziesiąt pikseli: wszystko się zawija – także
+   długie słowa, liczby i wiersze, które w panelu stoją w jednej linii. Nic nie przewija się w bok. */
+.karta-duza__tresc {
+  overflow-wrap: anywhere;
+}
+
+.karta-duza__tresc :is(p, li, span, dd, dt, strong, a, h3, label) {
+  white-space: normal;
+}
+
+.karta-duza__tresc :is(li, div, dl, ul) {
+  min-width: 0;
+}
+
+.karta-duza .legenda__skala {
+  flex-wrap: wrap;
+}
+
+/* W karcie czytamy: drobne napisy z panelu dostają zwykłą wielkość tekstu karty. */
+.karta-duza :is(.karta__moce, .znaczki, .karta__metodologia, .karta__moce-uwagi, .legenda__uwaga, .karta__podpis, .zrodlo) {
+  font-size: inherit;
+}
+
+.karta-duza .karta__metodologia ul,
+.karta-duza .karta__moce-uwagi {
+  padding-left: 20px;
+}
+
+.karta-duza li + li {
+  margin-top: 6px;
+}
+
+.karta-duza__podtytul {
+  margin: 24px 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tekst-pomocniczy);
+}
+
+.karta-duza__sekcja > :first-child > .karta-duza__podtytul:first-child,
+.karta-duza__sekcja > .karta-duza__podtytul:first-child {
+  margin-top: 8px;
+}
+
+.karta-duza__zrodla {
+  margin-top: 28px;
+  padding-top: 4px;
+  font-size: 0.875rem;
+  color: var(--tekst-pomocniczy);
+  border-top: 1px solid var(--szklo-ramka);
+}
+
+.karta-duza__zrodla p {
+  margin: 8px 0 0;
+}
+
+.karta-duza__zrodla a {
+  color: var(--tekst);
+}
+
+/* Wykresy (D6.2b): pełna szerokość, ale nie więcej niż ok. 760 px widocznej szerokości przy każdym stopniu tekstu. */
+.karta-duza :is(#wiatr-wykres, #rce-wykres) svg {
+  width: 100%;
+  max-width: calc(760px / var(--skala-karty, 1));
+  height: auto;
+}
+
+/* Przycisk „Skąd to wiemy ▸” w panelu – złota strzałka jak inne rozwijane nagłówki. */
+.panel__wiemy {
+  padding: 0;
+  font: inherit;
+  color: var(--tekst);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline dotted var(--zloto);
+  text-underline-offset: 3px;
+}
+
+.panel__wiemy-wiersz {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  /* Telefon: pełny ekran, „Zamknij” słowem u góry. */
+  .karta-duza {
+    inset: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .karta-duza__naglowek {
+    padding: 8px 12px 8px 16px;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+
+  .karta-duza__zamknij-x {
+    display: none;
+  }
+
+  .karta-duza__zamknij-tekst {
+    display: inline;
+  }
+
+  .karta-duza .karta-duza__tresc {
+    padding: 8px 16px 24px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+
+  .panel__wiemy {
+    min-height: 44px;
   }
 }

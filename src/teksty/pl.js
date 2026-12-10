@@ -287,6 +287,18 @@ export default {
   'menu.zmiany': 'Co się zmieni?',
   'panel.zamknij': 'Zamknij panel',
   'panel.wiatr_slonce': 'Wiatr i słońce teraz',
+  'panel.wiemy': 'Skąd to wiemy ▸',
+  // D6.2 – duża karta do czytania (src/karta-duza.js).
+  'karta_duza.zamknij': 'Zamknij',
+  'karta_duza.mniej': 'Pomniejsz tekst',
+  'karta_duza.wiecej': 'Powiększ tekst',
+  'karta_duza.skala': (p) => `tekst w karcie: ${p}%`,
+  'karta_duza.skala_aria': 'Wielkość tekstu w karcie',
+  'karta_duza.reset': 'Przywróć zwykły rozmiar',
+  'karta_duza.zrodla': 'Źródła',
+  'karta_duza.tytul.skad': 'Skąd jest prąd? · Skąd to wiemy',
+  'karta_duza.tytul.cena': 'Ile kosztuje? · Skąd to wiemy',
+  'karta_duza.metoda_rce': 'Jak liczymy średnie ceny',
 
   // ── Karta Polski: nagłówek, zakładki, SKĄD ──
   'karta.tytul': 'Karta Polski',
@@ -706,7 +718,7 @@ export default {
   'okienko_polski.razem': '= razem',
   'okienko_polski.co2_tytul': 'Ślad CO<sub>2</sub> w cyklu życia',
   'okienko_polski.wiecej': 'Więcej',
-  'okienko_polski.wiecej_aria': 'Więcej – Metodologia w „Skąd jest prąd?”',
+  'okienko_polski.wiecej_aria': 'Więcej – „Skąd to wiemy” (metodologia)',
 
   // ── Metodologia (w panelu ILE I JAK CZYSTO) ──
   'met.tytul': 'Metodologia',

@@ -21,6 +21,21 @@ const BLEDY_MW = {
 const dobaPobrania = (iso) =>
   formatDoby(new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' }));
 
+// Plik cen pobierany raz na wizytę – wspólny dla kalkulatora i karty „Ile kosztuje? · Skąd to wiemy” (D6.2, meta.metoda).
+let historiaRce = null;
+export function wczytajHistorieRce() {
+  historiaRce ??= fetch(`${import.meta.env.BASE_URL}data/rce-historia.json`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .then((h) => {
+      if (!h?.doby || !h?.meta) throw new Error('rce-historia.json bez doby/meta');
+      return h;
+    });
+  return historiaRce;
+}
+
 export function kalkulatorRce() {
   const el = (id) => document.getElementById(id);
   if (!el('kalkulator')) return;
@@ -45,13 +60,8 @@ export function kalkulatorRce() {
   };
 
   function wczytaj() {
-    wczytywanie ??= fetch(`${import.meta.env.BASE_URL}data/rce-historia.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
+    wczytywanie ??= wczytajHistorieRce()
       .then((h) => {
-        if (!h?.doby || !h?.meta) throw new Error('rce-historia.json bez doby/meta');
         historia = h;
       })
       .catch((e) => {

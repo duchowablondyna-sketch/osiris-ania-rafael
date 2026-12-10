@@ -303,6 +303,18 @@ export default {
   'menu.zmiany': "What's changing?",
   'panel.zamknij': 'Close panel',
   'panel.wiatr_slonce': 'Wind and solar now',
+  'panel.wiemy': 'How we know ▸',
+  // D6.2 – large reading card (src/karta-duza.js).
+  'karta_duza.zamknij': 'Close',
+  'karta_duza.mniej': 'Smaller text',
+  'karta_duza.wiecej': 'Larger text',
+  'karta_duza.skala': (p) => `text in the card: ${p}%`,
+  'karta_duza.skala_aria': 'Text size in the card',
+  'karta_duza.reset': 'Reset text size',
+  'karta_duza.zrodla': 'Sources',
+  'karta_duza.tytul.skad': 'Where does power come from? · How we know',
+  'karta_duza.tytul.cena': 'What does it cost? · How we know',
+  'karta_duza.metoda_rce': 'How average prices are calculated',
 
   // ── Poland at a glance: nagłówek, zakładki, WHERE FROM ──
   'karta.tytul': 'Poland at a glance',
@@ -668,7 +680,7 @@ export default {
   'okienko_polski.razem': '= total',
   'okienko_polski.co2_tytul': 'Life-cycle carbon footprint',
   'okienko_polski.wiecej': 'More',
-  'okienko_polski.wiecej_aria': 'More – Methodology under “Where does power come from?”',
+  'okienko_polski.wiecej_aria': 'More – “How we know” (methodology)',
 
   // ── Methodology ──
   'met.tytul': 'Methodology',
