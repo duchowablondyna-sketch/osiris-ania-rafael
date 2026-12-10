@@ -438,7 +438,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Atrybucja (zalecana przez GEM, dosłownie):** „Global Energy Monitor, Global Integrated Power Tracker, September 2026 release.”
 - **Licencja:** CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (wg arkusza About). Zmodyfikowane: wyciąg.
 - **Dane wiatrowe są starsze niż wydanie:** według arkusza About wydanie z września 2026 zawiera dane wiatrowe z **Global Wind Power Tracker z lutego 2026** („The second update in February 2026 incorporated the latest release of the Global Solar Plant Tracker and Global Wind Plant Tracker”).
-- **Surowy plik nie jest w repo** (`.gitignore`: `*.xlsx`, `Global Integrated Power*`). Wyciąg robi jednorazowo `scripts/wyciag-gem.py` (Python bez dodatkowych pakietów), wynik: `public/data/zrodla-gem.geojson` – 699 punktów (jeden punkt = jedna faza/blok), pola: typ, technologia, nazwa, faza, moc, status, rok uruchomienia, dokładność lokalizacji, identyfikatory GEM, link GEM.wiki.
+- **Surowy plik nie jest w repo** (`.gitignore`: `*.xlsx`, `Global Integrated Power*`). Wyciąg robi jednorazowo `scripts/wyciag-gem.py` (Python bez dodatkowych pakietów), wynik: `public/data/zrodla-gem.geojson` – 699 punktów (jeden punkt = jedna faza/blok), pola: typ, technologia, nazwa, faza, moc, status, rok uruchomienia, dokładność lokalizacji, identyfikatory GEM, link GEM.wiki, właściciel (od 10.12.2026).
 - **Wykluczenia:**
   - fotowoltaika (typ „utility-scale solar”, 4778 wierszy dla Polski) – cała;
   - wiersze z oznaczeniem TransitionZero („TZ:” w kolumnie „Other IDs (unit/phase)”; arkusz About nazywa je „TZ ID”) – wg About pochodzą z TransitionZero Solar Asset Mapper na licencji **CC BY-NC 4.0**. Dla Polski: 2 wiersze, oba fotowoltaika. Skrypt wyklucza je dla każdego typu i wypisuje ich liczbę.
@@ -447,8 +447,17 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Dokładność lokalizacji:** wg About „approximate” = najbliższa miejscowość lub inne informacje, „exact” = widoczne na mapie lub podane w źródłach. Działające lądowe: 129 exact, 131 approximate – informacja w okienku farmy.
 - **Sprawdzian prawdy (moc działających farm lądowych):** wyciąg: **8 962,5 MW** (260 wierszy). Porównanie z mocą zainstalowaną wg PSE: liczba **11,16 GW (czerwiec 2026) – do potwierdzenia**: nie znaleziono oficjalnego dokumentu PSE z tą wartością (20.11.2026 sprawdzone: strony raportów miesięcznych KSE i „Informacje o zasobach wytwórczych KSE” na pse.pl nie pokazują plików za 2026). Źródło wtórne (gramwzielone.pl, wyniki wyszukiwania, nieprzeczytane w całości) cytuje PSE: 11 191 MW na 1.06.2026 – też do potwierdzenia. Liczba PSE **nie trafia na stronę**, dopóki nie będzie oficjalnego źródła.
   - Możliwe przyczyny różnicy (ok. 2,2 GW, niezmierzone): próg 10 MW w GEM (mniejsze farmy i pojedyncze turbiny poza danymi); dane wiatrowe GEM z lutego 2026, a stan PSE z czerwca 2026 (farmy oddane w tym czasie mogą być w GEM jako „construction” albo nie być wcale).
-- **Data sprawdzenia:** 20.11.2026
-- **Poziom weryfikacji:** 1 (arkusz About przeczytany w całości; wyciąg sprawdzony liczbowo: 8 962,5 MW działających farm lądowych zgodne z analizą pliku źródłowego)
+- **Właściciel (pole `wlasciciel`, od 10.12.2026 – etap D2, decyzje Ani 10.12.2026):**
+  - kolumna „Owner(s)” arkusza „Power facilities”, **stan według wydania GEM z września 2026** (może być nieaktualny); zapis dosłownie jak w GEM, bez tłumaczenia i bez poprawiania, z udziałami w nawiasach, kilku właścicieli rozdzielonych „; ”;
+  - definicja z arkusza About (dosłownie): „The company that directly owns the project (as in, the lowest-level identified owner in the chain of ownership) If percent ownership is known format is CompanyA [X%]; CompanyB [Y%]”. Kolumn „Parent(s)” i „Operator(s)” nie bierzemy;
+  - licencja: ta sama co cały arkusz – **CC BY 4.0** wg About (kolumna nie ma osobnej licencji); wiersze TransitionZero (CC BY-NC 4.0) są wykluczone w całości, więc nie ma od nich żadnego właściciela;
+  - prywatność: wpis zastępczy „unknown” i **spółka cywilna** („s.c.”/„SC”) – pomijane jak osoba prywatna (puste pole albo tylko pozostali współwłaściciele; 10.12.2026: po 2 takie części, w 4 farmach lądowych z kilkoma właścicielami – tam udziały pozostałych nie sumują się do 100%). Nazwy bez formy spółki sprawdzone ręcznie 10.12.2026 (14 – firmy, fundusze, konsorcja; osób prywatnych 0) – lista w `scripts/wyciag-gem.py` (`SPRAWDZONE_BEZ_FORMY`); nowa taka nazwa zatrzymuje wyciąg przed zapisem pliku;
+  - liczby (10.12.2026): właściciel w 653 z 699 punktów; działające elektrownie (węgiel, gaz i olej, woda, szczytowo-pompowe): 166 z 167; działające farmy lądowe: 235 z 260; farmy lądowe w budowie: 7 z 7;
+  - kontrola ponownego wyciągu: 699 punktów, metadane i wszystkie dotychczasowe pola identyczne ze starym plikiem (0 różnic), nowe tylko `wlasciciel`; plik 297 283 → 328 126 B (+10,4%), po kompresji gzip +4,1 KB;
+  - test: `scripts/testy-gem.mjs` (w `npm run sprawdz`); na stronie pole jeszcze nie jest pokazywane (okienko elektrowni – etap D3).
+  - zadanie dla D3 (decyzja Ani 10.12.2026): gdy udziały właścicieli sumują się do mniej niż 100% (np. 4 farmy lądowe po pominięciu „unknown” i spółki cywilnej), okienko pokazuje dopisek „pozostałe udziały – brak danych”.
+- **Data sprawdzenia:** 20.11.2026; pole właściciela: 10.12.2026
+- **Poziom weryfikacji:** 1 (arkusz About przeczytany w całości; wyciąg sprawdzony liczbowo: 8 962,5 MW działających farm lądowych zgodne z analizą pliku źródłowego); pole właściciela – także 1 (ten sam plik, decyzja Ani 10.12.2026)
 
 ### Elektrownie działające: węgiel, gaz i olej, woda (od 20.11.2026)
 
