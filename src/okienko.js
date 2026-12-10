@@ -13,7 +13,7 @@ import { wiecejPonizej } from './wiecej-ponizej.js';
 
 // Panele, których okienko w miarę możliwości nie zasłania (zasłania tylko, gdy nie ma innego miejsca).
 // D1: także komunikat o braku danych na mapie (osobny napis – sama nazwa klasy).
-const PANELE = ['.wskaznik, .legenda, .karta, .przelacznik, .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right, .powrot, .stopka', '.mapa-brak'].join(', ');
+const PANELE = ['.menu-pytan, .panel, .przelacznik, .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right, .powrot, .stopka', '.mapa-brak'].join(', ');
 const OPOZNIENIE_UKRYCIA_MS = 300;
 
 export function utworzOkienka(map) {

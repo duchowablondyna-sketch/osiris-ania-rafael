@@ -295,6 +295,15 @@ export default {
   'linie.napiecie': (kv) => `extra-high-voltage line: ${kv} kV`,
   'okienko.zamknij': 'Close',
 
+  // ── D6.1: „4 questions” menu and panel (src/panele.js). Questions shown in CAPITALS on screen (CSS). ──
+  'menu.aria': 'Questions',
+  'menu.skad': 'Where does power come from?',
+  'menu.cena': 'What does it cost?',
+  'menu.siec': 'Where can I connect?',
+  'menu.zmiany': "What's changing?",
+  'panel.zamknij': 'Close panel',
+  'panel.wiatr_slonce': 'Wind and solar now',
+
   // ── Poland at a glance: nagłówek, zakładki, WHERE FROM ──
   'karta.tytul': 'Poland at a glance',
   'karta.zakladka_skad': 'Where from',
@@ -305,7 +314,7 @@ export default {
   'karta.prog_bloki_30': 'on the map · units of 30 MW and above (GEM)',
   'karta.prog_bloki_20': 'on the map · units of 20 MW and above (GEM)',
   'karta.prog_30': 'on the map · 30 MW and above (GEM)',
-  'karta.skad_uwaga': 'Marker size = installed capacity, not current generation. All markers are explained in the legend on the right.',
+  'karta.skad_uwaga': 'Marker size = installed capacity, not current generation. All markers are explained under “What the markers mean” above.',
   'karta.klodka': 'Site card – coming soon',
 
   // ── WHERE TO CONNECT ──
@@ -578,7 +587,7 @@ export default {
   'karta.niepewnosc':
     "In its report PSE gives a single capacity for wind (onshore and offshore), solar and other renewables – with no breakdown. The report also does not say whether or how this capacity includes rooftop panels. Hydro is not included here.",
   'karta.uwaga_bez_paska': 'No bar: hydro, oil, waste and “other” – the PSE report gives no capacity for them that can be compared with generation.',
-  'karta.uwaga_mapa': 'The map shows only larger power plants, so the capacity total on the map (“Where from” tab) is smaller.',
+  'karta.uwaga_mapa': 'The map shows only larger power plants, so the capacity total on the map (“Where does power come from?”) is smaller.',
   'karta.raport_kse': 'PSE, KSE Report 2025 (Polish power system), Table 1.1',
   'karta.cena_rce': 'RCE price',
   'karta.slad_co2': 'Life-cycle carbon footprint',
@@ -635,7 +644,7 @@ export default {
   'karta.kafel_udzial': 'of generation',
   'karta.kafel_rce': 'RCE price',
   'karta.kafel_moce': (rok) => `PSE available capacity (for ${rok})`,
-  'karta.kafel_aria': (co) => `${co} – opens Poland at a glance`,
+  'karta.kafel_aria': (co, pytanie) => `${co} – opens: ${pytanie}`,
   'karta.wniosek_krotki': (okres, wiekszosc, k1) =>
     wiekszosc ? `In the quarter-hour ${okres}, most of the electricity generated in Poland came ${k1}.` : `In the quarter-hour ${okres}, the largest share of the electricity generated in Poland came ${k1}.`,
   'karta.wn_produkcja': (okres, gw) => `In the quarter-hour ${okres} Poland generated ${gw} GW`,
@@ -659,7 +668,7 @@ export default {
   'okienko_polski.razem': '= total',
   'okienko_polski.co2_tytul': 'Life-cycle carbon footprint',
   'okienko_polski.wiecej': 'More',
-  'okienko_polski.wiecej_aria': 'More – Methodology in the Poland at a glance panel',
+  'okienko_polski.wiecej_aria': 'More – Methodology under “Where does power come from?”',
 
   // ── Methodology ──
   'met.tytul': 'Methodology',
@@ -696,7 +705,7 @@ export default {
   'stopka.odtworzenie':
     'Day replay: PSE S.A., reports his-wlk-cal and rce-pln, day <span id="odtw-zrodlo-doba">loading…</span>, processed.',
   'stopka.kalkulator':
-    'Energy cost calculator (“Where to connect” tab): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">report “Rynkowa cena energii elektrycznej”</a> (market price of electricity), hourly RCE averages for the days shown with the result, retrieval date – with the result. <span lang="pl">Informacja została przetworzona w całości lub w części.</span> (The information has been processed in whole or in part.)',
+    'Energy cost calculator (“What does it cost?”): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">report “Rynkowa cena energii elektrycznej”</a> (market price of electricity), hourly RCE averages for the days shown with the result, retrieval date – with the result. <span lang="pl">Informacja została przetworzona w całości lub w części.</span> (The information has been processed in whole or in part.)',
   'stopka.prosumenci':
     'Installed capacity of prosumer photovoltaic panels: Agencja Rynku Energii S.A. (ARE, Energy Market Agency), <a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">“Energetyka w liczbach”</a> (energy in numbers), chart “Prosumenci energii odnawialnej” (renewable energy prosumers), installed capacity, end of September 2026, preliminary data, read 27 Nov 2026; President of URE (Energy Regulatory Office), <a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">report on micro-installations for 2025</a> (Art. 6a of the Renewable Energy Sources Act, 25 Mar 2026), Table 3. Rounded to 1 MW.',
   'stopka.karta':
@@ -731,9 +740,9 @@ export default {
   'stopka.miejsca':
     'Substation locations: OpenStreetMap (OSM), ODbL – planned substations from OSM, or 20 km circles around the town named by PSE (approximate location, chosen by SOURCE).',
   'stopka.osd_pge':
-    'Groups of 110\u00a0kV substations with available capacity for consumers (“Where to connect” tab): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">information on total available connection capacity – Q3 2026 (in Polish)</a>, as of 30 Sept 2026, file retrieved 26 Nov 2026, processed (reading of the consumer capacity table; we do not add up group capacities). Estimates according to PGE. SOURCE is not affiliated with PGE Dystrybucja S.A.',
+    'Groups of 110\u00a0kV substations with available capacity for consumers (“Where can I connect?”): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">information on total available connection capacity – Q3 2026 (in Polish)</a>, as of 30 Sept 2026, file retrieved 26 Nov 2026, processed (reading of the consumer capacity table; we do not add up group capacities). Estimates according to PGE. SOURCE is not affiliated with PGE Dystrybucja S.A.',
   'stopka.osd_energa':
-    'Groups of 110\u00a0kV Energa-Operator substations with available capacity for consumers (“Where to connect” tab): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">information on total available connection capacity for consumers (voltage above 1\u00a0kV, in Polish)</a>, as of 31 Aug 2026, file retrieved 26 Nov 2026, processed (reading of tables 2.1 and 2.3; we do not add up group capacities). Estimates according to Energa. SOURCE is not affiliated with Energa-Operator S.A.',
+    'Groups of 110\u00a0kV Energa-Operator substations with available capacity for consumers (“Where can I connect?”): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">information on total available connection capacity for consumers (voltage above 1\u00a0kV, in Polish)</a>, as of 31 Aug 2026, file retrieved 26 Nov 2026, processed (reading of tables 2.1 and 2.3; we do not add up group capacities). Estimates according to Energa. SOURCE is not affiliated with Energa-Operator S.A.',
   'stopka.linie':
     'Extra-high-voltage lines: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a> (this credit is also always visible on the map, bottom right).',
   'stopka.czcionki':

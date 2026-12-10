@@ -527,12 +527,9 @@ test('C2 (odbiór): zdanie-wniosek PL „w większości z węgla (X%), a Y% z OZ
   ustawJezyk('pl');
 });
 
-test('C2 (odbiór): linijka 1 nagłówka – „72% z węgla · OZE 13% · produkcja 20,8 GW” (kolejność w mapa/index.html, liczby z danych)', () => {
-  const html = readFileSync(new URL('../../mapa/index.html', import.meta.url), 'utf-8');
-  const linia = html.match(/<span class="karta__skrot-linia" data-zakladka="ile">([\s\S]*?)<\/span>\s*<span class="karta__skrot-linia" id="skrot-rce"/)[1];
-  assert.deepEqual([...linia.matchAll(/id="(skrot-[a-z]+)"/g)].map((m) => m[1]), ['skrot-bohater', 'skrot-drugi', 'skrot-produkcja']);
-  // Kolejne linijki: RCE (Ile), wolna moc (Gdzie), stan – każda osobno; „·” tylko między kawałkami pierwszej linijki.
-  assert.match(html, /id="skrot-rce" data-zakladka="ile"[\s\S]*id="skrot-moce" data-zakladka="gdzie"[\s\S]*class="karta__skrot-linia karta__skrot-stan" id="skrot-stan"/);
+// D6.1a: zwinięta linijka Karty Polski zniknęła z mapy (decyzja D0) – test sprawdza już tylko liczby z danych
+// (skrotCzesci); kolejność w HTML – bez sprawdzania. Teksty skrotCzesci do przejrzenia w D6.1b.
+test('C2 (odbiór): kawałki „72% z węgla · OZE 13% · produkcja 20,8 GW” – liczby z danych', () => {
   const k = karta();
   const oczekiwane = {
     pl: [`${procent0(k.wegiel_udzial)} z węgla`, `OZE ${procent0(k.oze_udzial)}`, `produkcja ${(k.produkcja_mw / 1000).toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} GW`],

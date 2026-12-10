@@ -23,8 +23,11 @@ const PORT = 4173;
 const BAZA = `http://127.0.0.1:${PORT}`;
 const STRONY = ['/', '/mapa/', '/en/', '/en/map/', '/o-nas/', '/en/about/'];
 const MAPY = new Set(['/mapa/', '/en/map/']);
-// Mapa: płótno MapLibre i nagłówki okien (na telefonie to przyciski przy lewej krawędzi).
-const NA_MAPIE = ['canvas.maplibregl-canvas', '#okienko-pse > summary', '.legenda > summary', '#karta > summary'];
+// Mapa: płótno MapLibre i 4 pytania menu (D6.1; na telefonie – przyciski przy lewej krawędzi).
+const PYTANIA = ['skad', 'cena', 'siec', 'zmiany'];
+const NA_MAPIE = ['canvas.maplibregl-canvas', ...PYTANIA.map((p) => `.menu-pytan [data-pytanie="${p}"]`)];
+// Otwiera panel pytania (D6.1) – zamiast dawnego „Karta Polski” + zakładka.
+const otworzPytanie = (strona, pytanie) => strona.locator(`.menu-pytan [data-pytanie="${pytanie}"]`).click();
 // Prawa autorskie (25.11.2026) muszą być widoczne: „O nas” – na dole; inne strony – w wierszu stopki (komputer)
 // albo na górze rozwiniętej sekcji „Źródła i licencje” (telefon).
 const O_NAS = new Set(['/o-nas/', '/en/about/']);
@@ -87,14 +90,13 @@ async function uruchomSerwer() {
   throw new Error('vite preview nie odpowiada po 15 s');
 }
 
-// E1 „Planuję inwestycję” (26.11.2026): zakładka „Gdzie”, pole „Ile MW potrzebujesz?” filtruje listę stacji.
+// E1 „Planuję inwestycję” (26.11.2026): pytanie „Gdzie się podłączyć?”, pole „Ile MW potrzebujesz?” filtruje listę stacji.
 // Dane mocy i planu są w repo (public/data), więc działa także „bez PSE”. Sprawdza po kodach stacji – niezależnie od języka.
 async function sprawdzWyszukiwarke(strona, widok) {
   const bledy = [];
   const widoczne = () =>
     strona.evaluate(() => [...document.querySelectorAll('#moce-lista-1 li, #moce-lista-2 li')].filter((l) => !l.hidden).map((l) => l.dataset.kod));
-  await strona.locator('#karta > summary').click();
-  await strona.locator('#zakladka-gdzie').click();
+  await otworzPytanie(strona, 'siec');
   const pole = strona.locator('#szukaj-mw-pole');
   await pole.waitFor({ state: 'attached', timeout: 15_000 });
   await strona.locator('#szukaj-mw').waitFor({ state: 'visible', timeout: 15_000 });
@@ -408,15 +410,14 @@ async function sprawdzKalkulator(przegladarka, sciezka, viewport, { brakPliku = 
     await strona.goto(BAZA + sciezka, { waitUntil: 'load', timeout: 30_000 });
     await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     if (zapytan) bledy.push(`plik cen pobrany przy wejściu na stronę (${zapytan}×)`);
-    await strona.locator('#karta > summary').click();
-    await strona.locator('#zakladka-gdzie').click();
+    await otworzPytanie(strona, 'cena'); // D6.1: kalkulator w „Ile kosztuje?”
     // Zawsze otwarta: nagłówek i pole MW widoczne bez klikania, bez <details>/<summary> i aria-expanded.
     await strona.locator('#kalkulator-mw').waitFor({ state: 'visible', timeout: 15_000 });
     if (!(await strona.locator('#kalkulator-tytul').isVisible())) bledy.push('nie widać nagłówka kalkulatora');
     if (await strona.locator('#kalkulator details, #kalkulator summary, #kalkulator [aria-expanded]').count())
       bledy.push('kalkulator ma element zwijany (details/summary/aria-expanded)');
     await strona.waitForTimeout(500);
-    if (zapytan) bledy.push(`plik cen pobrany po otwarciu zakładki, przed użyciem (${zapytan}×)`);
+    if (zapytan) bledy.push(`plik cen pobrany po otwarciu panelu, przed użyciem (${zapytan}×)`);
     const status = strona.locator('#kalkulator-status');
     if (await strona.locator('#kalkulator-wynik').isVisible()) bledy.push('przed wpisaniem MW widać wynik');
     if (await strona.locator('.kalkulator__objasnienie').isVisible()) bledy.push('przed wpisaniem MW widać zastrzeżenia');
@@ -528,15 +529,22 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
     await strona.locator('canvas.maplibregl-canvas').waitFor({ state: 'visible', timeout: 15_000 });
     await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     if (zapytan) bledy.push(`kalendarz.json pobrany przy wejściu na mapę (${zapytan}×)`);
-    await strona.locator('#karta > summary').click();
+    await otworzPytanie(strona, 'skad');
     await strona.waitForTimeout(300);
-    if (zapytan) bledy.push(`kalendarz.json pobrany po rozwinięciu Karty, przed otwarciem zakładki (${zapytan}×)`);
-    await strona.locator('#zakladka-zmiany').click();
+    if (zapytan) bledy.push(`kalendarz.json pobrany po otwarciu innego pytania, przed „Co się zmieni?” (${zapytan}×)`);
+    // Na małym telefonie (360, 375) panel od dołu zasłania ostatnie pytanie – najpierw ✕/▾ (jeden panel naraz).
+    if (telefon) await strona.locator('#panel-zamknij').click();
+    await otworzPytanie(strona, 'zmiany');
     await strona.locator('#karta-kalendarz .kal-wpis').first().waitFor({ state: 'attached', timeout: 15_000 });
-    if (zapytan !== 1) bledy.push(`kalendarz.json pobrany ${zapytan}× po otwarciu zakładki (ma być 1×)`);
+    // Drugie otwarcie (zamknij i otwórz) – plik nadal tylko raz. Zamknięcie przyciskiem ✕/▾: na małym telefonie
+    // panel od dołu zasłania ostatnie pytanie menu.
+    await strona.locator('#panel-zamknij').click();
+    await otworzPytanie(strona, 'zmiany');
+    await strona.waitForTimeout(300);
+    if (zapytan !== 1) bledy.push(`kalendarz.json pobrany ${zapytan}× po otwarciu „Co się zmieni?” (ma być 1×)`);
     const stan = await strona.evaluate(() => {
       const k = document.getElementById('karta-kalendarz');
-      const tresc = document.getElementById('karta-zmiany');
+      const tresc = document.getElementById('panel-tresc'); // D6.1: przewijana treść panelu
       const ramka = k.querySelector('.kal-ramka');
       const rT = tresc.getBoundingClientRect();
       const rR = ramka?.getBoundingClientRect();
@@ -559,7 +567,7 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
     });
     if (stan.wpisy !== 11) bledy.push(`wpisów: ${stan.wpisy} (ma być 11)`);
     if (stan.kolejnosc[0] !== 'kal-wstep' || stan.kolejnosc[1] !== 'kal-ramka') bledy.push(`kolejność na górze: ${stan.kolejnosc.join(', ')}`);
-    if (!stan.ramkaWidoczna) bledy.push('ramki „Terminy, które się przesunęły” nie widać na górze zakładki');
+    if (!stan.ramkaWidoczna) bledy.push('ramki „Terminy, które się przesunęły” nie widać na górze panelu');
     if (stan.przesuniecia !== 4) bledy.push(`przesunięć w ramce: ${stan.przesuniecia} (ma być 4)`);
     if (stan.wBok) bledy.push('przewijanie w bok');
     if (stan.ppej !== 5 || stan.ppejBezZnaczka) bledy.push(`PPEJ 2026: ${stan.ppej} wystąpień (ma być 5: 2 linijki źródła + 3 kroki przesunięć), bez znaczka: ${stan.ppejBezZnaczka}`);
@@ -663,7 +671,7 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
     const komunikat = strona.locator('#mapa-brak');
     const pola = () =>
       strona.evaluate(() =>
-        [...document.querySelectorAll('.legenda input[data-warstwa]')].map((p) => ({ w: p.dataset.warstwa, wyl: p.disabled, zazn: p.checked })),
+        [...document.querySelectorAll('#panel input[data-warstwa]')].map((p) => ({ w: p.dataset.warstwa, wyl: p.disabled, zazn: p.checked })),
       );
     const wBok = () => strona.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 
@@ -680,17 +688,21 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
         const przed = getComputedStyle(z, '::before');
         return {
           k: prost('#mapa-brak'),
-          karta: prost('#karta'),
+          menu: prost('#menu-pytan'),
           z: z.getBoundingClientRect(),
           przed: { w: parseFloat(przed.width) || 0, h: parseFloat(przed.height) || 0, tresc: przed.content },
           ekran: { w: document.documentElement.clientWidth, h: document.documentElement.clientHeight },
         };
       });
       if (r.k.left < 0 || r.k.right > r.ekran.w || r.k.bottom > r.ekran.h) bledy.push('komunikat wychodzi poza ekran');
-      // Komputer: komunikat nie wchodzi na zwiniętą Kartę Polski (telefon: Karta jest przyciskiem u góry).
+      // Komputer: komunikat nie wchodzi na menu pytań ani na otwarty panel (D6.1; telefon: panel wysuwa się od dołu).
+      const nakladka = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       if (!telefon) {
-        const nakladka = Math.max(0, Math.min(r.k.right, r.karta.right) - Math.max(r.k.left, r.karta.left)) * Math.max(0, Math.min(r.k.bottom, r.karta.bottom) - Math.max(r.k.top, r.karta.top));
-        if (nakladka > 0) bledy.push(`komunikat nachodzi na Kartę Polski (${Math.round(nakladka)} px²)`);
+        if (nakladka(r.k, r.menu) > 0) bledy.push(`komunikat nachodzi na menu pytań (${Math.round(nakladka(r.k, r.menu))} px²)`);
+        await otworzPytanie(strona, 'skad');
+        const panel = await strona.evaluate(() => document.getElementById('panel').getBoundingClientRect().toJSON());
+        if (nakladka(r.k, panel) > 0) bledy.push(`komunikat nachodzi na otwarty panel (${Math.round(nakladka(r.k, panel))} px²)`);
+        await otworzPytanie(strona, 'skad'); // zamknij
       }
       if (telefon) {
         const w = Math.max(r.z.width, r.przed.tresc !== 'none' ? r.przed.w : 0);
@@ -708,15 +720,19 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
       // ✕ zamyka komunikat.
       await strona.locator('#mapa-brak-zamknij').click();
       if (await komunikat.isVisible()) bledy.push('✕ nie zamyka komunikatu');
-      // Dopisek „brak danych” przy zwiniętej legendzie (tryb spokojny, bez „więcej”); telefon – po otwarciu legendy.
-      if (telefon) await strona.locator('.legenda > summary').click();
-      if (await strona.locator('.legenda').evaluate((e) => e.classList.contains('legenda--pelna'))) bledy.push('legenda rozwinięta do „więcej” na starcie');
-      const dopiski = strona.locator('.legenda .warstwa__brak');
-      const widoczne = await dopiski.evaluateAll((el) => el.filter((e) => e.offsetParent !== null && e.textContent.trim()).length);
-      if (widoczne !== BRAK_POLA.length) bledy.push(`widoczne dopiski „brak danych” w legendzie: ${widoczne} (oczekiwane ${BRAK_POLA.length})`);
-      const tekstDopisku = (await dopiski.first().textContent()).trim();
+      // Dopisek „brak danych” przy polach warstw (D6.1: dawniej w legendzie) – widoczny po otwarciu pytania:
+      // 5 pól w „Skąd jest prąd?” (lądowe, węgiel, gaz, woda, pompowa), linie w „Gdzie się podłączyć?”.
+      const widoczneDopiski = () =>
+        strona.locator('#panel .warstwa__brak').evaluateAll((el) => el.filter((e) => e.offsetParent !== null && e.textContent.trim()).length);
+      let widoczne = 0;
+      for (const pytanie of ['skad', 'siec']) {
+        await otworzPytanie(strona, pytanie);
+        widoczne += await widoczneDopiski();
+        if (await wBok()) bledy.push(`przewijanie w bok (otwarte „${pytanie}”)`);
+      }
+      if (widoczne !== BRAK_POLA.length) bledy.push(`widoczne dopiski „brak danych” przy polach: ${widoczne} (oczekiwane ${BRAK_POLA.length})`);
+      const tekstDopisku = (await strona.locator('#panel .warstwa__brak').first().textContent()).trim();
       if (tekstDopisku !== slownik['wspolne.brak_danych']) bledy.push(`dopisek: „${tekstDopisku}”`);
-      if (await wBok()) bledy.push('przewijanie w bok (otwarta legenda)');
     } else if (tryb === 'jest') {
       await strona.waitForTimeout(1_000);
       if (await komunikat.isVisible()) bledy.push(`komunikat przy wczytanych danych: „${await komunikat.textContent()}”`);
@@ -724,19 +740,19 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
       if (zablokowane.length) bledy.push(`zablokowane pola przy wczytanych danych: ${zablokowane.join(', ')}`);
       if (await strona.locator('.warstwa__brak').count()) bledy.push('dopisek „brak danych” przy wczytanych danych');
     } else {
-      // Stare dane Karty: plakietka – sam szary tekst (klasa --stare, bez widocznego ⚠); zwinięta linijka i kafelki – bez „⚠”.
+      // Stare dane Karty: plakietka – sam szary tekst (klasa --stare, bez widocznego ⚠); kafelki – bez „⚠”
+      // (zwinięta linijka Karty zniknęła w D6.1).
       await strona.waitForFunction(() => !document.getElementById('karta-plakietka').hidden, null, { timeout: 15_000 });
       const k = await strona.evaluate(() => ({
         lagodna: document.getElementById('karta-plakietka').classList.contains('karta__plakietka--stare'),
         znak: !document.getElementById('karta-plakietka-znak').hidden,
         plakietka: document.getElementById('karta-plakietka').textContent,
-        skrot: document.getElementById('skrot-stan').textContent,
         kafel: document.getElementById('kafel-stan').textContent,
       }));
       if (!k.lagodna) bledy.push('plakietka bez klasy karta__plakietka--stare');
       if (k.znak) bledy.push('plakietka: widać znak ⚠');
       const dopisek = slownik['karta.skrot_godzin_temu'](PROG_STARYCH_H);
-      for (const [gdzie, tekst] of [['zwinięta linijka', k.skrot], ['kafelki', k.kafel]]) {
+      for (const [gdzie, tekst] of [['kafelki', k.kafel]]) {
         if (tekst.includes('⚠')) bledy.push(`${gdzie}: „⚠” przy starych danych`);
         if (!tekst.includes(dopisek)) bledy.push(`${gdzie}: brak „${dopisek}” („${tekst}”)`);
       }
@@ -750,14 +766,14 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
 }
 
 // ── D3: okienko elektrowni z GEM (Bełchatów) – kliknięcie w znaczek na kadrze startowym (1440×900, bez ruchu) ──
-// Punkt Bełchatowa na ekranie zmierzony 10.12.2026 na Macu (kadr PL i EN różni się szerokością okienka PSE; na GitHubie –
-// Chrome na Ubuntu – kadr wychodzi trochę inny). Najpierw kliknięcie w punkt; przy chybieniu szukanie najechaniem
-// od środka na zewnątrz, w promieniu 80 px (decyzja Ani 10.12.2026). Trafienie liczy się tylko, gdy tytuł okienka
-// to „Belchatow power station” – inne obiekty po drodze są pomijane. Znaleziony punkt trafia do logu.
-// Gdy i to chybi – czytelny komunikat (kadr startowy się zmienił → zmierzyć punkt na nowo).
+// D6.1a (decyzja Ani 10.12.2026): punkt NIE jest zmierzony na stałe – test bierze współrzędne Bełchatowa z danych GEM
+// (public/data/zrodla-gem.geojson) i pyta stronę, gdzie ten punkt leży na ekranie (map.project). Do tego strona
+// z ?test=1 w adresie wystawia jedną funkcję tylko do odczytu (window.__sourceTest.punktNaEkranie, src/main.js).
+// Kadr może się więc zmieniać (D6.1, inna czcionka na GitHubie) bez poprawiania testu. Najpierw kliknięcie w punkt;
+// przy chybieniu (np. inny obiekt na wierzchu) szukanie najechaniem od środka na zewnątrz, w promieniu 80 px (decyzja
+// Ani 10.12.2026). Trafienie liczy się tylko, gdy tytuł okienka to „Belchatow power station”. Punkt trafia do logu.
 const PROMIEN_SZUKANIA = 80;
 const KROK_SZUKANIA = 6;
-const OKIENKO_GEM_PUNKT = { '/mapa/': { x: 804, y: 525 }, '/en/map/': { x: 802, y: 509 } };
 const BELCHATOW = 'Belchatow power station';
 async function sprawdzOkienkoGem(przegladarka, sciezka) {
   const bledy = [];
@@ -774,10 +790,17 @@ async function sprawdzOkienkoGem(przegladarka, sciezka) {
   strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
   const tytul = () => strona.evaluate(() => [...document.querySelectorAll('.okienko')].find((o) => !o.hidden && o.querySelector('.okienko-gem'))?.querySelector('strong')?.textContent ?? null);
   try {
-    await strona.goto(`${BAZA}${sciezka}`, { waitUntil: 'networkidle' });
-    await strona.waitForFunction(() => document.querySelector('canvas.maplibregl-canvas'), null, { timeout: 15_000 });
+    await strona.goto(`${BAZA}${sciezka}?test=1`, { waitUntil: 'networkidle' });
+    await strona.waitForFunction(() => document.querySelector('canvas.maplibregl-canvas') && window.__sourceTest, null, { timeout: 15_000 });
     await strona.waitForTimeout(2500);
-    const start = OKIENKO_GEM_PUNKT[sciezka];
+    const start = await strona.evaluate(async (nazwa) => {
+      const gem = await (await fetch('/data/zrodla-gem.geojson')).json();
+      const f = gem.features.find((x) => x.properties.nazwa === nazwa);
+      if (!f) return null;
+      const p = window.__sourceTest.punktNaEkranie(...f.geometry.coordinates);
+      return { x: Math.round(p.x), y: Math.round(p.y) };
+    }, BELCHATOW);
+    if (!start) return { bledy: [...bledy, `w danych GEM nie ma „${BELCHATOW}”`], punkt: null };
     let punkt = null;
     await strona.mouse.click(start.x, start.y);
     await strona.waitForTimeout(300);
@@ -799,7 +822,7 @@ async function sprawdzOkienkoGem(przegladarka, sciezka) {
       }
     }
     if (!punkt) {
-      bledy.push(`nie trafiono w elektrownię Bełchatów w promieniu ${PROMIEN_SZUKANIA} px od (${start.x}, ${start.y}) – kadr startowy się zmienił? zmierz punkt na nowo (OKIENKO_GEM_PUNKT)`);
+      bledy.push(`nie trafiono w elektrownię Bełchatów w promieniu ${PROMIEN_SZUKANIA} px od punktu z danych GEM (${start.x}, ${start.y}) – coś zasłania znaczek albo okienko się nie otwiera`);
       return { bledy, punkt: null };
     }
     if (punkt !== start) {
@@ -841,6 +864,207 @@ async function sprawdzOkienkoGem(przegladarka, sciezka) {
   }
 }
 
+// ── D6.1a: menu „4 pytania” i jeden panel (decyzje Ani 10.12.2026) ──
+// Id z dawnej mapy, które zostają (skrypty dalej je wypełniają). Świadomie usunięte w D6.1a: karta, karta-gdzie/ile/
+// skad/zmiany, karta-skrot, legenda-moce-zrodla, legenda-wiecej, skrot-*, zakladka-*.
+const IDY_Z_DAWNEJ_MAPY = [
+  'mapa', 'okienko-pse', 'pse-skrot', 'odtw-naglowek', 'odtw-data', 'odtw-zegar', 'wiatr-etykieta', 'wiatr-teraz',
+  'slonce-etykieta', 'slonce-teraz', 'slonce-noc', 'slonce-prosumenci', 'wiatr-wykres', 'wiatr-stan',
+  'wiatr-ograniczenie', 'rce-teraz', 'rce-wniosek', 'rce-wykres', 'odtw-start', 'odtw-teraz', 'odtw-stan',
+  'pse-zrodlo', 'pse-zrodlo-tekst', 'odtw-ogloszenie', 'noc-opis', 'legenda-moce-pusty', 'morskie-duplikaty',
+  'panel-moce', 'moce-wniosek', 'moce-nie-sumujemy', 'moce-osd-wstep', 'moce-osd', 'moce-podsumowanie', 'szukaj-mw',
+  'szukaj-mw-pole', 'szukaj-mw-wszystkie', 'szukaj-mw-opis', 'gdzie-nazwa', 'gdzie-nazwa-wyczysc',
+  'gdzie-nazwa-opis', 'szukaj-mw-status', 'gdzie-wynik', 'gdzie-naglowek', 'gdzie-podsumowanie', 'szukaj-mw-brak',
+  'szukaj-mw-brak-zdanie', 'szukaj-mw-do-osd', 'kalkulator', 'kalkulator-tytul', 'kalkulator-formularz',
+  'kalkulator-mw', 'kalkulator-mw-opis', 'kalkulator-od', 'kalkulator-do', 'kalkulator-status', 'kalkulator-wynik',
+  'kalkulator-koszt-etykieta', 'kalkulator-koszt', 'kalkulator-zakres', 'kalkulator-brakujace', 'kalkulator-srednia',
+  'kalkulator-najtansze', 'kalkulator-najdrozsze', 'kalkulator-ujemne', 'kalkulator-zrodlo', 'moce-lista-1-tytul',
+  'moce-lista-1', 'moce-lista-2-tytul', 'moce-lista-2', 'szukaj-mw-co-dalej', 'szukaj-mw-sciezka',
+  'moce-zrodla-zdanie', 'moce-stan', 'moce-zrodlo', 'osd-pge', 'osd-pge-tytul', 'osd-pge-opis', 'osd-pge-status',
+  'osd-pge-brak', 'osd-pge-stan', 'osd-pge-lista-tytul', 'osd-pge-lista', 'osd-pge-szacunek', 'osd-pge-gwiazdka',
+  'osd-pge-zrodlo', 'osd-energa', 'osd-energa-tytul', 'osd-energa-opis', 'osd-energa-status', 'osd-energa-brak',
+  'osd-energa-stan', 'osd-energa-lista-tytul', 'osd-energa-lista', 'osd-energa-szacunek', 'osd-energa-inwestycje',
+  'osd-energa-czerwone', 'osd-energa-zrodlo', 'karta-plakietka', 'karta-plakietka-znak', 'karta-plakietka-tekst',
+  'karta-procent', 'karta-zdanie', 'karta-podpis', 'karta-wniosek', 'karta-pasek', 'karta-legenda-paska',
+  'karta-moce', 'karta-moce-podpis', 'karta-zapotrzebowanie', 'karta-wiatr-slonce', 'karta-moce-lista',
+  'karta-moce-niepewnosc', 'karta-moce-zrodlo', 'karta-cena-etykieta', 'karta-cena', 'karta-cena-kwh',
+  'karta-cena-opis', 'karta-co2', 'karta-co2-opis', 'karta-wymiana', 'karta-wymiana-opis', 'karta-zrodlo',
+  'karta-sprawdzian', 'karta-co2-dokladnie', 'karta-kalendarz', 'kafelki-polski', 'kafel-bohater', 'kafel-drugi',
+  'kafel-rce', 'kafel-moce', 'kafel-moce-opis', 'kafel-stan', 'kafel-wniosek', 'mapa-brak', 'mapa-brak-tekst',
+  'mapa-brak-zamknij'
+];
+const MENU_WIDOKI = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
+// Syntetyczna doba (96 kwadransów, stałe liczby) – tylko po to, żeby przycisk „Odtwórz dobę” był widoczny.
+const DOBA_TESTOWA = {
+  czas_pobrania: '2026-11-26T23:30:00Z',
+  zrodlo: 'test',
+  doba: '2026-11-26',
+  kwadranse: Array.from({ length: 96 }, (_, i) => {
+    const g = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const koniec = new Date(Date.UTC(2026, 10, 25, 23, 15) + i * 15 * 60_000).toISOString().replace('.000', '');
+    return { okres: `${g(i * 15)} - ${g(i * 15 + 15).replace('24:00', '00:00')}`, koniec_utc: koniec, mw: 1000, pv: 0, cena: 400 };
+  }),
+};
+
+async function sprawdzMenu(przegladarka, sciezka, viewport) {
+  const bledy = [];
+  const odciete = new Set();
+  const slownik = sciezka.startsWith('/en/') ? en : pl;
+  const telefon = viewport.width <= 640;
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce', hasTouch: telefon, isMobile: telefon });
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) {
+      odciete.add(adres.host);
+      return trasa.abort('blockedbyclient');
+    }
+    if (adres.pathname === '/data/doba.json') return trasa.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DOBA_TESTOWA) });
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  strona.on('console', (wiad) => {
+    if (wiad.type() !== 'error') return;
+    const tekst = wiad.text();
+    if (tekst.startsWith('Failed to load resource') || [...odciete].some((host) => tekst.includes(host))) return;
+    bledy.push(`console.error: ${tekst}`);
+  });
+  const stan = () =>
+    strona.evaluate(() => ({
+      rozwiniete: [...document.querySelectorAll('.menu-pytan [data-pytanie]')].filter((b) => b.getAttribute('aria-expanded') === 'true').map((b) => b.dataset.pytanie),
+      widoczne: [...document.querySelectorAll('#panel-tresc > .panel__sekcja')].filter((s) => !s.hidden).map((s) => s.dataset.pytanie),
+      panel: !document.getElementById('panel').hidden,
+      fokus: document.activeElement?.dataset?.pytanie ?? document.activeElement?.id ?? '',
+      wBok: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    }));
+  try {
+    await strona.goto(BAZA + sciezka, { waitUntil: 'load', timeout: 30_000 });
+    await strona.locator('.menu-pytan [data-pytanie="skad"]').waitFor({ state: 'visible', timeout: 15_000 });
+    await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+
+    // Id z dawnej strony – każde dokładnie raz.
+    const idy = await strona.evaluate((lista) => lista.filter((id) => document.querySelectorAll(`[id="${id}"]`).length !== 1), IDY_Z_DAWNEJ_MAPY);
+    if (idy.length) bledy.push(`id nie ma albo jest kilka razy: ${idy.join(', ')}`);
+
+    // Menu: 4 pytania w kolejności, tekst ze słownika, wielkie litery (CSS), start bez panelu.
+    const menu = await strona.evaluate(() =>
+      [...document.querySelectorAll('.menu-pytan [data-pytanie]')].map((b) => ({
+        p: b.dataset.pytanie,
+        tekst: b.textContent.trim(),
+        wielkie: getComputedStyle(b).textTransform === 'uppercase',
+        controls: b.getAttribute('aria-controls'),
+      })),
+    );
+    if (menu.map((m) => m.p).join() !== PYTANIA.join()) bledy.push(`pytania w menu: ${menu.map((m) => m.p).join(', ')}`);
+    for (const m of menu) {
+      if (!m.tekst.startsWith(slownik[`menu.${m.p}`])) bledy.push(`pytanie „${m.p}”: „${m.tekst}”`);
+      if (!m.wielkie) bledy.push(`pytanie „${m.p}” nie jest wielkimi literami`);
+      if (m.controls !== 'panel') bledy.push(`pytanie „${m.p}”: aria-controls=${m.controls}`);
+    }
+    let s = await stan();
+    if (s.panel || s.rozwiniete.length) bledy.push('na starcie otwarty panel');
+    if (s.wBok) bledy.push('przewijanie w bok (start)');
+
+    // Każde pytanie: dokładnie jeden panel, aria-expanded, tytuł panelu, bez przewijania w bok.
+    for (const p of PYTANIA) {
+      await otworzPytanie(strona, p);
+      s = await stan();
+      if (s.rozwiniete.join() !== p || s.widoczne.join() !== p || !s.panel) bledy.push(`„${p}”: rozwinięte ${s.rozwiniete.join() || '–'}, widoczne ${s.widoczne.join() || '–'}`);
+      const tytul = (await strona.locator('#panel-tytul').textContent()).trim();
+      if (tytul !== slownik[`menu.${p}`]) bledy.push(`„${p}”: tytuł panelu „${tytul}”`);
+      if (s.wBok) bledy.push(`przewijanie w bok („${p}”)`);
+      const r = await strona.evaluate(() => {
+        const t = document.getElementById('panel-tresc');
+        const pan = document.getElementById('panel').getBoundingClientRect();
+        return { wBok: t.scrollWidth - t.clientWidth, wys: pan.height, dol: pan.bottom, prawa: pan.right, ekran: innerHeight, szer: innerWidth };
+      });
+      if (r.wBok > 1) bledy.push(`„${p}”: treść panelu przewija się w bok (${r.wBok} px)`);
+      if (r.dol > r.ekran + 1 || r.prawa > r.szer + 1) bledy.push(`„${p}”: panel wychodzi poza ekran`);
+      if (telefon && r.wys > r.ekran * 0.7 + 1) bledy.push(`„${p}”: panel ${Math.round(r.wys)} px > 70% ekranu`);
+    }
+
+    // Drugie kliknięcie otwartego pytania zamyka panel.
+    await otworzPytanie(strona, 'zmiany');
+    s = await stan();
+    if (s.panel || s.rozwiniete.length) bledy.push('drugie kliknięcie pytania nie zamyka panelu');
+
+    // Esc zamyka panel, fokus wraca na pytanie.
+    await strona.locator('.menu-pytan [data-pytanie="cena"]').focus();
+    await strona.keyboard.press('Enter');
+    await strona.locator('#panel-zamknij').focus();
+    await strona.keyboard.press('Escape');
+    s = await stan();
+    if (s.panel) bledy.push('Esc nie zamyka panelu');
+    if (s.fokus !== 'cena') bledy.push(`po Esc fokus na „${s.fokus}” (ma być pytanie „cena”)`);
+    // ✕ (telefon: ▾) zamyka panel.
+    await otworzPytanie(strona, 'siec');
+    await strona.locator('#panel-zamknij').click();
+    if ((await stan()).panel) bledy.push('przycisk zamykania nie zamyka panelu');
+
+    // Kafelki otwierają swoje pytanie (na telefonie kafelki stoją pod menu; komputer – pod mapą).
+    const kafelki = { 'kafel-bohater': 'skad', 'kafel-rce': 'cena', 'kafel-moce': 'siec' };
+    for (const [id, p] of Object.entries(kafelki)) {
+      const kafel = strona.locator(`#${id}`);
+      if (!(await kafel.isVisible())) continue; // bez danych PSE kafelka może nie być
+      await kafel.click();
+      s = await stan();
+      if (s.rozwiniete.join() !== p) bledy.push(`kafelek ${id} otwiera „${s.rozwiniete.join() || '–'}” (ma być „${p}”)`);
+      await strona.locator('#panel-zamknij').click();
+    }
+
+    // Telefon: pola dotyku pytań, ✕/▾ i pól warstw – min. 44 px.
+    if (telefon) {
+      await otworzPytanie(strona, 'skad');
+      const male = await strona.evaluate(() => {
+        const wynik = [];
+        const sprawdz = (e, nazwa) => {
+          const r = e.getBoundingClientRect();
+          if (r.width && (r.height < 44 || r.width < 44)) wynik.push(`${nazwa} ${Math.round(r.width)}×${Math.round(r.height)}`);
+        };
+        document.querySelectorAll('.menu-pytan [data-pytanie]').forEach((b) => sprawdz(b, `pytanie ${b.dataset.pytanie}`));
+        sprawdz(document.getElementById('panel-zamknij'), 'zamknij');
+        document.querySelectorAll('#panel-skad .karta__warstwy label').forEach((l) => {
+          const r = l.getBoundingClientRect();
+          if (r.height && r.height < 44) wynik.push(`pole warstwy ${Math.round(r.height)} px`);
+        });
+        return wynik;
+      });
+      for (const m of male) bledy.push(`pole dotyku < 44 px: ${m}`);
+      await strona.locator('#panel-zamknij').click();
+    }
+
+    // Odtwarzanie doby: przejście do innego pytania kończy je i wraca do „teraz”.
+    await otworzPytanie(strona, 'skad');
+    const okno = strona.locator('#okienko-pse > summary');
+    await okno.scrollIntoViewIfNeeded();
+    await okno.click();
+    const start = strona.locator('#odtw-start');
+    await start.waitFor({ state: 'visible', timeout: 15_000 });
+    await start.scrollIntoViewIfNeeded();
+    await start.click();
+    await strona.waitForTimeout(300);
+    if (await strona.locator('#odtw-naglowek').isHidden()) bledy.push('odtwarzanie doby nie ruszyło');
+    await otworzPytanie(strona, 'cena');
+    await otworzPytanie(strona, 'skad');
+    const poZmianie = await strona.evaluate(() => ({
+      naglowek: !document.getElementById('odtw-naglowek').hidden,
+      teraz: !document.getElementById('odtw-teraz').hidden,
+      przycisk: document.getElementById('odtw-start').textContent.trim(),
+    }));
+    if (poZmianie.naglowek || poZmianie.teraz) bledy.push('zmiana pytania nie kończy odtwarzania doby');
+    if (poZmianie.przycisk !== slownik['odtw.start']) bledy.push(`przycisk po zmianie pytania: „${poZmianie.przycisk}”`);
+  } catch (blad) {
+    bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
+}
+
 let przegladarka;
 let czerwone = 0;
 try {
@@ -855,7 +1079,7 @@ try {
     for (const sciezka of STRONY) {
       const bledy = await sprawdzStrone(przegladarka, widok, sciezka);
       const znak = bledy.length ? '✗' : '✓';
-      console.log(`${znak} ${widok.nazwa.padEnd(8)} ${sciezka}${MAPY.has(sciezka) && !bledy.length ? '  (mapa, 3 przyciski okien i wyszukiwarka MW)' : ''}`);
+      console.log(`${znak} ${widok.nazwa.padEnd(8)} ${sciezka}${MAPY.has(sciezka) && !bledy.length ? '  (mapa, 4 pytania menu i wyszukiwarka MW)' : ''}`);
       for (const b of bledy) console.log(`    ${b.replace(/\n/g, '\n    ')}`);
       if (bledy.length) czerwone++;
     }
@@ -894,6 +1118,14 @@ try {
     }
   }
   for (const sciezka of ['/mapa/', '/en/map/']) {
+    for (const viewport of MENU_WIDOKI) {
+      const { bledy } = await sprawdzMenu(przegladarka, sciezka, viewport);
+      console.log(`${bledy.length ? '✗' : '✓'} menu     ${sciezka} ${viewport.width}×${viewport.height}  (4 pytania, 1 panel, Esc i fokus, id, kafelki, odtwarzanie)`);
+      for (const b of bledy) console.log(`    ${b}`);
+      if (bledy.length) czerwone++;
+    }
+  }
+  for (const sciezka of ['/mapa/', '/en/map/']) {
     const { bledy, punkt } = await sprawdzOkienkoGem(przegladarka, sciezka);
     const gdzie = punkt ? `Bełchatów w (${punkt.x}, ${punkt.y})` : 'Bełchatów nieznaleziony';
     console.log(`${bledy.length ? '✗' : '✓'} okienko  ${sciezka} 1440×900  (${gdzie}; właściciel, lata, GEM.wiki, 320 px)`);
@@ -915,7 +1147,7 @@ try {
 }
 
 const SPRAWDZEN =
-  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length) + 2;
+  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length) + 2 * MENU_WIDOKI.length + 2;
 if (czerwone) {
   console.error(`\nPrzeglądarka: ${czerwone} z ${SPRAWDZEN} sprawdzeń z błędem.`);
   process.exit(1);

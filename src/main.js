@@ -8,8 +8,9 @@ import { utworzOkienka } from './okienko.js';
 import { utworzBrakDanych } from './brak-danych.js';
 import { budujOkienkoGem, zakresLat, wlascicieleBezPowtorzen, posortujFazy, wlascicieleFarmy } from './okienko-gem.js';
 import { uruchomKarte, podlaczOkienkoPolski } from './karta.js';
-import { wiecejPonizej, wysokoscPrzycisku } from './wiecej-ponizej.js';
-import { pamietajRozwiniecie, czytajRozwiniecie, zapiszRozwiniecie, TELEFON } from './zwijanie.js';
+import { wiecejPonizej } from './wiecej-ponizej.js';
+import { TELEFON } from './zwijanie.js';
+import { uruchomPanele, naZmianePanelu } from './panele.js';
 import { poZmroku } from './slonce.js';
 import { wniosekCeny, tekstOgraniczenia, formatCeny, dobaPL } from './pse-teksty.js';
 import { oznaczTerminy, objasnienie, terminRce } from './terminy.js';
@@ -20,29 +21,8 @@ import './style.css';
 // ?url sprawia, że Vite skopiuje ten plik do gotowej strony i zwróci jego adres.
 maplibregl.setWorkerUrl(workerUrl);
 
-// Tryb spokojny (decyzja Ani 23.11.2026): okienko PSE i Karta Polski startują zwinięte; rozwinięcie pamiętane tylko
-// w tej karcie przeglądarki (src/zwijanie.js). Legenda – „więcej ▸” niżej (pilnujLegendy).
-pamietajRozwiniecie(document.getElementById('okienko-pse'), 'okienko-pse');
-pamietajRozwiniecie(document.getElementById('karta'), 'karta');
-
-// Telefon (decyzje Ani 23.11.2026): okienko PSE, Karta i legenda to przyciski przy lewej krawędzi; na starcie wszystko
-// zwinięte (także legenda, która na komputerze stoi otwarta); rozwinięte – panel od dołu (src/style.css), tylko jeden
-// naraz; Esc zwija otwarty panel.
-const OKNA_TELEFONU = ['okienko-pse', 'karta'].map((id) => document.getElementById(id)).concat(document.querySelector('.legenda'));
-if (TELEFON.matches) {
-  const legenda = document.querySelector('.legenda');
-  if (legenda) legenda.open = false;
-}
-for (const okno of OKNA_TELEFONU) {
-  okno?.addEventListener('toggle', () => {
-    if (!TELEFON.matches || !okno.open) return;
-    for (const inne of OKNA_TELEFONU) if (inne && inne !== okno && inne.open) inne.open = false;
-  });
-}
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !TELEFON.matches) return;
-  for (const okno of OKNA_TELEFONU) if (okno?.open) okno.open = false;
-});
+// D6.1 (decyzje Ani 10.12.2026): zamiast okienka PSE, Karty Polski i legendy – menu „4 pytania” i jeden panel naraz
+// (src/panele.js). Na starcie żaden panel nie jest otwarty (tryb spokojny); na telefonie panel wysuwa się od dołu.
 
 // Kontur Polski leży w public/data/ i jest serwowany razem ze stroną.
 const KONTUR_URL = `${import.meta.env.BASE_URL}data/polska-kontur.geojson`;
@@ -183,47 +163,43 @@ const GRANICE_POLSKI = [
   [24.2, 55.8],
 ];
 
-// Odstęp kadru od krawędzi. Z lewej: szerokość okienka (.wskaznik) plus margines,
-// żeby żadna farma ani linia nie była pod okienkiem. Na wąskim ekranie, gdzie to się
-// nie mieści, zostaje zwykły odstęp.
+// Odstęp kadru od krawędzi. Z lewej: menu pytań i panel (D6.1) plus margines – żadna farma ani linia nie jest pod
+// panelem. Panel liczymy zawsze w pełnej szerokości, także zamknięty: otwarcie i zamknięcie panelu nie rusza mapy.
+// Na wąskim ekranie, gdzie to się nie mieści, zostaje zwykły odstęp.
 const MARGINES = 24;
-// Okienko PSE liczymy zawsze w rozwiniętej szerokości – zwinięta linijka jest węższa, a kadr Polski ma być ten sam
-// co przed trybem spokojnym (mapa bez zmian, decyzja Ani 23.11.2026). Na chwilę pomiaru rozwijamy je i od razu zwijamy –
-// w tym samym kroku, bez rysowania, więc widz nic nie widzi.
-function krawedzRozwinietego(okno, prawaKrawedz) {
-  if (!okno || okno.open) return prawaKrawedz(okno);
-  okno.open = true;
-  const krawedz = prawaKrawedz(okno);
-  okno.open = false;
-  return krawedz;
+function prawaKrawedzPanelu() {
+  const panel = document.getElementById('panel');
+  const menu = document.getElementById('menu-pytan');
+  const krawedz = (e) => (e ? e.offsetLeft + e.offsetWidth : 0);
+  if (!panel || !panel.hidden) return Math.max(krawedz(panel), krawedz(menu));
+  // Zamknięty panel ma szerokość 0 – na chwilę pomiaru go pokazujemy i od razu chowamy, w tym samym kroku,
+  // bez rysowania, więc widz nic nie widzi.
+  panel.hidden = false;
+  const wynik = Math.max(krawedz(panel), krawedz(menu));
+  panel.hidden = true;
+  return wynik;
 }
 
-// Z prawej: legenda (.legenda) – kadr Polski nie wchodzi pod nią.
-// Z lewej: szersze z dwóch – okienko PSE (góra) albo Karta Polski (dół); zwinięcie Karty nie rusza mapy.
 function odstepKadru() {
-  // Telefon: Polska na środku między przyciskami okien (lewa góra) a „← OSIRIS” (dół), bez przesunięcia w prawo.
+  // Telefon: Polska na środku między pytaniami menu i kafelkami (lewa góra) a „←” (dół), bez przesunięcia w prawo.
   if (TELEFON.matches) {
     const mapa = document.getElementById('mapa');
-    // Etap C2: kafelki 2×2 pod przyciskami okien – Polska pod nimi (gdy widoczne).
+    // Etap C2: kafelki 2×2 pod pytaniami – Polska pod nimi (gdy widoczne).
     const kafelki = document.getElementById('kafelki-polski');
-    const przyciski = [...OKNA_TELEFONU, kafelki?.offsetParent ? kafelki : null].filter(Boolean).map((e) => e.getBoundingClientRect().bottom);
-    const gora = Math.max(...przyciski) - mapa.getBoundingClientRect().top + 16;
+    const gorne = [document.getElementById('menu-pytan'), kafelki?.offsetParent ? kafelki : null].filter(Boolean);
+    const gora = Math.max(...gorne.map((e) => e.getBoundingClientRect().bottom)) - mapa.getBoundingClientRect().top + 16;
     const powrot = document.querySelector('.powrot');
     const dol = powrot ? mapa.getBoundingClientRect().bottom - powrot.getBoundingClientRect().top + 12 : MARGINES;
     return { top: Math.round(gora), right: 12, bottom: Math.round(dol), left: 12 };
   }
-  const okno = document.querySelector('.wskaznik');
-  const karta = document.querySelector('.karta');
-  const legenda = document.querySelector('.legenda');
   const szerokoscMapy = document.getElementById('mapa').clientWidth;
-  const prawaKrawedz = (e) => (e ? e.offsetLeft + e.offsetWidth : 0);
-  const lewy = Math.max(krawedzRozwinietego(okno, prawaKrawedz), prawaKrawedz(karta)) + MARGINES;
-  const prawy = legenda ? szerokoscMapy - legenda.offsetLeft + MARGINES : MARGINES;
-  if (lewy + prawy + 200 > szerokoscMapy) {
-    // Za wąsko na oba odstępy: najpierw rezygnujemy z odstępu na legendę, potem na okienko.
-    if (lewy + MARGINES + 200 <= szerokoscMapy) return { top: MARGINES, right: MARGINES, bottom: MARGINES, left: lewy };
-    return { top: MARGINES, right: MARGINES, bottom: MARGINES, left: MARGINES };
-  }
+  const lewy = prawaKrawedzPanelu() + MARGINES;
+  // Środek Polski stoi PRZESUNIECIE_KADRU na prawo od środka okna (decyzja Ani 23.11.2026), więc odstęp z prawej jest
+  // lustrem lewego względem tego środka: Polska mieści się między panelem a prawą krawędzią i nie wchodzi pod panel.
+  // (Do D6.1 z prawej stała legenda – jej odstęp dawał podobną wielkość Polski.)
+  const prawy = Math.max(MARGINES, Math.round(lewy - 2 * PRZESUNIECIE_KADRU * szerokoscMapy));
+  // Za wąsko: zwykły odstęp (Polska może wejść pod otwarty panel, ale cała jest na ekranie).
+  if (lewy + prawy + 200 > szerokoscMapy) return { top: MARGINES, right: MARGINES, bottom: MARGINES, left: MARGINES };
   return { top: MARGINES, right: prawy, bottom: MARGINES, left: lewy };
 }
 
@@ -232,7 +208,7 @@ function odstepKadru() {
 const ODDALENIE = 0;
 // Środek Polski lekko na prawo od środka okna – o tę część szerokości mapy, tak samo w PL i EN (decyzja Ani 23.11.2026;
 // wcześniej środek wolnej części ekranu: 6–8% w PL, 8–12% w EN). Wielkość Polski – jak dotąd (przybliżenie z odstępów
-// od okienek, odstepKadru). Sprawdzone 1920×1080, 1440×900, 1280×720: okna i legenda nie zasłaniają konturu Polski.
+// od menu i panelu, odstepKadru – D6.1). Do sprawdzenia przy 1920×1080, 1440×900, 1280×720: panel nie zasłania konturu.
 const PRZESUNIECIE_KADRU = 0.05;
 const SRODEK_POLSKI = new maplibregl.LngLatBounds(GRANICE_POLSKI).getCenter();
 function kameraPolski() {
@@ -323,6 +299,19 @@ const map = new maplibregl.Map({
     ],
   },
 });
+
+// Testy przeglądarki (scripts/testy-przegladarka.mjs, D6.1a): TYLKO z ?test=1 w adresie strona wystawia jedną funkcję
+// do odczytu – gdzie na ekranie leży punkt o danych współrzędnych (test okienka Bełchatowa liczy punkt z danych GEM,
+// zamiast trzymać stałe piksele). Bez dostępu do samej mapy i bez zmiany czegokolwiek; zwykły widz tego nie dostaje.
+if (new URLSearchParams(window.location.search).get('test') === '1') {
+  window.__sourceTest = Object.freeze({
+    punktNaEkranie(lng, lat) {
+      const p = map.project([lng, lat]);
+      const r = map.getCanvas().getBoundingClientRect();
+      return { x: r.left + p.x, y: r.top + p.y };
+    },
+  });
+}
 
 map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right');
 
@@ -1030,49 +1019,6 @@ uruchomKarte(cenaGotowa.then(() => daneRce)).then(() => {
   if (TELEFON.matches && !uzytkownikRuszylMape && lotRuszyl && map.loaded()) ustawKadr();
 });
 
-// Legenda „Co oznaczają znaczki”: nagłówek stoi, przewija się tylko treść (.legenda__tresc), pod nią
-// „↓ więcej poniżej” (src/wiecej-ponizej.js). Wysokość treści = miejsce od góry legendy do odstępu od dołu
-// (--legenda-od-dolu, miejsce na atrybucję MapLibre) minus nagłówek, odstępy legendy i przycisk.
-function pilnujLegendy() {
-  const legenda = document.querySelector('.legenda');
-  const tresc = legenda?.querySelector('.legenda__tresc');
-  if (!tresc) return;
-  const main = legenda.parentElement;
-  const naglowek = legenda.querySelector('summary');
-  const dopasuj = () => {
-    const styl = getComputedStyle(legenda);
-    const odDolu = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--legenda-od-dolu')) || 0;
-    const odstepy = parseFloat(styl.paddingTop) + parseFloat(styl.paddingBottom) + parseFloat(styl.borderTopWidth) + parseFloat(styl.borderBottomWidth);
-    const marginesTresci = parseFloat(getComputedStyle(tresc).marginTop) || 0;
-    // Telefon: panel od dołu ma najwyżej 70% wysokości ekranu (src/style.css) – treść przewija się w nim.
-    const miejsce = TELEFON.matches
-      ? Math.round(window.innerHeight * 0.7) - odstepy - naglowek.offsetHeight - marginesTresci - wysokoscPrzycisku()
-      : main.clientHeight - legenda.offsetTop - odDolu - odstepy - naglowek.offsetHeight - marginesTresci - wysokoscPrzycisku();
-    legenda.style.setProperty('--legenda-tresc-max', `${Math.max(60, miejsce)}px`);
-  };
-  const obserwator = new ResizeObserver(dopasuj);
-  obserwator.observe(main);
-  obserwator.observe(naglowek);
-  dopasuj();
-  wiecejPonizej(tresc);
-
-  // Tryb spokojny (wariant 3B): krótko – kolor i nazwa warstwy; „więcej ▸” dokłada liczniki, opisy, uwagi i skalę.
-  const przycisk = document.getElementById('legenda-wiecej');
-  if (!przycisk) return;
-  const ustaw = (pelna) => {
-    legenda.classList.toggle('legenda--pelna', pelna);
-    przycisk.setAttribute('aria-expanded', String(pelna));
-    przycisk.textContent = t(pelna ? 'leg.mniej' : 'leg.wiecej');
-  };
-  ustaw(czytajRozwiniecie('legenda-wiecej'));
-  przycisk.addEventListener('click', () => {
-    const pelna = !legenda.classList.contains('legenda--pelna');
-    ustaw(pelna);
-    zapiszRozwiniecie('legenda-wiecej', pelna);
-  });
-}
-pilnujLegendy();
-
 // Stopka „Źródła i licencje” – rozwinięta treść przewija się (max 40vh): ten sam sygnał.
 const trescStopki = document.querySelector('.stopka__tresc');
 if (trescStopki) wiecejPonizej(trescStopki);
@@ -1149,9 +1095,12 @@ const wiatrGotowy = fetch(`${import.meta.env.BASE_URL}data/wiatr.json`, { cache:
     dataStopki('wiatr-pobrano', null);
   });
 
-// Linijka „ŹRÓDŁO PSE · pobrano: …” na dole okienka – po wczytaniu (albo nie) obu plików PSE.
+// Linijka „ŹRÓDŁO PSE · pobrano: …” – po wczytaniu (albo nie) obu plików PSE. D6.1: ta sama linijka stoi pod „Wiatr
+// i słońce teraz” i pod ceną w „Ile kosztuje?” (dwa miejsca, jeden tekst).
 Promise.allSettled([wiatrGotowy, cenaGotowa]).then(() => {
-  const tekst = document.getElementById('pse-zrodlo-tekst');
+  for (const id of ['pse-zrodlo-tekst', 'cena-zrodlo-tekst']) wypelnijZrodloPse(document.getElementById(id));
+});
+function wypelnijZrodloPse(tekst) {
   const pobrano = daneWiatr?.czas_pobrania ?? daneRce?.czas_pobrania;
   const braki = [!daneWiatr && t('mapa.brak_wiatr'), !daneRce && t('mapa.brak_cena')].filter(Boolean);
   if (!pobrano) {
@@ -1161,7 +1110,7 @@ Promise.allSettled([wiatrGotowy, cenaGotowa]).then(() => {
   }
   tekst.textContent = t('mapa.pse_pobrano', formatCzasu(pobrano)) + (braki.length ? t('mapa.pse_braki', braki.join(', ')) : '');
   tekst.classList.toggle('brak-danych', braki.length > 0);
-});
+}
 
 // Odtwarzanie doby: plik doba.json powstaje przy budowaniu (wczoraj albo – gdy wczoraj niepełne – przedwczoraj).
 // Tempo: 1 s = 1 godzina (250 ms na kwadrans). Startuje tylko po kliknięciu przycisku. Przy prefers-reduced-motion
@@ -1171,7 +1120,7 @@ const MS_NA_KWADRANS = 250;
 let odtwarzanie = null; // { uplyw, start, raf, i } – null, gdy pokazujemy „teraz”
 let daneDoby = null;
 
-const okienko = document.querySelector('.wskaznik');
+const okienko = document.getElementById('okienko-pse'); // linijka „Wiatr i słońce teraz” w panelu „Skąd jest prąd?”
 const przyciskStart = document.getElementById('odtw-start');
 const przyciskTeraz = document.getElementById('odtw-teraz');
 const ogloszenie = (tekst) => (document.getElementById('odtw-ogloszenie').textContent = tekst);
@@ -1256,9 +1205,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && odtwarzanie?.raf) startLubPauza();
 });
 przyciskTeraz.addEventListener('click', () => wrocDoTeraz());
-// Zwinięcie okienka w trakcie odtwarzania doby kończy je i wraca do „teraz” (decyzja Ani 23.11.2026).
+// Zwinięcie linijki „Wiatr i słońce teraz” w trakcie odtwarzania doby kończy je i wraca do „teraz” (decyzja Ani
+// 23.11.2026); D6.1: tak samo zamknięcie panelu albo przejście do innego pytania (wykres ceny jest w „Ile kosztuje?”).
 okienko.addEventListener('toggle', () => {
   if (!okienko.open && odtwarzanie) wrocDoTeraz();
+});
+naZmianePanelu(() => {
+  if (odtwarzanie) wrocDoTeraz();
 });
 
 const dobaGotowa = fetch(`${import.meta.env.BASE_URL}data/doba.json`, { cache: 'no-store' })
@@ -1276,33 +1229,6 @@ const dobaGotowa = fetch(`${import.meta.env.BASE_URL}data/doba.json`, { cache: '
     przyciskStart.hidden = false;
   });
 
-// Rozwinięte okienko PSE na komputerze: kończy się 12 px nad zwiniętą linijką Karty Polski (Karta stoi u dołu,
-// nad „← OSIRIS”); przy niskim oknie przewija się (src/style.css, --pse-max). Bez „↓ więcej poniżej” – wyjątek
-// z CLAUDE.md. Klasa .wskaznik--przewijane (stały nagłówek z tłem) tylko wtedy, gdy treść naprawdę się nie mieści.
-function pilnujWysokosciPSE() {
-  const okno = document.querySelector('.wskaznik');
-  const karta = document.getElementById('karta');
-  if (!okno) return;
-  const main = okno.parentElement;
-  const dopasuj = () => {
-    if (karta) {
-      const linijkaKarty = karta.querySelector('.karta__naglowek').offsetHeight + (karta.offsetHeight - karta.clientHeight);
-      const dolKarty = parseFloat(getComputedStyle(karta).bottom) || 0;
-      const max = main.clientHeight - dolKarty - linijkaKarty - 12 - okno.offsetTop;
-      okno.style.setProperty('--pse-max', `${Math.max(160, Math.round(max))}px`);
-    }
-    okno.classList.toggle('wskaznik--przewijane', okno.open && okno.scrollHeight > okno.clientHeight + 1);
-  };
-  const obserwator = new ResizeObserver(dopasuj);
-  obserwator.observe(main);
-  obserwator.observe(okno);
-  for (const dziecko of okno.children) obserwator.observe(dziecko); // treść rośnie (dane, odtwarzanie doby)
-  if (karta) obserwator.observe(karta.querySelector('.karta__naglowek'));
-  okno.addEventListener('toggle', dopasuj);
-  dopasuj();
-}
-pilnujWysokosciPSE();
-
 // Obrót telefonu albo zmiana wielkości okna (wariant A, decyzja Ani 25.11.2026): Polska wraca na środek tak jak
 // na starcie – tylko gdy widz jeszcze nie ruszał mapy i dopiero po locie wprowadzającym (lot sam liczy kadr).
 // Bez animacji (jeden lot – zasada ruchu). Przejście na telefon (≤ 640 px) zwija okna – na telefonie start jest zwinięty.
@@ -1319,9 +1245,20 @@ window.addEventListener('resize', () => {
   clearTimeout(czekaNaKadr);
   czekaNaKadr = setTimeout(przeliczKadr, 200);
 });
-TELEFON.addEventListener('change', (e) => {
-  if (e.matches) for (const okno of OKNA_TELEFONU) if (okno?.open) okno.open = false;
-});
+// Telefon: kafelki rosną, gdy przyjdą dane (dłuższe teksty, w EN do 3 linijek) – kadr liczony na starcie wszedłby
+// pod linijkę „PSE, stan na …” (farmy przy Gdańsku). Zmiana wysokości kafelków przelicza kadr jak obrót telefonu:
+// tylko gdy widz nie ruszał mapy, bez animacji.
+const kafelkiKadru = document.getElementById('kafelki-polski');
+if (kafelkiKadru) {
+  let wysokoscKafelkow = 0;
+  new ResizeObserver(() => {
+    const h = Math.round(kafelkiKadru.getBoundingClientRect().height);
+    if (h === wysokoscKafelkow || !TELEFON.matches) return;
+    wysokoscKafelkow = h;
+    clearTimeout(czekaNaKadr);
+    czekaNaKadr = setTimeout(przeliczKadr, 200);
+  }).observe(kafelkiKadru);
+}
 
 // Okienko mogło się poszerzyć (teksty, wykresy) – po wczytaniu obu plików dopasuj kadr jeszcze raz, bez animacji.
 const daneGotowe = Promise.allSettled([wiatrGotowy, cenaGotowa, dobaGotowa]);
@@ -1333,3 +1270,6 @@ if (BEZ_RUCHU) {
   // Lot: co najmniej 1 s po otwarciu, gdy okienko ma dane (znamy jego szerokość) i gdy tło jest wczytane (max 5 s).
   Promise.all([daneGotowe, czekaj(1000), tloGotowe]).then(lotDoPolski);
 }
+
+// D6.1: menu pytań i panel – na końcu, gdy słuchacze zmian panelu (kalendarz, odtwarzanie doby) są już podpięci.
+uruchomPanele();
