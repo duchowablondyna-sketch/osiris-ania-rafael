@@ -10,7 +10,10 @@ Co robi:
 - pomija fotowoltaikę (typ „utility-scale solar”),
 - pomija wiersze z oznaczeniem TransitionZero („TZ:” w kolumnie „Other IDs (unit/phase)”) dowolnego typu –
   według arkusza About są na licencji CC BY-NC 4.0, a reszta GEM na CC BY 4.0,
-- zapisuje tylko potrzebne pola do public/data/zrodla-gem.geojson (jeden punkt = jedna faza/blok).
+- zapisuje tylko potrzebne pola do public/data/zrodla-gem.geojson (jeden punkt = jedna faza/blok),
+- właściciel (kolumna „Owner(s)”, D2 – decyzje Ani 10.12.2026): dosłownie jak w GEM, z udziałami w nawiasach;
+  „unknown” i spółka cywilna („s.c.”/„SC”) – puste pole (jak osoba prywatna); nazwa bez formy spółki spoza listy
+  sprawdzonych zatrzymuje wyciąg – najpierw ręczne sprawdzenie, czy to nie osoba prywatna.
 """
 import json
 import re
@@ -37,8 +40,48 @@ POLA = {
     'GEM location ID': 'gem_location_id',
     'GEM unit/phase ID': 'gem_unit_id',
     'GEM.Wiki URL': 'gem_wiki',
+    'Owner(s)': 'wlasciciel',
 }
 TZ = re.compile(r'\bTZ:')
+
+# Właściciel – prywatność (D2). Część z formą spółki albo słowem typowym dla firmy/instytucji przechodzi bez zmian.
+FORMA_FIRMY = re.compile(
+    r'\b(S\.?A\.?|sp\.?\s*z\s*o\.?\s*o\.?|sp\.?\s*k\.?|S\.?K\.?A\.?|sp\.?\s*j\.?|GmbH|AG|SE|Ltd|LLC|Inc|A/S|AS|AB|B\.?V\.?|N\.?V\.?|'
+    r'S\.?r\.?l\.?|Oy|Kft|plc|LP|Spółka|spółka|Group|Grupa|Holding|Fund|Partners|Energ\w*|Power|Wind|Wiatr\w*|Elektr\w*|Ciepł\w*|'
+    r'Fundusz|Gmina|Miasto|Skarb|PGE|Tauron|Enea|Energa|Orlen|PKN|ZE|Zakład\w*|Przedsiębiorstwo|Kopalnia|Huta|Spółdzielnia|'
+    r'Agencja|Investments?|Capital|Renewables?|Development|Projekt\w*|Solar|Hydro|KGHM|Synthos|Azoty|Polska|Poland|Polish)\b',
+    re.IGNORECASE,
+)
+# Nazwy bez formy spółki sprawdzone ręcznie 10.12.2026 (wydanie GEM z września 2026): firmy, fundusze, konsorcja – nie osoby.
+SPRAWDZONE_BEZ_FORMY = {
+    'CVC DIF', 'Enerco', 'Enern', 'Equinor ASA', 'ERG SpA', 'Fortum Oyj', 'IKEA', 'Mirova', 'Novenergia',
+    'OW Ocean Winds', 'Stora Enso Oyj', 'Taalerii SolarWind II', 'Windflower', 'ZAK-PKE Consortium',
+}
+BRAK_WLASCICIELA = {'unknown', '--', ''}
+SPOLKA_CYWILNA = re.compile(r'\bs\.?\s?c\.?$', re.IGNORECASE)
+UDZIAL = re.compile(r'\s*\[[^\]]*\]\s*$')
+
+
+def wlasciciel(tekst, licznik, nieznane):
+    """Pole „Owner(s)” → napis dosłownie albo None. Pomija „unknown” i spółki cywilne; nieznane nazwy bez formy – do listy."""
+    if tekst is None:
+        return None
+    czesci = [c.strip() for c in str(tekst).split(';')]
+    zostaja = []
+    for c in czesci:
+        nazwa = UDZIAL.sub('', c).strip()
+        if nazwa.lower() in BRAK_WLASCICIELA:
+            licznik['unknown'] += 1
+            continue
+        if SPOLKA_CYWILNA.search(nazwa):
+            licznik['spolka_cywilna'] += 1
+            continue
+        if not FORMA_FIRMY.search(nazwa) and nazwa not in SPRAWDZONE_BEZ_FORMY:
+            nieznane.add(nazwa)
+        zostaja.append(c)
+    if not zostaja:
+        return None
+    return str(tekst) if len(zostaja) == len(czesci) else '; '.join(zostaja)
 
 
 def numer_kolumny(ref):
@@ -92,6 +135,8 @@ def main():
 
     polska = pominiete_pv = pominiete_tz = tz_poza_pv = bez_wspolrzednych = 0
     cechy = []
+    licznik_wl = {'unknown': 0, 'spolka_cywilna': 0}
+    nieznane = set()
     for w in wiersze:
         if w.get(idx['Country/area']) != 'Poland':
             continue
@@ -112,6 +157,7 @@ def main():
             continue
         wl = {nowa: w.get(idx[stara]) for stara, nowa in POLA.items()}
         wl['moc_mw'] = liczba(wl['moc_mw'])
+        wl['wlasciciel'] = wlasciciel(wl['wlasciciel'], licznik_wl, nieznane)
         if wl['faza'] in ('--', ''):
             wl['faza'] = None
         cechy.append({
@@ -120,6 +166,12 @@ def main():
             'properties': wl,
         })
 
+    if nieznane:
+        sys.exit(
+            'STOP – właściciele bez formy spółki, jeszcze niesprawdzeni (czy to nie osoba prywatna?):\n  '
+            + '\n  '.join(sorted(nieznane))
+            + '\nPo sprawdzeniu: firma → dopisz do SPRAWDZONE_BEZ_FORMY; osoba → reguła pustego pola. Plik NIE został zapisany.'
+        )
     geojson = {
         'type': 'FeatureCollection',
         'atrybucja': 'Global Energy Monitor, Global Integrated Power Tracker, September 2026 release',
@@ -135,6 +187,8 @@ def main():
     print(f'Wiersze dla Polski: {polska}')
     print(f'Pominięte: fotowoltaika {pominiete_pv}, z oznaczeniem TZ {pominiete_tz} (w tym poza fotowoltaiką: {tz_poza_pv}), bez współrzędnych {bez_wspolrzednych}')
     print(f'Zapisane do {WYNIK}: {len(cechy)} punktów')
+    z_wl = sum(1 for c in cechy if c['properties']['wlasciciel'])
+    print(f'Właściciel: {z_wl} z {len(cechy)} punktów; pominięte części: unknown {licznik_wl["unknown"]}, spółka cywilna {licznik_wl["spolka_cywilna"]}')
     print(f'Wiatr lądowy: {len(lad)} wierszy, działające {len(dzialajace)}, suma mocy działających {sum(p["moc_mw"] or 0 for p in dzialajace):.1f} MW')
 
 
