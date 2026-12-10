@@ -455,7 +455,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
   - liczby (10.12.2026): właściciel w 653 z 699 punktów; działające elektrownie (węgiel, gaz i olej, woda, szczytowo-pompowe): 166 z 167; działające farmy lądowe: 235 z 260; farmy lądowe w budowie: 7 z 7;
   - kontrola ponownego wyciągu: 699 punktów, metadane i wszystkie dotychczasowe pola identyczne ze starym plikiem (0 różnic), nowe tylko `wlasciciel`; plik 297 283 → 328 126 B (+10,4%), po kompresji gzip +4,1 KB;
   - test: `scripts/testy-gem.mjs` (w `npm run sprawdz`); na stronie pole jeszcze nie jest pokazywane (okienko elektrowni – etap D3).
-  - zadanie dla D3 (decyzja Ani 10.12.2026): gdy udziały właścicieli sumują się do mniej niż 100% (np. 4 farmy lądowe po pominięciu „unknown” i spółki cywilnej), okienko pokazuje dopisek „pozostałe udziały – brak danych”.
+  - znacznik niepełnego właściciela (D3, decyzja Ani 10.12.2026): gdy reguła prywatności usuwa tylko część właścicieli, skrypt dopisuje pole `wlasciciel_niepelny: true` (tylko wtedy; 10.12.2026: 4 rekordy – Golice, Orla faza 1 i 2, Poniec II), a okienko pokazuje „pozostali właściciele – brak danych” / „other owners – no data”; bez reguły sumy udziałów (GEM nie zawsze podaje udziały). Kontrola: 699 punktów, 0 różnic poza nowym polem.
 - **Data sprawdzenia:** 20.11.2026; pole właściciela: 10.12.2026
 - **Poziom weryfikacji:** 1 (arkusz About przeczytany w całości; wyciąg sprawdzony liczbowo: 8 962,5 MW działających farm lądowych zgodne z analizą pliku źródłowego); pole właściciela – także 1 (ten sam plik, decyzja Ani 10.12.2026)
 

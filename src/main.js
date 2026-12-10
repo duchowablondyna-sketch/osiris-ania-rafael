@@ -6,6 +6,7 @@ import { t, tn, liczba, zDanych, tekstPl, LOCALE, formatCzasu, formatDoby, forma
 import { dodajWarstweMocy } from './moce.js';
 import { utworzOkienka } from './okienko.js';
 import { utworzBrakDanych } from './brak-danych.js';
+import { budujOkienkoGem, zakresLat, wlascicieleBezPowtorzen, posortujFazy, wlascicieleFarmy } from './okienko-gem.js';
 import { uruchomKarte, podlaczOkienkoPolski } from './karta.js';
 import { wiecejPonizej, wysokoscPrzycisku } from './wiecej-ponizej.js';
 import { pamietajRozwiniecie, czytajRozwiniecie, zapiszRozwiniecie, TELEFON } from './zwijanie.js';
@@ -596,30 +597,29 @@ map.on('load', () => {
 
   okienka.dodaj({ id: 'elektrownie', warstwy: ['elektrownie'], tresc: (obiekty) => {
     const p = obiekty[0].properties;
-    const el = document.createElement('div');
-    const tytul = document.createElement('strong');
-    tytul.textContent = p.nazwa;
-    el.append(tytul);
-    const linia = (tekst) => {
-      el.append(document.createElement('br'));
-      const span = document.createElement('span');
-      span.textContent = tekst;
-      el.append(span);
-    };
-    linia(t(`elektrownia.${p.rodzaj}`));
-    if (p.rodzaj === 'pompowa') linia(t('elektrownia.pompowa_opis'));
+    const co = [t(`elektrownia.${p.rodzaj}`)];
+    if (p.rodzaj === 'pompowa') co.push(t('elektrownia.pompowa_opis'));
     const paliwa = (p.paliwa ?? '').split(';').filter(Boolean).map((x) => kategoriaGem('gem.paliwo.', x));
-    if (p.rodzaj === 'wegiel' && paliwa.length) linia(t('elektrownia.rodzaj_wegla', paliwa.join(', ')));
-    if (p.rodzaj === 'gaz' && paliwa.length) linia(t('elektrownia.paliwo', paliwa.join(', ')));
+    if (p.rodzaj === 'wegiel' && paliwa.length) co.push(t('elektrownia.rodzaj_wegla', paliwa.join(', ')));
+    if (p.rodzaj === 'gaz' && paliwa.length) co.push(t('elektrownia.paliwo', paliwa.join(', ')));
     if (p.rodzaj === 'woda' || p.rodzaj === 'pompowa') {
       const typy = (p.technologie ?? '').split(';').filter(Boolean).map((x) => kategoriaGem('gem.technologia.', x));
-      if (typy.length) linia(t('elektrownia.typ', typy.join(', ')));
+      if (typy.length) co.push(t('elektrownia.typ', typy.join(', ')));
     }
     // Odmiana: 1 blok; 2–4, 22–24… bloki (ale 12–14 bloków); pozostałe bloków (EN: 1 unit, 2 units) – tn().
-    linia(t('elektrownia.moc', liczba(p.moc), tn('liczba.blok', p.bloki)));
-    linia(t('elektrownia.moc_zainstalowana'));
-    linia(t(p.dokladnosc === 'exact' ? 'lokalizacja.dokladna' : 'lokalizacja.przyblizona'));
-    el.append(linijkaZrodla('GEM', 'dane', formatMiesiaca(DANE_ELEKTROWNI[p.rodzaj])));
+    co.push(t('elektrownia.moc', liczba(p.moc), tn('liczba.blok', p.bloki)));
+    co.push(t('elektrownia.moc_zainstalowana'));
+    const el = budujOkienkoGem({
+      nazwa: p.nazwa,
+      co,
+      wlasciciele: wlascicieleBezPowtorzen(JSON.parse(p.wlasciciele ?? '[]')),
+      jednostka: 'liczba.blok',
+      ileBlokow: p.bloki,
+      lata: zakresLat(JSON.parse(p.lata ?? '[]')),
+      dokladnosc: p.dokladnosc,
+      wiki: p.gem_wiki,
+      zrodlo: linijkaZrodla('GEM', 'dane', formatMiesiaca(DANE_ELEKTROWNI[p.rodzaj])),
+    });
     return { el, lngLat: obiekty[0].geometry.coordinates };
   } });
 
@@ -700,25 +700,26 @@ map.on('load', () => {
   okienka.dodaj({ id: 'farmy-lad', warstwy: ['farmy-lad-dziala', 'farmy-lad-budowa'], tresc: (obiekty) => {
     const lokalizacja = obiekty[0].properties.gem_location_id;
     const fazy = obiekty.filter((f) => f.properties.gem_location_id === lokalizacja);
-    const unikalne = [...new Map(fazy.map((f) => [f.properties.gem_unit_id, f.properties])).values()];
+    // Fazy rosnąco: 1, 2, … (decyzja Ani 10.12.2026).
+    const unikalne = posortujFazy([...new Map(fazy.map((f) => [f.properties.gem_unit_id, f.properties])).values()]);
     const p = unikalne[0];
-    const el = document.createElement('div');
-    const tytul = document.createElement('strong');
-    tytul.textContent = p.nazwa;
-    el.append(tytul);
-    const linia = (tekst) => {
-      el.append(document.createElement('br'));
-      const span = document.createElement('span');
-      span.textContent = tekst;
-      el.append(span);
-    };
-    for (const f of unikalne) {
+    const co = unikalne.map((f) => {
       const moc = typeof f.moc_mw === 'number' ? `${liczba(f.moc_mw)} MW` : t('farmy.moc_brak');
       const rok = f.rok_uruchomienia ? t('farmy.uruchomienie', f.rok_uruchomienia) : '';
-      linia(`${opisFazy(f.faza)}${moc}, ${statusLadowej(f.status)}${rok}`);
-    }
-    linia(t(p.dokladnosc_lokalizacji === 'exact' ? 'lokalizacja.dokladna' : 'lokalizacja.przyblizona'));
-    el.append(linijkaZrodla('GEM', 'dane', formatMiesiaca(DANE_WIATR_GEM))); // dane wiatrowe: Global Wind Power Tracker
+      return `${opisFazy(f.faza)}${moc}, ${statusLadowej(f.status)}${rok}`;
+    });
+    // Właściciel raz, gdy wszystkie fazy mają tego samego; inaczej przy każdej fazie (etykieta „faza 1: ”).
+    const wlasciciele = wlascicieleFarmy(unikalne, opisFazy);
+    const el = budujOkienkoGem({
+      nazwa: p.nazwa,
+      co,
+      wlasciciele,
+      jednostka: null,
+      lata: null, // rok uruchomienia jest w linijce fazy
+      dokladnosc: p.dokladnosc_lokalizacji,
+      wiki: p.gem_wiki,
+      zrodlo: linijkaZrodla('GEM', 'dane', formatMiesiaca(DANE_WIATR_GEM)), // dane wiatrowe: Global Wind Power Tracker
+    });
     return { el, lngLat: obiekty[0].geometry.coordinates };
   } });
 

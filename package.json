@@ -8,7 +8,7 @@
     "prebuild": "node scripts/pobierz-pse.mjs && node scripts/karta/pobierz.mjs && node scripts/podsumowanie.mjs && node scripts/pse-moce/sprawdzono.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "sprawdz": "node scripts/sprawdz-skladnie.mjs && node scripts/testy-straznik.mjs && vite build && node --test scripts/testy-jezyki.mjs scripts/testy-okienko.mjs scripts/karta/testy.mjs scripts/karta/testy-panel.mjs scripts/pse-moce/testy.mjs scripts/testy-pse.mjs scripts/testy-wyszukiwarka.mjs scripts/testy-kalkulator.mjs scripts/testy-kalendarz.mjs scripts/testy-osd.mjs scripts/testy-naglowki.mjs scripts/testy-katalog.mjs scripts/testy-gem.mjs scripts/robot-zrodla/testy.mjs scripts/rce-historia/testy.mjs scripts/rce-historia/testy-robot.mjs && node scripts/testy-przegladarka.mjs"
+    "sprawdz": "node scripts/sprawdz-skladnie.mjs && node scripts/testy-straznik.mjs && vite build && node --test scripts/testy-jezyki.mjs scripts/testy-okienko.mjs scripts/karta/testy.mjs scripts/karta/testy-panel.mjs scripts/pse-moce/testy.mjs scripts/testy-pse.mjs scripts/testy-wyszukiwarka.mjs scripts/testy-kalkulator.mjs scripts/testy-kalendarz.mjs scripts/testy-osd.mjs scripts/testy-naglowki.mjs scripts/testy-katalog.mjs scripts/testy-gem.mjs scripts/testy-okienko-gem.mjs scripts/robot-zrodla/testy.mjs scripts/rce-historia/testy.mjs scripts/rce-historia/testy-robot.mjs && node scripts/testy-przegladarka.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",
