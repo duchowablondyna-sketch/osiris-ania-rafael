@@ -749,6 +749,85 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
   return { bledy };
 }
 
+// ── D3: okienko elektrowni z GEM (Bełchatów) – kliknięcie w znaczek na kadrze startowym (1440×900, bez ruchu) ──
+// Punkt Bełchatowa na ekranie zmierzony 10.12.2026 (kadr PL i EN różni się szerokością okienka PSE). Najpierw
+// kliknięcie w punkt; przy chybieniu szukanie najechaniem w promieniu 24 px. Gdy i to chybi – czytelny komunikat
+// (kadr startowy się zmienił → zmierzyć punkt na nowo).
+const OKIENKO_GEM_PUNKT = { '/mapa/': { x: 804, y: 525 }, '/en/map/': { x: 802, y: 509 } };
+const BELCHATOW = 'Belchatow power station';
+async function sprawdzOkienkoGem(przegladarka, sciezka) {
+  const bledy = [];
+  const slownik = sciezka.startsWith('/en/') ? en : pl;
+  const viewport = { width: 1440, height: 900 };
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce' });
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) return trasa.abort('blockedbyclient');
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  const tytul = () => strona.evaluate(() => [...document.querySelectorAll('.okienko')].find((o) => !o.hidden && o.querySelector('.okienko-gem'))?.querySelector('strong')?.textContent ?? null);
+  try {
+    await strona.goto(`${BAZA}${sciezka}`, { waitUntil: 'networkidle' });
+    await strona.waitForFunction(() => document.querySelector('canvas.maplibregl-canvas'), null, { timeout: 15_000 });
+    await strona.waitForTimeout(2500);
+    const start = OKIENKO_GEM_PUNKT[sciezka];
+    let punkt = null;
+    await strona.mouse.click(start.x, start.y);
+    await strona.waitForTimeout(300);
+    if ((await tytul()) === BELCHATOW) punkt = start;
+    for (let dy = -24; !punkt && dy <= 24; dy += 4) {
+      for (let dx = -24; !punkt && dx <= 24; dx += 4) {
+        await strona.mouse.move(start.x + dx, start.y + dy);
+        await strona.waitForTimeout(40);
+        if ((await tytul()) === BELCHATOW) punkt = { x: start.x + dx, y: start.y + dy };
+      }
+    }
+    if (!punkt) {
+      bledy.push(`nie trafiono w elektrownię Bełchatów koło (${start.x}, ${start.y}) – kadr startowy się zmienił? zmierz punkt na nowo (OKIENKO_GEM_PUNKT)`);
+      return { bledy };
+    }
+    if (punkt !== start) {
+      await strona.mouse.click(punkt.x, punkt.y);
+      await strona.waitForTimeout(300);
+    }
+    const o = await strona.evaluate(() => {
+      const okno = document.querySelector('.okienko.okienko--przypiete');
+      if (!okno) return null;
+      const r = okno.getBoundingClientRect();
+      const a = okno.querySelector('a.okienko-gem__wiki');
+      return {
+        tekst: okno.textContent,
+        sekcje: [...okno.querySelectorAll('.okienko-gem__sekcja')].map((e) => e.textContent),
+        szer: r.width, l: r.left, t: r.top, p: r.right, d: r.bottom,
+        link: a && { href: a.href, target: a.target, rel: a.rel },
+      };
+    });
+    if (!o) return { bledy: [...bledy, 'po kliknięciu Bełchatowa okienko nie jest przypięte'] };
+    const wymagane = [
+      slownik['gem.nazwa_wg'],
+      slownik['gem.wlasciciel']('PGE Górnictwo i Energetyka Konwencjonalna SA [100%]'),
+      slownik['gem.wlasciciel_podpis'],
+      slownik['gem.uruchomienie_bloki']('1983–2011', `12 ${sciezka.startsWith('/en/') ? 'units' : 'bloków'}`),
+      slownik['lokalizacja.dokladna'],
+    ];
+    for (const w of wymagane) if (!o.tekst.includes(w)) bledy.push(`w okienku brak „${w}”`);
+    if (o.sekcje.join('|') !== [slownik['gem.sekcja.co'], slownik['gem.sekcja.czyje']].join('|')) bledy.push(`sekcje okienka: ${o.sekcje.join(', ')}`);
+    if (!o.link) bledy.push('brak linku GEM.wiki');
+    else {
+      if (o.link.href !== 'https://www.gem.wiki/Belchatow_power_station') bledy.push(`link GEM.wiki: ${o.link.href}`);
+      if (o.link.target !== '_blank' || o.link.rel !== 'noopener noreferrer') bledy.push(`link GEM.wiki: target=${o.link.target} rel=${o.link.rel}`);
+    }
+    if (Math.round(o.szer) !== 320) bledy.push(`szerokość okienka ${Math.round(o.szer)} px (ma być 320)`);
+    if (o.l < 0 || o.t < 0 || o.p > viewport.width || o.d > viewport.height) bledy.push('okienko wychodzi poza ekran');
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
+}
+
 let przegladarka;
 let czerwone = 0;
 try {
@@ -801,6 +880,12 @@ try {
       if (bledy.length) czerwone++;
     }
   }
+  for (const sciezka of ['/mapa/', '/en/map/']) {
+    const { bledy } = await sprawdzOkienkoGem(przegladarka, sciezka);
+    console.log(`${bledy.length ? '✗' : '✓'} okienko  ${sciezka} 1440×900  (Bełchatów: właściciel, lata, GEM.wiki, 320 px)`);
+    for (const b of bledy) console.log(`    ${b}`);
+    if (bledy.length) czerwone++;
+  }
   for (const sciezka of ['/', '/en/']) {
     for (const viewport of OPIS_WIDOKI) {
       const { bledy, zapas } = await sprawdzOpis(przegladarka, sciezka, viewport);
@@ -816,7 +901,7 @@ try {
 }
 
 const SPRAWDZEN =
-  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length);
+  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length) + 2;
 if (czerwone) {
   console.error(`\nPrzeglądarka: ${czerwone} z ${SPRAWDZEN} sprawdzeń z błędem.`);
   process.exit(1);

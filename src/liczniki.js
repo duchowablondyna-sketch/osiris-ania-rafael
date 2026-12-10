@@ -35,9 +35,15 @@ export function zbierzElektrownie(geo) {
         paliwa: new Set(),
         technologie: new Set(),
         dokladnosc: p.dokladnosc_lokalizacji,
+        lata: [],
+        wlasciciele: [],
+        wiki: p.gem_wiki ?? null,
       });
     }
     const e = lokalizacje.get(klucz);
+    // D3: dane do okienka (właściciel bloku dosłownie z GEM, rok uruchomienia bloku) – liczników nie zmieniają.
+    if (p.rok_uruchomienia) e.lata.push(p.rok_uruchomienia);
+    e.wlasciciele.push({ wlasciciel: p.wlasciciel ?? null, wlasciciel_niepelny: p.wlasciciel_niepelny === true });
     e.moc += p.moc_mw ?? 0;
     e.bloki += 1;
     if (p.paliwo) for (const paliwo of p.paliwo.split(', ')) e.paliwa.add(paliwo);
@@ -56,6 +62,10 @@ export function zbierzElektrownie(geo) {
         paliwa: [...e.paliwa].join(';'),
         technologie: [...e.technologie].join(';'),
         dokladnosc: e.dokladnosc,
+        // MapLibre zamienia tablice we właściwościach na napisy – zapisujemy JSON wprost.
+        lata: JSON.stringify(e.lata),
+        wlasciciele: JSON.stringify(e.wlasciciele),
+        gem_wiki: e.wiki,
       },
     })),
   };

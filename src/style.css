@@ -3062,3 +3062,52 @@ button.panel-moce__nazwa:hover {
     transform: translate(-50%, -50%);
   }
 }
+
+/* ── Okienka GEM: elektrownie i lądowe farmy (D3, decyzje Ani 10.12.2026) – szerokość jak stacja PSE ── */
+.okienko:has(.okienko-gem) {
+  max-width: min(320px, calc(100vw - 16px));
+}
+
+.okienko-gem__linia {
+  display: block;
+}
+
+.okienko-gem__podpis {
+  font-size: 0.75rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.okienko-gem > .okienko-gem__podpis:nth-child(2) {
+  margin-bottom: 4px;
+}
+
+.okienko-gem__wciecie {
+  padding-left: 12px;
+}
+
+.okienko-gem__wlasciciel {
+  overflow-wrap: anywhere;
+}
+
+.okienko-gem__uwaga {
+  font-style: italic;
+  color: var(--tekst-pomocniczy);
+}
+
+/* Dolna linijka: lokalizacja i GEM.wiki przed „ŹRÓDŁO GEM · dane: …” – tym samym krojem co linijka źródła. */
+.okienko-gem__wiki {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Nagłówki sekcji „Co to jest” / „Czyje i od kiedy” (styl jak etykieta „ŹRÓDŁO”) */
+.okienko-gem__sekcja {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--zloto);
+}
