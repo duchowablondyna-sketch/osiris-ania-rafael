@@ -2,7 +2,7 @@
      Teksty: słowniki src/teksty/pl.js i en.js (klucze stopka.…). Nazwy licencji, wymagane podpisy i linki są w obu wersjach
      te same (wyjątek: streszczenie CC BY 4.0 – deed.pl / deed.en; pilnuje tego test języków). Podpis NASA – w oryginale,
      wspólny dla obu wersji. Miejsca na daty (span z id) wypełnia JavaScript; do tego czasu „wczytywanie…”.
-     D6.2: wpisy oznaczone data-zrodlo (skad, cena, …) pokazuje też sekcja „Źródła” dużej karty na mapie – jako kopię
+     D6.2: wpisy oznaczone data-zrodlo (skad, cena, wiatr, siec) pokazuje też sekcja „Źródła” dużej karty na mapie – jako kopię
      bez id (src/karta-duza.js); stopka zostaje cała i wygląda tak samo. -->
 <footer class="stopka">
   <!-- Prawy róg wiersza „Źródła i licencje”: prawa autorskie i „O nas” (nic się nie przesuwa). Na telefonie (do 640 px)
@@ -44,11 +44,11 @@
   {{stopka.tlo_noc}}
   {{stopka.tla}}
   <br />
-  {{stopka.moce}}
-  {{stopka.wykaz}}
+  <span data-zrodlo="siec">{{stopka.moce}}</span>
+  <span data-zrodlo="siec">{{stopka.wykaz}}</span>
   {{stopka.miejsca}}
-  {{stopka.osd_pge}}
-  {{stopka.osd_energa}}
+  <span data-zrodlo="siec">{{stopka.osd_pge}}</span>
+  <span data-zrodlo="siec">{{stopka.osd_energa}}</span>
   <br />
   {{stopka.linie}}
   <br />

@@ -1,16 +1,19 @@
 // Narzędzia zakładki „Gdzie” (decyzje Ani 27.11.2026): w jednym miejscu – tam, gdzie pole „Ile MW potrzebujesz?”
 // (kolejność E1/C1 bez zmian) – pole MW i pole „Szukaj stacji po nazwie”; pod nimi podsumowanie podzielone na
-// operatorów (wariant 2: lista, operator pod operatorem), każda pozycja z wynikiem przewija do swojej sekcji.
-// Sekcje PSE, PGE i Energi zostają na miejscu i w tym samym wyglądzie – filtrują swoje listy same (zastosuj(filtr)).
+// operatorów (wariant 2: lista, operator pod operatorem). Od D6.2c (decyzje Ani 11.12.2026, wariant A) sekcje PSE,
+// PGE i Energi stoją w dużej karcie „siec”: pozycja z wynikiem otwiera kartę od razu przy sekcji swojego operatora
+// (po zamknięciu fokus wraca na tę pozycję), a linijka filtra u góry karty mówi, jaki filtr działa (bez filtra ukryta).
+// Sekcje filtrują swoje listy same (zastosuj(filtr)).
 //
 // Kolejny operator (np. Stoen) dołącza jednym wywołaniem: narzedzia.dodaj({ klucz, nazwa, cel, zastosuj }), gdzie
 //   nazwa – klucz słownika z nazwą operatora (gdzie.operator.…),
-//   cel – id elementu, do którego przewija „↓” (albo funkcja zwracająca id),
+//   cel – id elementu w karcie, przy którym karta się otwiera (albo funkcja zwracająca id),
 //   zastosuj(filtr) – filtruje listę operatora i zwraca { gotowe, rok, razem, pasujace, etykiety?, dokladne }
 //   (dla grup – gotowe: zastosujFiltrGrup z src/osd-wspolne.js).
 // Mocy nie dodajemy – ani między operatorami, ani między grupami (zdanie pod podsumowaniem).
 import { t, tn } from './jezyk.js';
 import { czytajMw, doPorownania, wierszOperatora } from './wyszukiwarka-mocy.js';
+import { otworzKarte } from './karta-duza.js';
 
 export function narzedziaGdzie({ formatMw }) {
   const el = (id) => document.getElementById(id);
@@ -21,17 +24,11 @@ export function narzedziaGdzie({ formatMw }) {
   const wynik = el('gdzie-wynik');
   const naglowek = el('gdzie-naglowek');
   const lista = el('gdzie-podsumowanie');
+  const filtrKarty = el('karta-siec-filtr');
   const operatorzy = [];
 
-  function przewin(e, id) {
-    e.preventDefault();
-    const cel = el(id);
-    if (!cel) return;
-    const ruch = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    cel.scrollIntoView({ block: 'start', behavior: ruch });
-  }
-
-  // Jedna pozycja podsumowania: tekst ze słownika; z wynikiem – odnośnik do sekcji operatora ze złotą strzałką.
+  // Jedna pozycja podsumowania: tekst ze słownika; z wynikiem – przycisk otwierający kartę „siec” przy sekcji
+  // operatora, ze złotą strzałką ▸ (jak inne rzeczy, które się otwierają).
   function pozycja(op, w, filtr) {
     const li = document.createElement('li');
     li.dataset.operator = op.klucz;
@@ -45,21 +42,23 @@ export function narzedziaGdzie({ formatMw }) {
       r.rodzaj === 'liczba'
         ? t('gdzie.liczba', nazwa, r.n, r.razem, t(`gdzie.jednostka.${op.jednostka}`))
         : t(`gdzie.lista.${op.jednostka}`, nazwa, r.n, r.etykiety.join(', '));
-    const id = typeof op.cel === 'function' ? op.cel() : op.cel;
-    const a = document.createElement('a');
-    a.className = 'gdzie__do-sekcji';
-    a.href = `#${id}`;
-    a.append(`${tekst} `);
+    const przycisk = document.createElement('button');
+    przycisk.type = 'button';
+    przycisk.className = 'gdzie__do-sekcji';
+    przycisk.setAttribute('aria-haspopup', 'dialog');
+    przycisk.append(`${tekst} `);
     const strzalka = document.createElement('span');
     strzalka.className = 'gdzie__strzalka';
     strzalka.setAttribute('aria-hidden', 'true');
-    strzalka.textContent = '↓';
+    strzalka.textContent = '▸';
     const czytnik = document.createElement('span');
     czytnik.className = 'tylko-czytnik';
     czytnik.textContent = ` – ${t('gdzie.do_listy')}`;
-    a.append(strzalka, czytnik);
-    a.addEventListener('click', (e) => przewin(e, typeof op.cel === 'function' ? op.cel() : op.cel));
-    li.append(a);
+    przycisk.append(strzalka, czytnik);
+    przycisk.addEventListener('click', () =>
+      otworzKarte('siec', przycisk, { cel: typeof op.cel === 'function' ? op.cel() : op.cel }),
+    );
+    li.append(przycisk);
     // Ta sama nazwa stacji w kilku grupach – mogą to być różne miejsca (to samo zdanie co dotąd przy PGE).
     for (const d of r.dokladne ?? []) {
       const p = document.createElement('span');
@@ -80,6 +79,12 @@ export function narzedziaGdzie({ formatMw }) {
     const dzialaMw = mw.stan === 'ok';
     const dzialaNazwa = Boolean(doPorownania(nazwa));
     wynik.hidden = !dzialaMw && !dzialaNazwa;
+    // Linijka filtra w karcie: tylko działające części („co najmniej 150 MW”, „„kutno””); bez filtra ukryta.
+    const czesci = [];
+    if (dzialaMw) czesci.push(t('gdzie.filtr_mw', formatMw(mw.mw)));
+    if (dzialaNazwa) czesci.push(t('gdzie.filtr_nazwa', nazwa));
+    filtrKarty.hidden = !czesci.length;
+    filtrKarty.textContent = czesci.length ? t('gdzie.filtr', czesci.join(' · ')) : '';
     if (wynik.hidden) {
       lista.replaceChildren();
       return;

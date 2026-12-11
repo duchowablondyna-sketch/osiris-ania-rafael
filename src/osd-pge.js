@@ -97,12 +97,12 @@ export function dodajOsdPge({ okienka, linijkaZrodla, poZaladowaniu }) {
       dane = d;
       wypelnij();
       sekcja.hidden = false;
-      poZaladowaniu?.();
+      poZaladowaniu?.(dane.zrodlo.stan_na);
     })
     .catch(() => {
       document.getElementById('osd-pge-opis').replaceChildren(element('p', 'brak-danych', t('osd.brak_danych')));
       sekcja.hidden = false;
-      poZaladowaniu?.();
+      poZaladowaniu?.(null);
     });
 
   // Operator w narzędziach „Gdzie”: filtr MW (według 2031) i nazwy stacji – lista sekcji i wynik do podsumowania.
