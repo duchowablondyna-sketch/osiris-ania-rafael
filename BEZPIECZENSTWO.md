@@ -231,3 +231,4 @@
 - [ ] (9.12.2026) Historia RCE: zapisywać przy dobie datę publikacji PSE (`publication_ts_utc`), żeby było widać, kiedy PSE poprawiło dane wstecz – zmiana formatu pliku, osobny etap.
 - [ ] (11.12.2026) Kalendarz – najbliższy termin: od 1.01.2027 Rybnik (lata 2026–2027) będzie najbliższym terminem przez cały 2027 r. (reguła: termin mija po końcu całego okresu); 1.01.2027 minie też termin umowy EPC (ej1-umowa-epc). Wrócić do reguły przed końcem 2026 r.
 - [ ] (11.12.2026) Kalendarz – twarde spacje w dalszych zdaniach wpisów i wielkościach przy terminach (np. 6,40 zł/MWh, 0,2141 zł/kWh, 800 mln zł, 0,1925 zł/kWh netto) – przy D6.1b.
+- [ ] (11.12.2026) M2c – przenieść funkcje formatujące terminy kalendarza do czystego pliku wspólnego dla strony i serwera MCP (jedno źródło prawdy) – przed M3.
