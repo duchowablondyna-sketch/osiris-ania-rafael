@@ -192,8 +192,9 @@
           </div>
         </div>
 
-        <!-- GDZIE SIĘ PODŁĄCZYĆ? – na górze narzędzia (pole MW i szukanie po nazwie), pod nimi dwie warstwy z dawnej legendy,
-             dalej dawna zakładka „Gdzie”: wolna moc PSE, PGE, Energa (kolejność bez zmian). -->
+        <!-- GDZIE SIĘ PODŁĄCZYĆ? – na górze narzędzia (pole MW i szukanie po nazwie) z podsumowaniem na operatorów, pod nimi
+             linijka „Wolna moc dla odbiorców” (otwiera dużą kartę „siec” z listami PSE, PGE i Energi – D6.2c) i dwie warstwy
+             z dawnej legendy. -->
         <div class="panel__sekcja" id="panel-siec" data-pytanie="siec" hidden>
           <div class="panel-moce">
           <!-- E1 „Planuję inwestycję” (decyzje Ani 26.11.2026): pole filtruje listę stacji poniżej (bez drugiej listy) –
@@ -228,6 +229,13 @@
             </div>
           </div>
           </div>
+          <!-- D6.2c (decyzje Ani 11.12.2026, wariant A): pod polami i podsumowaniem jedna linijka-przycisk – wolna moc PSE,
+               PGE i Energi otwiera się w dużej karcie „siec” (src/karta-duza.js). Daty „stan na” z plików danych operatorów
+               (src/moce.js, src/osd-pge.js, src/osd-energa.js). -->
+          <button type="button" class="wiatr-slonce wolna-moc" data-karta="siec" aria-haspopup="dialog">
+            <span class="wskaznik__tytul">{{panel.wolna_moc}}</span>
+            <span class="wskaznik__skrot" id="siec-skrot">{{wspolne.wczytywanie}}</span>
+          </button>
           <ul class="karta__warstwy">
           <li><label><input type="checkbox" data-warstwa="moce" checked />
             <svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><polygon points="12,0.7 18.3,4.35 18.3,11.65 12,15.3 5.7,11.65 5.7,4.35" fill="none" stroke="#05070d" stroke-width="2.6" /><polygon points="12,0.7 18.3,4.35 18.3,11.65 12,15.3 5.7,11.65 5.7,4.35" fill="none" stroke="#2dd4bf" stroke-width="1.3" stroke-dasharray="1.8 1.3" /><polygon points="12,3.6 15.8,5.8 15.8,10.2 12,12.4 8.2,10.2 8.2,5.8" fill="#2dd4bf" stroke="#05070d" stroke-width="1" /></svg>
@@ -236,67 +244,6 @@
             <svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><line x1="1" y1="8" x2="23" y2="8" stroke="#05070d" stroke-width="5" /><line x1="1" y1="8" x2="23" y2="8" stroke="#f2c14e" stroke-width="3" /></svg>
             <span><strong>{{leg.linie}}</strong> <span class="legenda__licznik" data-licznik="linie">{{wspolne.wczytywanie}}</span> <span class="legenda__opis">{{leg.linie_opis}}</span></span></label></li>
           </ul>
-        <div class="panel-moce" id="panel-moce">
-          <h2 class="panel-moce__tytul">{{moce.tytul}}</h2>
-          <!-- Zdanie-wniosek (Etap C1, wariant B) – z danych (src/moce-teksty.js); bez wykazu albo zdań PSE ukryte. -->
-          <p class="panel-moce__wniosek" id="moce-wniosek" hidden></p>
-          <!-- „Nie sumujemy” z analogią – zaraz pod zdaniem-wnioskiem, widoczne bez przewijania we wszystkich widokach
-               (Etap C1, decyzja Ani 25.11.2026: jedna kolejność wszędzie, bez osobnej wersji dla telefonu). -->
-          <p class="panel-moce__uwaga" id="moce-nie-sumujemy">{{moce.szacunek}} {{moce.szacunek_analogia}}</p>
-          <p class="panel-moce__wazne">{{moce.wazne}} <span id="moce-osd-wstep">{{moce.osd_wstep}}</span></p>
-          <!-- OSD (25.11.2026, wariant B – lista widoczna od razu, decyzja Ani): tylko linki do stron operatorów z informacją
-               o dostępnej mocy – danych nie pobieramy (ZRODLA.md → „Operatorzy dystrybucyjni”). Nowa karta,
-               rel="noopener noreferrer", dopisek dla czytnika. -->
-          <ul class="panel-moce__osd-lista" id="moce-osd" aria-label="{{moce.osd_aria}}">
-            <li><a class="link-zewn" href="https://www.stoen.pl/strona/siec" target="_blank" rel="noopener noreferrer">{{moce.osd.stoen}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
-            <li><a class="link-zewn" href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener noreferrer">{{moce.osd.pge}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
-            <li><a class="link-zewn" href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener noreferrer">{{moce.osd.energa}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
-            <li><a class="link-zewn" href="https://www.operator.enea.pl/przylaczenie-do-sieci/dostepne-moce" target="_blank" rel="noopener noreferrer">{{moce.osd.enea}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
-            <li><a class="link-zewn" href="https://www.tauron-dystrybucja.pl/przylaczenie-do-sieci/dostepne-moce" target="_blank" rel="noopener noreferrer">{{moce.osd.tauron}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
-          </ul>
-          <p class="panel-moce__podsumowanie" id="moce-podsumowanie">{{wspolne.wczytywanie}}</p>
-          <h2 class="etykieta-mala" id="moce-lista-1-tytul">{{moce.lista1}}</h2>
-          <ul class="panel-moce__lista" id="moce-lista-1"></ul>
-          <h2 class="etykieta-mala" id="moce-lista-2-tytul">{{moce.lista2}}</h2>
-          <ul class="panel-moce__lista" id="moce-lista-2"></ul>
-          <!-- E1 „Co dalej” – POD listą stacji (decyzja Ani 26.11.2026: pole → licznik → stacje → co dalej; przy braku wyników:
-               zdanie o braku → OSD → co dalej). Tylko link do strony PSE i ścieżka w jej menu (bez rad). -->
-          <p class="szukaj-mw__co-dalej" id="szukaj-mw-co-dalej">{{szukaj.co_dalej}} <a class="link-zewn" href="https://www.pse.pl/dokumenty" target="_blank" rel="noopener noreferrer">{{szukaj.co_dalej_link}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a>: <span id="szukaj-mw-sciezka">{{szukaj.co_dalej_sciezka}}</span></p>
-          <p class="panel-moce__uwaga" id="moce-zrodla-zdanie">{{moce.zrodla_etykieta}} {{wspolne.wczytywanie}}</p>
-          <p class="panel-moce__stan" id="moce-stan">{{moce.stan_etykieta}} {{wspolne.wczytywanie}}</p>
-          <div id="moce-zrodlo"></div>
-          <!-- F2.1 „PGE na liście w Gdzie” (decyzje Ani 26.11.2026): grupy stacji 110 kV PGE Dystrybucja – lista bez mapy.
-               Kod: src/osd-pge.js, dane: public/data/osd-pge.json (ZRODLA.md). Moc wspólna dla całej grupy (bez dzielenia
-               i sumowania); filtr MW i szukanie stacji – narzędzia „Gdzie” wyżej (według 2031). Ukryte do wczytania danych. -->
-          <section class="osd-pge" id="osd-pge" aria-labelledby="osd-pge-tytul" hidden>
-            <h2 class="panel-moce__tytul osd-pge__tytul" id="osd-pge-tytul">{{osd.tytul}}</h2>
-            <div class="osd-pge__opis" id="osd-pge-opis"></div>
-            <p class="szukaj-mw__status osd-pge__status" id="osd-pge-status" aria-live="polite"></p>
-            <p class="osd-pge__brak" id="osd-pge-brak" hidden></p>
-            <p class="osd-pge__stan" id="osd-pge-stan"></p>
-            <h3 class="etykieta-mala" id="osd-pge-lista-tytul">{{osd.lista_tytul}}</h3>
-            <ul class="panel-moce__lista osd-pge__lista" id="osd-pge-lista"></ul>
-            <p class="panel-moce__uwaga" id="osd-pge-szacunek"></p>
-            <p class="panel-moce__uwaga" id="osd-pge-gwiazdka"></p>
-            <div id="osd-pge-zrodlo"></div>
-          </section>
-          <!-- F2.2 „Energa w Gdzie” (decyzje Ani 26–27.11.2026): grupy stacji 110 kV Energa-Operator – osobna sekcja pod PGE
-               (wariant A), lista bez mapy. Kod: src/osd-energa.js, dane: public/data/osd-energa.json (ZRODLA.md). Moc wspólna
-               dla całej grupy; filtr MW według 2031; rok 2035 tylko w „?”; szukanie stacji – narzędzia „Gdzie” wyżej. Ukryte do wczytania danych. -->
-          <section class="osd-pge osd-energa" id="osd-energa" aria-labelledby="osd-energa-tytul" hidden>
-            <h2 class="panel-moce__tytul osd-pge__tytul" id="osd-energa-tytul">{{osd.energa.tytul}}</h2>
-            <div class="osd-pge__opis" id="osd-energa-opis"></div>
-            <p class="szukaj-mw__status osd-pge__status" id="osd-energa-status" aria-live="polite"></p>
-            <p class="osd-pge__brak" id="osd-energa-brak" hidden></p>
-            <p class="osd-pge__stan" id="osd-energa-stan"></p>
-            <h3 class="etykieta-mala" id="osd-energa-lista-tytul">{{osd.energa.lista_tytul}}</h3>
-            <ul class="panel-moce__lista osd-pge__lista" id="osd-energa-lista"></ul>
-            <p class="panel-moce__uwaga" id="osd-energa-szacunek"></p>
-            <p class="panel-moce__uwaga" id="osd-energa-inwestycje"></p>
-            <p class="panel-moce__uwaga" id="osd-energa-czerwone"></p>
-            <div id="osd-energa-zrodlo"></div>
-          </section>
-        </div>
         </div>
 
         <!-- CO SIĘ ZMIENI? – kalendarz energetyki (Etap K3). Moduł src/kalendarz.js i dane public/data/kalendarz.json
@@ -361,6 +308,9 @@
         <!-- Komputer: ✕; telefon: „Zamknij” (pełny ekran). Nazwa dla czytnika – aria-label. -->
         <button type="button" class="karta-duza__przycisk karta-duza__zamknij" id="karta-duza-zamknij" aria-label="{{karta_duza.zamknij}}"><span class="karta-duza__zamknij-x" aria-hidden="true">✕</span><span class="karta-duza__zamknij-tekst" aria-hidden="true">{{karta_duza.zamknij}}</span></button>
       </div>
+      <!-- D6.2c: jaki filtr „Gdzie” działa – tylko w karcie „siec” i tylko z filtrem (src/gdzie-narzedzia.js). Pod nagłówkiem,
+           poza przewijaną treścią: widać ją także, gdy karta otwiera się przy sekcji operatora; nie rośnie z tekstem. -->
+      <p class="karta-siec__filtr" id="karta-siec-filtr" hidden></p>
       <div class="karta-duza__tresc karta__tresc" id="karta-duza-tresc">
         <!-- SKĄD JEST PRĄD? · Skąd to wiemy – metodologia, „Ile pracuje z tego, co mamy”, opis znaczków, przetworzenie. -->
         <div class="karta-duza__sekcja" id="karta-duza-skad" data-karta="skad" hidden>
@@ -462,6 +412,73 @@
             <h3 class="karta-duza__podtytul" id="karta-duza-metoda">{{karta_duza.metoda_rce}}</h3>
             <p id="karta-duza-metoda-rce">{{wspolne.wczytywanie}}</p>
           </section>
+        </div>
+        <!-- GDZIE SIĘ PODŁĄCZYĆ? · Wolna moc dla odbiorców (D6.2c, decyzje Ani 11.12.2026) – dawna treść panelu od
+             „Wolna moc · PSE 220/400 kV” w dół: PSE, PGE, Energa (te same id i ten sam kod). Filtr ustawiają pola w panelu
+             (src/gdzie-narzedzia.js); linijka filtra pod nagłówkiem karty mówi, jaki działa. Pozycja podsumowania
+             w panelu otwiera kartę od razu przy sekcji swojego operatora. -->
+        <div class="karta-duza__sekcja" id="karta-duza-siec" data-karta="siec" hidden>
+          <div class="panel-moce" id="panel-moce">
+            <h2 class="panel-moce__tytul">{{moce.tytul}}</h2>
+            <!-- Zdanie-wniosek (Etap C1, wariant B) – z danych (src/moce-teksty.js); bez wykazu albo zdań PSE ukryte. -->
+            <p class="panel-moce__wniosek" id="moce-wniosek" hidden></p>
+            <!-- „Nie sumujemy” z analogią – zaraz pod zdaniem-wnioskiem, widoczne bez przewijania we wszystkich widokach
+                 (Etap C1, decyzja Ani 25.11.2026: jedna kolejność wszędzie, bez osobnej wersji dla telefonu). -->
+            <p class="panel-moce__uwaga" id="moce-nie-sumujemy">{{moce.szacunek}} {{moce.szacunek_analogia}}</p>
+            <p class="panel-moce__wazne">{{moce.wazne}} <span id="moce-osd-wstep">{{moce.osd_wstep}}</span></p>
+            <!-- OSD (25.11.2026, wariant B – lista widoczna od razu, decyzja Ani): tylko linki do stron operatorów z informacją
+                 o dostępnej mocy – danych nie pobieramy (ZRODLA.md → „Operatorzy dystrybucyjni”). Nowa karta,
+                 rel="noopener noreferrer", dopisek dla czytnika. -->
+            <ul class="panel-moce__osd-lista" id="moce-osd" aria-label="{{moce.osd_aria}}">
+              <li><a class="link-zewn" href="https://www.stoen.pl/strona/siec" target="_blank" rel="noopener noreferrer">{{moce.osd.stoen}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
+              <li><a class="link-zewn" href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener noreferrer">{{moce.osd.pge}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
+              <li><a class="link-zewn" href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener noreferrer">{{moce.osd.energa}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
+              <li><a class="link-zewn" href="https://www.operator.enea.pl/przylaczenie-do-sieci/dostepne-moce" target="_blank" rel="noopener noreferrer">{{moce.osd.enea}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
+              <li><a class="link-zewn" href="https://www.tauron-dystrybucja.pl/przylaczenie-do-sieci/dostepne-moce" target="_blank" rel="noopener noreferrer">{{moce.osd.tauron}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a></li>
+            </ul>
+            <p class="panel-moce__podsumowanie" id="moce-podsumowanie">{{wspolne.wczytywanie}}</p>
+            <h2 class="etykieta-mala" id="moce-lista-1-tytul">{{moce.lista1}}</h2>
+            <ul class="panel-moce__lista" id="moce-lista-1"></ul>
+            <h2 class="etykieta-mala" id="moce-lista-2-tytul">{{moce.lista2}}</h2>
+            <ul class="panel-moce__lista" id="moce-lista-2"></ul>
+            <!-- E1 „Co dalej” – POD listą stacji (decyzja Ani 26.11.2026: pole → licznik → stacje → co dalej; przy braku wyników:
+                 zdanie o braku → OSD → co dalej). Tylko link do strony PSE i ścieżka w jej menu (bez rad). -->
+            <p class="szukaj-mw__co-dalej" id="szukaj-mw-co-dalej">{{szukaj.co_dalej}} <a class="link-zewn" href="https://www.pse.pl/dokumenty" target="_blank" rel="noopener noreferrer">{{szukaj.co_dalej_link}}<svg class="link-zewn__ikona" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M7 1h4v4M11 1 5.5 6.5M9.5 7.5V11h-9V2H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="tylko-czytnik"> {{onas.nowa_karta}}</span></a>: <span id="szukaj-mw-sciezka">{{szukaj.co_dalej_sciezka}}</span></p>
+            <p class="panel-moce__uwaga" id="moce-zrodla-zdanie">{{moce.zrodla_etykieta}} {{wspolne.wczytywanie}}</p>
+            <p class="panel-moce__stan" id="moce-stan">{{moce.stan_etykieta}} {{wspolne.wczytywanie}}</p>
+            <div id="moce-zrodlo"></div>
+            <!-- F2.1 „PGE na liście w Gdzie” (decyzje Ani 26.11.2026): grupy stacji 110 kV PGE Dystrybucja – lista bez mapy.
+                 Kod: src/osd-pge.js, dane: public/data/osd-pge.json (ZRODLA.md). Moc wspólna dla całej grupy (bez dzielenia
+                 i sumowania); filtr MW i szukanie stacji – narzędzia „Gdzie” wyżej (według 2031). Ukryte do wczytania danych. -->
+            <section class="osd-pge" id="osd-pge" aria-labelledby="osd-pge-tytul" hidden>
+              <h2 class="panel-moce__tytul osd-pge__tytul" id="osd-pge-tytul">{{osd.tytul}}</h2>
+              <div class="osd-pge__opis" id="osd-pge-opis"></div>
+              <p class="szukaj-mw__status osd-pge__status" id="osd-pge-status" aria-live="polite"></p>
+              <p class="osd-pge__brak" id="osd-pge-brak" hidden></p>
+              <p class="osd-pge__stan" id="osd-pge-stan"></p>
+              <h3 class="etykieta-mala" id="osd-pge-lista-tytul">{{osd.lista_tytul}}</h3>
+              <ul class="panel-moce__lista osd-pge__lista" id="osd-pge-lista"></ul>
+              <p class="panel-moce__uwaga" id="osd-pge-szacunek"></p>
+              <p class="panel-moce__uwaga" id="osd-pge-gwiazdka"></p>
+              <div id="osd-pge-zrodlo"></div>
+            </section>
+            <!-- F2.2 „Energa w Gdzie” (decyzje Ani 26–27.11.2026): grupy stacji 110 kV Energa-Operator – osobna sekcja pod PGE
+                 (wariant A), lista bez mapy. Kod: src/osd-energa.js, dane: public/data/osd-energa.json (ZRODLA.md). Moc wspólna
+                 dla całej grupy; filtr MW według 2031; rok 2035 tylko w „?”; szukanie stacji – narzędzia „Gdzie” wyżej. Ukryte do wczytania danych. -->
+            <section class="osd-pge osd-energa" id="osd-energa" aria-labelledby="osd-energa-tytul" hidden>
+              <h2 class="panel-moce__tytul osd-pge__tytul" id="osd-energa-tytul">{{osd.energa.tytul}}</h2>
+              <div class="osd-pge__opis" id="osd-energa-opis"></div>
+              <p class="szukaj-mw__status osd-pge__status" id="osd-energa-status" aria-live="polite"></p>
+              <p class="osd-pge__brak" id="osd-energa-brak" hidden></p>
+              <p class="osd-pge__stan" id="osd-energa-stan"></p>
+              <h3 class="etykieta-mala" id="osd-energa-lista-tytul">{{osd.energa.lista_tytul}}</h3>
+              <ul class="panel-moce__lista osd-pge__lista" id="osd-energa-lista"></ul>
+              <p class="panel-moce__uwaga" id="osd-energa-szacunek"></p>
+              <p class="panel-moce__uwaga" id="osd-energa-inwestycje"></p>
+              <p class="panel-moce__uwaga" id="osd-energa-czerwone"></p>
+              <div id="osd-energa-zrodlo"></div>
+            </section>
+          </div>
         </div>
         <!-- CO SIĘ ZMIENI? · Kalendarz (D6.2b) – cały kalendarz energetyki; treść powstaje razem z linijką w panelu,
              przy pierwszym otwarciu pytania „Co się zmieni?” (src/karta.js). Kalendarz nie ma wpisu w stopce – każdy

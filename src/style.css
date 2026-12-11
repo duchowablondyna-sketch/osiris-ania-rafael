@@ -1842,9 +1842,16 @@ button.panel-moce__nazwa:hover {
   color: var(--tekst);
 }
 
+/* D6.2c: pozycja z wynikiem to przycisk – otwiera dużą kartę „siec” przy sekcji operatora (wygląd jak dawny odnośnik). */
 .gdzie__do-sekcji {
+  padding: 0;
+  font: inherit;
+  text-align: left;
   color: var(--kolor-moce);
   text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
 }
 
 .gdzie__do-sekcji:hover {
@@ -3254,7 +3261,8 @@ button.panel-moce__nazwa:hover {
 
 /* „Wiatr i słońce teraz” (D6.2b, decyzja Ani 11.12.2026) – w panelu „Skąd jest prąd?” tylko jedna linijka-przycisk
    z bieżącymi liczbami i „stan na …”; złota strzałka ▸ jak przy innych rzeczach, które się otwierają. Kliknięcie –
-   duża karta „wiatr” (src/karta-duza.js). */
+   duża karta „wiatr” (src/karta-duza.js). Ten sam wygląd ma linijka „Wolna moc dla odbiorców” w „Gdzie się
+   podłączyć?” (D6.2c: klasy wiatr-slonce wolna-moc → karta „siec”). */
 .wiatr-slonce {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -3297,6 +3305,24 @@ button.panel-moce__nazwa:hover {
 .wiatr-slonce:focus-visible {
   outline: 2px solid var(--fokus);
   outline-offset: 2px;
+}
+
+/* D6.2c: linijka filtra pod nagłówkiem karty „siec” – jaki filtr ustawiono w panelu („Filtr: co najmniej 150 MW ·
+   „kutno””). Poza przewijaną treścią (widać ją przy każdej sekcji), nie rośnie z tekstem – jak nagłówek. */
+.karta-siec__filtr {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 28px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--tekst);
+  border-bottom: 1px solid var(--szklo-ramka);
+  border-left: 3px solid var(--zloto);
+}
+
+.karta-duza:not([data-otwarta="siec"]) .karta-siec__filtr,
+.karta-siec__filtr[hidden] {
+  display: none;
 }
 
 /* Treść karty „wiatr” – dawne okienko PSE, większe: liczby, opisy i przyciski do czytania. */
@@ -3786,5 +3812,14 @@ button.panel-moce__nazwa:hover {
   .wiatr-slonce,
   .kal-najblizszy__wiecej {
     min-height: 44px;
+  }
+
+  .karta-siec__filtr {
+    padding: 8px 16px;
+  }
+
+  /* D6.2c: pozycje podsumowania „Gdzie” są przyciskami – na telefonie cała szerokość (jak dawny odnośnik). */
+  .gdzie__do-sekcji {
+    width: 100%;
   }
 }

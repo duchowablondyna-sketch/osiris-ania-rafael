@@ -1,7 +1,9 @@
 // D6.2 – duża karta do czytania (decyzje Ani 10.12.2026; wzór: makieta D6, wariant K1 i powiększanie tekstu).
 // - komputer: na środku ekranu, ok. 80% szerokości i wysokości; telefon: pełny ekran, „Zamknij” u góry (src/style.css);
 // - otwiera ją przycisk z data-karta="…" (np. „Skąd to wiemy ▸” w panelu; od D6.2b także linijka „Wiatr i słońce
-//   teraz” → karta „wiatr” i „i jeszcze N terminów ▸” → karta „zmiany”); zamyka: ✕, Esc, kliknięcie obok;
+//   teraz” → karta „wiatr” i „i jeszcze N terminów ▸” → karta „zmiany”; od D6.2c linijka „Wolna moc dla odbiorców”
+//   i pozycje podsumowania „Gdzie” → karta „siec”, otwarta od razu przy sekcji operatora – otworzKarte(…, { cel }));
+//   zamyka: ✕, Esc, kliknięcie obok;
 //   po zamknięciu fokus wraca na przycisk, który ją otworzył – panel pod spodem zostaje ten sam;
 // - dostępność: role="dialog" + tytuł; reszta strony (mapa, menu, panel, stopka) dostaje inert – fokus i kliknięcia
 //   nie uciekają poza kartę, mapa pod spodem się nie rusza. Okienko C (wyjaśnienia „?”, src/okienko.js) jest poza
@@ -91,10 +93,12 @@ const przyOtwarciu = {
   },
 };
 
-export function otworzKarte(nazwa, skad = document.activeElement) {
+// cel – id elementu w karcie, przy którym karta ma się otworzyć (od razu, bez animacji; np. sekcja operatora w „siec”).
+export function otworzKarte(nazwa, skad = document.activeElement, { cel } = {}) {
   if (!karta || !sekcje.has(nazwa)) return;
   if (!otwarta) wywolujacy = skad;
   otwarta = nazwa;
+  karta.dataset.otwarta = nazwa; // np. linijka filtra „Gdzie” pod nagłówkiem – tylko w karcie „siec” (src/style.css)
   for (const [n, s] of sekcje) s.hidden = n !== nazwa;
   tytul.textContent = t(`karta_duza.tytul.${nazwa}`);
   zrodla.replaceChildren(...kopiaZrodel(nazwa));
@@ -103,6 +107,10 @@ export function otworzKarte(nazwa, skad = document.activeElement) {
   tlo.hidden = false;
   karta.hidden = false;
   tresc.scrollTop = 0;
+  const celEl = cel ? $(cel) : null;
+  if (celEl && tresc.contains(celEl)) {
+    tresc.scrollTop = celEl.getBoundingClientRect().top - tresc.getBoundingClientRect().top - 8;
+  }
   sprawdzPrzewijanie();
   zamknijPrzycisk.focus({ preventScroll: true });
   for (const fn of sluchacze) fn(nazwa);

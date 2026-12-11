@@ -20,7 +20,8 @@ const lataNowej = (n) => (n.od_roku === n.do_roku ? `${n.od_roku}` : `${n.od_rok
 // Do szukania: stacje z modelu na 2026 r. i nowe stacje z kolejnych lat (obie listy są w wierszu grupy).
 const doSzukania = (grupy) => grupy.map((g) => ({ ...g, stacje: [...g.stacje, ...g.nowe_stacje] }));
 
-// poZaladowaniu – narzędzia „Gdzie” odświeżają podsumowanie, gdy dane Energi już są.
+// poZaladowaniu(stanNa | null) – narzędzia „Gdzie” odświeżają podsumowanie, gdy dane Energi już są; data „stan na”
+// trafia do linijki „Wolna moc dla odbiorców” w panelu (D6.2c).
 export function dodajOsdEnerga({ okienka, linijkaZrodla, poZaladowaniu }) {
   const sekcja = document.getElementById('osd-energa');
   const lista = document.getElementById('osd-energa-lista');
@@ -130,12 +131,12 @@ export function dodajOsdEnerga({ okienka, linijkaZrodla, poZaladowaniu }) {
       dane = d;
       wypelnij();
       sekcja.hidden = false;
-      poZaladowaniu?.();
+      poZaladowaniu?.(dane.zrodlo.stan_na);
     })
     .catch(() => {
       document.getElementById('osd-energa-opis').replaceChildren(element('p', 'brak-danych', t('osd.energa.brak_danych')));
       sekcja.hidden = false;
-      poZaladowaniu?.();
+      poZaladowaniu?.(null);
     });
 
   // Operator w narzędziach „Gdzie”: filtr MW (według 2031) i nazwy stacji (także nowe stacje) – lista i wynik.

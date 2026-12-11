@@ -12,6 +12,7 @@ import { czytajMw, filtrujStacje, najwiekszaMoc, terminPlanu, szukajStacjiPse, w
 import { dodajOsdPge } from './osd-pge.js';
 import { dodajOsdEnerga } from './osd-energa.js';
 import { narzedziaGdzie } from './gdzie-narzedzia.js';
+import { otworzKarte } from './karta-duza.js';
 import { kalkulatorRce } from './kalkulator-rce.js';
 
 export const KOLOR_MOCY = '#2DD4BF';
@@ -180,10 +181,30 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
   // Kalkulator kosztu energii po RCE (E2, PR 2) – zawsze otwarta ramka pod narzędziami; własne dane, pobierane przy pierwszym użyciu.
   kalkulatorRce();
   const narzedzia = narzedziaGdzie({ formatMw: (x) => formatMwTwarda(x) });
-  const odswiezNarzedzia = () => narzedzia.odswiez();
-  const osdPge = dodajOsdPge({ okienka, linijkaZrodla, poZaladowaniu: odswiezNarzedzia });
+  // D6.2c: linijka „Wolna moc dla odbiorców” w panelu – „stan na” każdego operatora z jego pliku danych (te same pola
+  // co linijki źródła w sekcjach: PSE stan_na, PGE i Energa zrodlo.stan_na); undefined – jeszcze się wczytuje,
+  // null – brak danych.
+  const datyStanu = { pse: undefined, pge: undefined, energa: undefined };
+  const skrot = document.getElementById('siec-skrot');
+  const pokazSkrot = () => {
+    if (Object.values(datyStanu).every((d) => d === undefined)) return;
+    // Operator i jego data razem (span bez łamania) – linijka łamie się tylko między operatorami.
+    const czesci = [['PSE', datyStanu.pse], ['PGE', datyStanu.pge], ['Energa', datyStanu.energa]].map(([kto, d]) => {
+      const s = document.createElement('span');
+      s.className = 'bez-lamania';
+      s.textContent = `${kto} ${d === undefined ? t('wspolne.wczytywanie') : d ? formatDaty(d) : t('wspolne.brak_danych')}`;
+      return s;
+    });
+    skrot.replaceChildren(`${t('panel.wolna_moc_stan')} `, ...czesci.flatMap((c, i) => (i ? [' · ', c] : [c])));
+  };
+  const poOsd = (kto) => (stanNa) => {
+    datyStanu[kto] = stanNa ?? null;
+    pokazSkrot();
+    narzedzia.odswiez();
+  };
+  const osdPge = dodajOsdPge({ okienka, linijkaZrodla, poZaladowaniu: poOsd('pge') });
   // F2.2: grupy stacji 110 kV Energi – sekcja pod PGE (src/osd-energa.js).
-  const osdEnerga = dodajOsdEnerga({ okienka, linijkaZrodla, poZaladowaniu: odswiezNarzedzia });
+  const osdEnerga = dodajOsdEnerga({ okienka, linijkaZrodla, poZaladowaniu: poOsd('energa') });
   let dane = null;
   let wykaz = null; // wykaz rozdzielni PSE (public/data/rozdzielnie-pse.json); null = nie wczytał się
   let bezRozpatrzenia = new Map();
@@ -460,7 +481,7 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
     }
     return [...ile].map(([opis, n]) => (n > 1 ? `${opis} (${tn('liczba.stacja', n)})` : opis));
   }
-  // Przewinięcie „↓” do pierwszej widocznej listy stacji PSE.
+  // Pozycja PSE w podsumowaniu otwiera kartę „siec” przy pierwszej widocznej liście stacji PSE (D6.2c; dawniej „↓”).
   const celPse = () => (document.getElementById('moce-lista-1-tytul').hidden ? 'moce-lista-2-tytul' : 'moce-lista-1-tytul');
   narzedzia.dodaj({ klucz: 'pse', nazwa: 'gdzie.operator.pse', jednostka: 'stacja', cel: celPse, zastosuj: zastosujPse });
   narzedzia.dodaj({ klucz: 'pge', nazwa: 'gdzie.operator.pge', jednostka: 'grupa', cel: 'osd-pge', zastosuj: osdPge.zastosuj });
@@ -470,13 +491,14 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
     narzedzia.odswiez();
     szukaj.pole.focus();
   });
-  // „zobacz listę operatorów” – przewinięcie do listy OSD w tej samej zakładce i fokus na pierwszym linku.
-  document.getElementById('szukaj-mw-do-osd').addEventListener('click', (e) => {
+  // „zobacz listę operatorów” – duża karta „siec” od razu przy liście OSD, fokus na pierwszym linku (D6.2c);
+  // po zamknięciu karty fokus wraca na „zobacz listę operatorów”.
+  const doOsd = document.getElementById('szukaj-mw-do-osd');
+  doOsd.setAttribute('aria-haspopup', 'dialog');
+  doOsd.addEventListener('click', (e) => {
     e.preventDefault();
-    const lista = document.getElementById('moce-osd');
-    const ruch = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    lista.scrollIntoView({ block: 'start', behavior: ruch });
-    lista.querySelector('a')?.focus({ preventScroll: true });
+    otworzKarte('siec', doOsd, { cel: 'moce-osd' });
+    document.querySelector('#moce-osd a')?.focus({ preventScroll: true });
   });
   // Po angielsku pod ścieżką menu PSE – oryginał po polsku (jak cytaty PSE).
   if (JEZYK !== 'pl') {
@@ -565,6 +587,8 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
       : t('moce.sprawdzono', formatDaty(dane.przyjeto));
     document.getElementById('moce-stan').textContent = t('moce.stan', formatDaty(dane.stan_na), sp);
     document.getElementById('moce-zrodlo').replaceChildren(linijkaZrodla('PSE', 'stan', formatDaty(dane.stan_na)));
+    datyStanu.pse = dane.stan_na ?? null;
+    pokazSkrot();
   }
 
   const sprawdzonoGotowe = fetch(`${import.meta.env.BASE_URL}data/moce-pse-sprawdzono.json`, { cache: 'no-store' })
@@ -648,6 +672,8 @@ export function dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zg
       document.getElementById('moce-stan').classList.add('brak-danych');
       // Dawniej ten napis stał w legendzie (#legenda-moce-zrodla) – od D6.1 w bliźniaczej linijce w „Gdzie”.
       document.getElementById('moce-zrodla-zdanie').textContent = t('moce.zrodla_brak');
+      datyStanu.pse = null;
+      pokazSkrot();
     });
 
   return { warstwy: WARSTWY, panel };

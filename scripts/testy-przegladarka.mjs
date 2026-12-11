@@ -93,111 +93,238 @@ async function uruchomSerwer() {
 
 // E1 „Planuję inwestycję” (26.11.2026): pytanie „Gdzie się podłączyć?”, pole „Ile MW potrzebujesz?” filtruje listę stacji.
 // Dane mocy i planu są w repo (public/data), więc działa także „bez PSE”. Sprawdza po kodach stacji – niezależnie od języka.
-async function sprawdzWyszukiwarke(strona, widok) {
+// Wyszukiwarka „Gdzie” (E1, F2.1, F2.2, narzędzia 27.11.2026) – od D6.2c (decyzje Ani 11.12.2026, wariant A) pola
+// i podsumowanie na operatorów stoją w panelu, a listy PSE, PGE i Energi w dużej karcie „siec”. Oczekiwania liczbowe
+// bez zmian; listy i zdania „brak” sprawdzamy w otwartej karcie. Do tego: pozycja podsumowania otwiera kartę od razu
+// przy sekcji swojego operatora, linijka filtra pod nagłówkiem karty (bez filtra ukryta), po zamknięciu fokus wraca
+// na tę samą pozycję, „zobacz listę operatorów” → karta przy liście OSD z fokusem na pierwszym linku, okienka „?”
+// przy stacji PSE, liczbie grup PGE i grupie Energi działają w karcie (pierwsze Esc – okienko, drugie – karta),
+// na telefonie pola dotyku min. 44 px, przy 150 i 400% (grupy rozwinięte) nic nie przewija się w bok.
+// Daty „stan na” w linijce „Wolna moc dla odbiorców” – z tych samych plików i pól co sekcje operatorów; format jak na
+// stronie (PL 30.11.2026, EN 30 Nov 2026 – en-GB), liczony tu niezależnie od kodu strony.
+const MOCE = JSON.parse(readFileSync(join(KATALOG, 'public/data/moce-pse.json'), 'utf-8'));
+const OSD_PGE = JSON.parse(readFileSync(join(KATALOG, 'public/data/osd-pge.json'), 'utf-8'));
+const OSD_ENERGA = JSON.parse(readFileSync(join(KATALOG, 'public/data/osd-energa.json'), 'utf-8'));
+// „Dane pobierane raz” (D6.2c): 7 plików wolnej mocy – PSE (5) i operatorów (2) – pobiera strona przy starcie, po razie;
+// otwieranie karty „siec” nie pobiera ich ponownie. Licznik zapytań zakłada sprawdzStrone przed wczytaniem strony.
+const PLIKI_GDZIE = ['moce-pse', 'rozdzielnie-pse', 'plan-rozwoju-pse', 'pse-szukanie', 'moce-pse-sprawdzono', 'osd-pge', 'osd-energa'].map((n) => `/data/${n}.json`);
+const policzPlikiGdzie = (zapytania) => PLIKI_GDZIE.map((p) => `${p.slice(6)} ${zapytania.filter((z) => z === p).length}×`).filter((x) => !x.endsWith(' 1×'));
+const formatDobyTestu = (d, poAngielsku) =>
+  poAngielsku
+    ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
+    : d.split('-').reverse().join('.');
+async function sprawdzWyszukiwarke(strona, widok, zapytaniaDanych) {
   const bledy = [];
+  const slownik = new URL(strona.url()).pathname.startsWith('/en/') ? en : pl;
+  const telefon = widok.nazwa === 'telefon';
   const widoczne = () =>
     strona.evaluate(() => [...document.querySelectorAll('#moce-lista-1 li, #moce-lista-2 li')].filter((l) => !l.hidden).map((l) => l.dataset.kod));
+  const grupy = (id) => strona.evaluate((id) => [...document.querySelectorAll(`#${id}-lista li`)].filter((l) => !l.hidden).map((l) => l.dataset.nr).join(','), id);
+  const pozycja = (op) => strona.locator(`#gdzie-podsumowanie li[data-operator="${op}"]`).textContent();
+  const przyciskow = (op) => strona.locator(`#gdzie-podsumowanie li[data-operator="${op}"] button`).count();
+  const karta = strona.locator('#karta-duza');
+  const otwarta = () => karta.isVisible();
+  const filtr = () => strona.evaluate(() => { const f = document.getElementById('karta-siec-filtr'); return f.getClientRects().length ? f.textContent.trim() : null; });
+  // Pozycja podsumowania → karta przy sekcji operatora (u góry treści karty). PSE – jak przed D6.2c: pierwsza widoczna
+  // lista stacji (ta z wynikami), PGE i Energa – sekcja operatora.
+  const CEL = { pse: null, pge: 'osd-pge', energa: 'osd-energa' };
+  const otworzZPozycji = async (op) => {
+    await strona.locator(`#gdzie-podsumowanie li[data-operator="${op}"] button`).click();
+    await karta.waitFor({ state: 'visible', timeout: 5_000 });
+    const { g, id } = await strona.evaluate((id) => {
+      const cel = id ?? (document.getElementById('moce-lista-1-tytul').hidden ? 'moce-lista-2-tytul' : 'moce-lista-1-tytul');
+      const t = document.getElementById('karta-duza-tresc').getBoundingClientRect();
+      const r = document.getElementById(cel).getBoundingClientRect();
+      return { g: Math.round(r.top - t.top), id: cel };
+    }, CEL[op]);
+    if (g < -2 || g > 40) bledy.push(`karta z pozycji „${op}”: ${id} nie u góry (${g} px od góry treści)`);
+    const tytul = (await strona.locator('#karta-duza-tytul').textContent()).trim();
+    if (tytul !== slownik['karta_duza.tytul.siec']) bledy.push(`karta „siec”: tytuł „${tytul}”`);
+  };
+  // Zamknięcie Esc – fokus wraca na tę samą pozycję podsumowania.
+  const zamknijIWroc = async (op) => {
+    await strona.keyboard.press('Escape');
+    if (await otwarta()) bledy.push(`Esc nie zamyka karty (pozycja „${op}”)`);
+    const f = await strona.evaluate(() => {
+      const e = document.activeElement;
+      return { op: e?.closest('#gdzie-podsumowanie li')?.dataset.operator ?? null, id: e?.id || (e?.dataset?.karta ? `[data-karta=${e.dataset.karta}]` : e?.tagName) };
+    });
+    if (f.op !== op) bledy.push(`po zamknięciu karty fokus na „${f.op ?? f.id}” (ma wrócić na pozycję „${op}”)`);
+  };
+
   await otworzPytanie(strona, 'siec');
   const pole = strona.locator('#szukaj-mw-pole');
   await pole.waitFor({ state: 'attached', timeout: 15_000 });
   await strona.locator('#szukaj-mw').waitFor({ state: 'visible', timeout: 15_000 });
+  await strona.waitForFunction(() => document.querySelectorAll('#osd-pge-lista li').length > 0 && document.querySelectorAll('#osd-energa-lista li').length > 0, null, { timeout: 15_000 });
+  // Dane pobrane raz – przed pierwszym otwarciem karty: każdy z 7 plików dokładnie raz (razem 7).
+  const przedKarta = policzPlikiGdzie(zapytaniaDanych);
+  if (przedKarta.length || zapytaniaDanych.length !== 7) bledy.push(`dane „Gdzie” przed otwarciem karty: ${zapytaniaDanych.length} zapytań (ma być 7, każdy plik raz)${przedKarta.length ? ` – ${przedKarta.join(', ')}` : ''}`);
+
+  // Panel: list nie ma (są w karcie); linijka „Wolna moc dla odbiorców” z „stan na” trzech operatorów z plików danych.
+  const panel = await strona.evaluate(() => ({
+    list: document.querySelectorAll('#panel .panel-moce__lista, #panel .osd-pge__lista').length,
+    linijek: document.querySelectorAll('#panel-siec [data-karta="siec"]').length,
+    skrot: document.getElementById('siec-skrot').textContent,
+    linijkaWys: document.querySelector('#panel-siec [data-karta="siec"]').getBoundingClientRect().height,
+  }));
+  if (panel.list) bledy.push(`panel „Gdzie”: ${panel.list} list stacji w panelu (mają być tylko w karcie)`);
+  if (panel.linijek !== 1) bledy.push(`panel „Gdzie”: linijek „Wolna moc dla odbiorców”: ${panel.linijek}`);
+  const daty = [MOCE.stan_na, OSD_PGE.zrodlo.stan_na, OSD_ENERGA.zrodlo.stan_na].map((d) => formatDobyTestu(d, slownik === en));
+  if (!daty.every((d) => panel.skrot.includes(d))) bledy.push(`linijka „stan na”: „${panel.skrot}” (mają być daty ${daty.join(', ')} z plików danych)`);
+  if (telefon && panel.linijkaWys < 44) bledy.push(`linijka „Wolna moc” (telefon): ${Math.round(panel.linijkaWys)} px (min. 44)`);
+  if (await filtr()) bledy.push('linijka filtra widoczna przy zamkniętej karcie');
+
+  // Bez filtra: karta z linijki – bez linijki filtra, 25 stacji, 47 grup PGE, 48 grup Energi.
+  await strona.locator('#panel-siec [data-karta="siec"]').click();
+  await karta.waitFor({ state: 'visible', timeout: 5_000 });
+  if ((await filtr()) !== null) bledy.push(`karta bez filtra: widać linijkę filtra „${await filtr()}”`);
   const wszystkie = (await widoczne()).length;
   if (wszystkie !== 25) bledy.push(`wyszukiwarka: na starcie ${wszystkie} stacji zamiast 25`);
+  if ((await grupy('osd-pge')).split(',').length !== 47) bledy.push('PGE: na starcie nie 47 grup');
+  if ((await grupy('osd-energa')).split(',').length !== 48) bledy.push('Energa: na starcie nie 48 grup');
+  // Okienka „?” w karcie: stacja PSE, liczba grup PGE, grupa Energi – pierwsze Esc zamyka okienko, karta zostaje.
+  for (const [opis, wybor] of [['stacja PSE', '#moce-lista-1 .karta__moc-pytajnik'], ['liczba grup PGE', '#osd-pge-stan .karta__moc-pytajnik'], ['grupa Energi', '#osd-energa-lista .karta__moc-pytajnik']]) {
+    const pyt = strona.locator(wybor).first();
+    await pyt.scrollIntoViewIfNeeded();
+    await pyt.click();
+    const okienko = strona.locator('.okienko.okienko--przypiete');
+    try {
+      await okienko.waitFor({ state: 'visible', timeout: 3_000 });
+      if (!(await okienko.textContent()).trim()) bledy.push(`„?” (${opis}) w karcie: puste okienko`);
+    } catch {
+      bledy.push(`„?” (${opis}) w karcie nie otwiera okienka`);
+    }
+    await strona.keyboard.press('Escape');
+    if (await okienko.isVisible()) bledy.push(`„?” (${opis}): Esc nie zamyka okienka`);
+    if (!(await otwarta())) bledy.push(`„?” (${opis}): pierwsze Esc zamknęło kartę (ma zamknąć tylko okienko)`);
+    if (telefon) {
+      const p = await pyt.evaluate((e) => { const r = getComputedStyle(e, '::before'); return { w: parseFloat(r.width) || 0, h: parseFloat(r.height) || 0 }; });
+      if (p.w < 44 || p.h < 44) bledy.push(`„?” (${opis}, telefon): pole dotyku ${p.w} × ${p.h} px (min. 44 × 44)`);
+    }
+  }
+  // 150 i 400% z rozwiniętymi grupami – nic nie przewija się w bok.
+  await strona.evaluate(() => document.querySelectorAll('#karta-duza-siec details').forEach((d) => (d.open = true)));
+  for (const cel of [150, 400]) {
+    while (Number(await karta.getAttribute('data-skala')) < cel) await strona.locator('#karta-duza-wiecej').click();
+    const w = await strona.evaluate(() => { const t = document.getElementById('karta-duza-tresc'); return { tresc: t.scrollWidth - t.clientWidth, strona: document.documentElement.scrollWidth - innerWidth }; });
+    if (w.tresc > 1 || w.strona > 0) bledy.push(`karta „siec” ${cel}% (grupy rozwinięte): przewijanie w bok (treść ${w.tresc} px, strona ${w.strona} px)`);
+  }
+  await strona.locator('#karta-duza-procent').click();
+  await strona.evaluate(() => document.querySelectorAll('#karta-duza-siec details').forEach((d) => (d.open = false)));
+  await strona.keyboard.press('Escape');
+  if (await otwarta()) bledy.push('Esc nie zamyka karty „siec”');
+  if ((await strona.evaluate(() => document.activeElement?.dataset?.karta)) !== 'siec') bledy.push('po zamknięciu karty fokus nie wraca na linijkę „Wolna moc dla odbiorców”');
+
+  // 600 MW: PSE – MKA, EPK, DZO; podsumowanie „3”, rok 2031; karta z pozycji PSE – linijka filtra.
   await pole.fill('600');
   const k600 = (await widoczne()).join(',');
   if (k600 !== 'MKA,EPK,DZO') bledy.push(`wyszukiwarka: 600 MW → ${k600} (oczekiwano MKA,EPK,DZO)`);
-  // Narzędzia „Gdzie” (27.11.2026): licznik „N z 25 stacji” – w podsumowaniu na operatorów (pozycja PSE).
-  const pozycja = (op) => strona.locator(`#gdzie-podsumowanie li[data-operator="${op}"]`).textContent();
   if (!(await pozycja('pse')).includes('3')) bledy.push('wyszukiwarka: podsumowanie PSE przy 600 MW bez „3”');
   if (!(await strona.locator('#gdzie-naglowek').textContent()).includes('2031')) bledy.push('podsumowanie: w nagłówku brak roku 2031');
+  await otworzZPozycji('pse');
+  const f600 = await filtr();
+  if (!f600?.includes('600') || !f600.includes(slownik['gdzie.filtr_mw']('').trim())) bledy.push(`linijka filtra przy 600 MW: „${f600}”`);
+  await zamknijIWroc('pse');
+
+  // 1500 MW: żadnej stacji (nic nie sumujemy, max 1000 MW); w panelu zdanie „brak” i odesłanie do OSD.
   await pole.fill('1500');
   if ((await widoczne()).length) bledy.push('wyszukiwarka: 1500 MW → są stacje (nic nie sumujemy, max 1000 MW)');
   if (!(await strona.locator('#szukaj-mw-brak').isVisible())) bledy.push('wyszukiwarka: 1500 MW → nie widać zdania „brak wyniku”');
   if (!(await strona.locator('#szukaj-mw-do-osd').isVisible())) bledy.push('wyszukiwarka: 1500 MW → nie widać odesłania do OSD');
+  // „zobacz listę operatorów” → karta przy liście OSD, fokus na pierwszym linku; po zamknięciu – z powrotem na odesłaniu.
+  await strona.locator('#szukaj-mw-do-osd').click();
+  await karta.waitFor({ state: 'visible', timeout: 5_000 });
+  const osd = await strona.evaluate(() => {
+    const t = document.getElementById('karta-duza-tresc').getBoundingClientRect();
+    const r = document.getElementById('moce-osd').getBoundingClientRect();
+    return { gora: Math.round(r.top - t.top), fokus: document.activeElement === document.querySelector('#moce-osd a') };
+  });
+  if (osd.gora < -2 || osd.gora > 40 || !osd.fokus) bledy.push(`„zobacz listę operatorów”: lista OSD ${osd.gora} px od góry, fokus na pierwszym linku: ${osd.fokus}`);
+  await strona.keyboard.press('Escape');
+  if ((await strona.evaluate(() => document.activeElement?.id)) !== 'szukaj-mw-do-osd') bledy.push('po zamknięciu karty fokus nie wraca na „zobacz listę operatorów”');
+
   await pole.fill('abc');
   if ((await widoczne()).length !== 25) bledy.push('wyszukiwarka: „abc” → lista niepełna');
   if (!(await strona.locator('#szukaj-mw-status').textContent()).trim()) bledy.push('wyszukiwarka: „abc” → brak komunikatu');
   await strona.locator('#szukaj-mw-wszystkie').click();
   if ((await pole.inputValue()) !== '' || (await widoczne()).length !== 25) bledy.push('wyszukiwarka: „Pokaż wszystkie” nie czyści filtra');
-  // F2.1: grupy PGE (public/data/osd-pge.json) – ten sam filtr MW (według 2031) i osobne szukanie stacji po nazwie.
-  const grupy = () => strona.evaluate(() => [...document.querySelectorAll('#osd-pge-lista li')].filter((l) => !l.hidden).map((l) => l.dataset.nr).join(','));
-  await strona.locator('#osd-pge').waitFor({ state: 'attached', timeout: 15_000 });
-  await strona.waitForFunction(() => document.querySelectorAll('#osd-pge-lista li').length > 0, null, { timeout: 15_000 });
-  if ((await grupy()).split(',').length !== 47) bledy.push('PGE: na starcie nie 47 grup');
+
+  // F2.1: grupy PGE – ten sam filtr MW (według 2031); zdanie „brak” w karcie.
   await pole.fill('150');
-  if ((await grupy()) !== '31,33,35') bledy.push(`PGE: 150 MW → ${await grupy()} (oczekiwano 31,33,35)`);
+  if ((await grupy('osd-pge')) !== '31,33,35') bledy.push(`PGE: 150 MW → ${await grupy('osd-pge')} (oczekiwano 31,33,35)`);
   await pole.fill('300');
-  if ((await grupy()) !== '' || !(await strona.locator('#osd-pge-brak').isVisible())) bledy.push('PGE: 300 MW → są grupy albo nie widać zdania „brak wyniku”');
+  if ((await grupy('osd-pge')) !== '') bledy.push('PGE: 300 MW → są grupy');
+  if ((await przyciskow('pge')) !== 0) bledy.push('podsumowanie: PGE bez wyniku ma przycisk do karty');
+  await otworzZPozycji('pse'); // PSE ma wynik przy 300 MW – karta, potem zdanie „brak” PGE w karcie
+  await strona.locator('#osd-pge-brak').scrollIntoViewIfNeeded();
+  if (!(await strona.locator('#osd-pge-brak').isVisible())) bledy.push('PGE: 300 MW → w karcie nie widać zdania „brak wyniku”');
+  await zamknijIWroc('pse');
   await pole.fill('');
-  const szukajPge = strona.locator('#gdzie-nazwa'); // wspólne pole nazwy narzędzi „Gdzie”
-  await szukajPge.fill('belchatow');
-  if ((await grupy()) !== '18,19') bledy.push(`PGE: „belchatow” → ${await grupy()} (oczekiwano 18,19)`);
-  if (widok.nazwa === 'telefon') {
-    const h = await szukajPge.evaluate((e) => e.getBoundingClientRect().height);
-    if (h < 44) bledy.push(`narzędzia (telefon): pole nazwy ma ${h} px wysokości (min. 44)`);
+  const nazwa = strona.locator('#gdzie-nazwa'); // wspólne pole nazwy narzędzi „Gdzie”
+  await nazwa.fill('belchatow');
+  if ((await grupy('osd-pge')) !== '18,19') bledy.push(`PGE: „belchatow” → ${await grupy('osd-pge')} (oczekiwano 18,19)`);
+  if (!(await pozycja('pge')).includes('Bełchatów, Piotrków') || (await przyciskow('energa')) !== 0) bledy.push(`podsumowanie: „belchatow” → ${await pozycja('pge')} | ${await pozycja('energa')}`);
+  await otworzZPozycji('pge');
+  const fNazwa = await filtr();
+  if (fNazwa !== slownik['gdzie.filtr'](slownik['gdzie.filtr_nazwa']('belchatow'))) bledy.push(`linijka filtra przy „belchatow”: „${fNazwa}”`);
+  if (telefon) {
     const s = await strona.locator('#osd-pge-lista li:not([hidden]) summary').first().evaluate((e) => e.getBoundingClientRect().height);
     if (s < 44) bledy.push(`PGE (telefon): „stacje w grupie” ma ${s} px wysokości (min. 44)`);
   }
-  await strona.locator('#gdzie-nazwa-wyczysc').click();
-  if ((await grupy()).split(',').length !== 47) bledy.push('PGE: „Wyczyść” nie pokazuje wszystkich grup');
-  // F2.2: grupy Energi (public/data/osd-energa.json) – ten sam filtr MW (według 2031); szukanie stacji w polu PGE.
-  const grupyEnergi = () => strona.evaluate(() => [...document.querySelectorAll('#osd-energa-lista li')].filter((l) => !l.hidden).map((l) => l.dataset.nr).join(','));
-  await strona.waitForFunction(() => document.querySelectorAll('#osd-energa-lista li').length > 0, null, { timeout: 15_000 });
-  if ((await grupyEnergi()).split(',').length !== 48) bledy.push('Energa: na starcie nie 48 grup');
-  await pole.fill('230');
-  if ((await grupyEnergi()) !== '1,10') bledy.push(`Energa: 230 MW → ${await grupyEnergi()} (oczekiwano 1,10)`);
-  await pole.fill('300');
-  if ((await grupyEnergi()) !== '' || !(await strona.locator('#osd-energa-brak').isVisible())) bledy.push('Energa: 300 MW → są grupy albo nie widać zdania „brak wyniku”');
-  await pole.fill('');
-  await szukajPge.fill('ostrow');
-  if ((await grupyEnergi()) !== '6,13,50') bledy.push(`Energa: „ostrow” w polu PGE → ${await grupyEnergi()} (oczekiwano 6,13,50)`);
-  // Sprawdzamy to, co jest takie samo po polsku i po angielsku: nazwy grup, kody stacji, odnośnik albo jego brak.
-  const odnosnikow = (op) => strona.locator(`#gdzie-podsumowanie li[data-operator="${op}"] a`).count();
-  if (!(await pozycja('energa')).includes('Słupsk Poznańska, Gdańsk Błonia, Ostrów')) bledy.push(`podsumowanie: „ostrow” → Energa: ${await pozycja('energa')}`);
-  // Podsumowanie na operatorów (decyzje Ani 27.11.2026): operator bez wyniku – „– brak”; nic u nikogo – trzy razy „brak”.
-  await szukajPge.fill('belchatow');
-  if (!(await pozycja('pge')).includes('Bełchatów, Piotrków') || (await odnosnikow('energa')) !== 0) bledy.push(`podsumowanie: „belchatow” → ${await pozycja('pge')} | ${await pozycja('energa')}`);
-  await szukajPge.fill('kutno');
-  if (!(await pozycja('pse')).includes('Kutn') || (await pozycja('pse')).includes('WTN') || (await odnosnikow('pse')) !== 1) bledy.push(`podsumowanie: „kutno” → PSE: ${await pozycja('pse')} (uzupełnienie SOURCE: Kutno)`);
-  await szukajPge.fill('gdansk'); // DSC „w rejonie Trójmiasta” – rozwinięcie nazwy (uzupełnienie SOURCE)
-  if (!(await pozycja('pse')).includes('Tr') || (await odnosnikow('pse')) !== 1) bledy.push(`podsumowanie: „gdansk” → PSE: ${await pozycja('pse')}`);
-  await szukajPge.fill('xyzxyz');
-  if ((await strona.locator('#gdzie-podsumowanie a').count()) !== 0) bledy.push('podsumowanie: „xyzxyz” → są odnośniki');
-  if (!(await strona.locator('.gdzie__nie-sumujemy').isVisible())) bledy.push('podsumowanie: nie widać zdania o niesumowaniu mocy');
-  if (widok.nazwa === 'telefon') {
-    await szukajPge.fill('plock');
-    const h = await strona.locator('#gdzie-podsumowanie a').first().evaluate((e) => e.getBoundingClientRect().height);
-    if (h < 44) bledy.push(`podsumowanie (telefon): pozycja ma ${h} px wysokości (min. 44)`);
+  await zamknijIWroc('pge');
+  if (telefon) {
+    const h = await nazwa.evaluate((e) => e.getBoundingClientRect().height);
+    if (h < 44) bledy.push(`narzędzia (telefon): pole nazwy ma ${h} px wysokości (min. 44)`);
   }
-  // „↓” przewija do sekcji operatora.
-  await szukajPge.fill('mielno');
-  await strona.locator('#gdzie-podsumowanie a[href="#osd-energa"]').click();
-  await strona.waitForTimeout(600);
-  const widacEnerge = await strona.locator('#osd-energa-tytul').evaluate((e) => {
-    const r = e.getBoundingClientRect();
-    return r.top >= 0 && r.top < window.innerHeight;
-  });
-  if (!widacEnerge) bledy.push('podsumowanie: „↓” Energi nie przewija do sekcji Energi');
-  await szukajPge.fill('ostrow'); // dalej (telefon) mierzymy widoczny wiersz Energi
-  if (widok.nazwa === 'telefon') {
+  await strona.locator('#gdzie-nazwa-wyczysc').click();
+  if ((await grupy('osd-pge')).split(',').length !== 47) bledy.push('PGE: „Wyczyść” nie pokazuje wszystkich grup');
+
+  // F2.2: grupy Energi – ten sam filtr MW (według 2031); szukanie stacji we wspólnym polu nazwy.
+  await pole.fill('230');
+  if ((await grupy('osd-energa')) !== '1,10') bledy.push(`Energa: 230 MW → ${await grupy('osd-energa')} (oczekiwano 1,10)`);
+  await pole.fill('300');
+  if ((await grupy('osd-energa')) !== '') bledy.push('Energa: 300 MW → są grupy');
+  await otworzZPozycji('pse');
+  await strona.locator('#osd-energa-brak').scrollIntoViewIfNeeded();
+  if (!(await strona.locator('#osd-energa-brak').isVisible())) bledy.push('Energa: 300 MW → w karcie nie widać zdania „brak wyniku”');
+  await zamknijIWroc('pse');
+  await pole.fill('');
+  await nazwa.fill('ostrow');
+  if ((await grupy('osd-energa')) !== '6,13,50') bledy.push(`Energa: „ostrow” → ${await grupy('osd-energa')} (oczekiwano 6,13,50)`);
+  // Sprawdzamy to, co jest takie samo po polsku i po angielsku: nazwy grup, kody stacji, przycisk albo jego brak.
+  if (!(await pozycja('energa')).includes('Słupsk Poznańska, Gdańsk Błonia, Ostrów')) bledy.push(`podsumowanie: „ostrow” → Energa: ${await pozycja('energa')}`);
+  await otworzZPozycji('energa');
+  if (telefon) {
     const s = await strona.locator('#osd-energa-lista li:not([hidden]) summary').first().evaluate((e) => e.getBoundingClientRect().height);
     if (s < 44) bledy.push(`Energa (telefon): „stacje w grupie” ma ${s} px wysokości (min. 44)`);
-    // „?” przy grupie: niewidoczne pole dotyku min. 44 × 44 px (zasada z CLAUDE.md).
-    const p = await strona.locator('#osd-energa-lista li:not([hidden]) .karta__moc-pytajnik').first().evaluate((e) => {
-      const r = getComputedStyle(e, '::before');
-      return { w: parseFloat(r.width) || 0, h: parseFloat(r.height) || 0 };
-    });
-    if (p.w < 44 || p.h < 44) bledy.push(`Energa (telefon): pole dotyku „?” ${p.w} × ${p.h} px (min. 44 × 44)`);
+  }
+  await zamknijIWroc('energa');
+  await nazwa.fill('kutno');
+  if (!(await pozycja('pse')).includes('Kutn') || (await pozycja('pse')).includes('WTN') || (await przyciskow('pse')) !== 1) bledy.push(`podsumowanie: „kutno” → PSE: ${await pozycja('pse')} (uzupełnienie SOURCE: Kutno)`);
+  await nazwa.fill('gdansk'); // DSC „w rejonie Trójmiasta” – rozwinięcie nazwy (uzupełnienie SOURCE)
+  if (!(await pozycja('pse')).includes('Tr') || (await przyciskow('pse')) !== 1) bledy.push(`podsumowanie: „gdansk” → PSE: ${await pozycja('pse')}`);
+  await nazwa.fill('xyzxyz');
+  if ((await strona.locator('#gdzie-podsumowanie button').count()) !== 0) bledy.push('podsumowanie: „xyzxyz” → są przyciski do karty');
+  if (!(await strona.locator('.gdzie__nie-sumujemy').isVisible())) bledy.push('podsumowanie: nie widać zdania o niesumowaniu mocy');
+  if (telefon) {
+    await nazwa.fill('plock');
+    const h = await strona.locator('#gdzie-podsumowanie button').first().evaluate((e) => e.getBoundingClientRect().height);
+    if (h < 44) bledy.push(`podsumowanie (telefon): pozycja ma ${h} px wysokości (min. 44)`);
   }
   await strona.locator('#gdzie-nazwa-wyczysc').click();
-  if ((await grupyEnergi()).split(',').length !== 48) bledy.push('Energa: „Wyczyść” nie pokazuje wszystkich grup');
-  if (widok.nazwa === 'telefon') {
+  if ((await grupy('osd-energa')).split(',').length !== 48) bledy.push('Energa: „Wyczyść” nie pokazuje wszystkich grup');
+  if (telefon) {
     const m = await pole.evaluate((e) => ({ h: e.getBoundingClientRect().height, f: parseFloat(getComputedStyle(e).fontSize) }));
     if (m.h < 44) bledy.push(`wyszukiwarka (telefon): pole ma ${m.h} px wysokości (min. 44)`);
     if (m.f < 16) bledy.push(`wyszukiwarka (telefon): czcionka pola ${m.f} px (min. 16 – inaczej iPhone przybliża)`);
     const szer = await strona.evaluate(() => document.documentElement.scrollWidth);
     if (szer > widok.viewport.width) bledy.push(`wyszukiwarka (telefon): przewijanie w bok (${szer} px)`);
   }
+  // Dane pobrane raz – po wszystkich otwarciach karty „siec” nadal 7 zapytań (karta niczego nie dociąga).
+  await strona.waitForTimeout(300);
+  const poKartach = policzPlikiGdzie(zapytaniaDanych);
+  if (poKartach.length || zapytaniaDanych.length !== 7) bledy.push(`dane „Gdzie” po otwarciach karty: ${zapytaniaDanych.length} zapytań (ma być nadal 7)${poKartach.length ? ` – ${poKartach.join(', ')}` : ''}`);
   return bledy;
 }
 
@@ -217,6 +344,12 @@ async function sprawdzStrone(przegladarka, widok, sciezka) {
     return trasa.continue();
   });
   const strona = await kontekst.newPage();
+  // Zapytania o 7 plików wolnej mocy – od pierwszej chwili (sprawdzWyszukiwarke: „dane pobierane raz”).
+  const zapytaniaDanych = [];
+  strona.on('request', (z) => {
+    const sciezkaPliku = new URL(z.url()).pathname;
+    if (PLIKI_GDZIE.includes(sciezkaPliku)) zapytaniaDanych.push(sciezkaPliku);
+  });
   strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.stack || blad.message}`));
   strona.on('console', (wiad) => {
     if (wiad.type() !== 'error') return;
@@ -251,7 +384,7 @@ async function sprawdzStrone(przegladarka, widok, sciezka) {
     if (!(await strona.locator(prawa).first().isVisible())) bledy.push(`nie widać praw autorskich: ${prawa}`);
     if (MAPY.has(sciezka)) {
       if (prawa === '.stopka__prawa--zrodla') await strona.evaluate(() => (document.getElementById('zrodla').open = false));
-      bledy.push(...(await sprawdzWyszukiwarke(strona, widok)));
+      bledy.push(...(await sprawdzWyszukiwarke(strona, widok, zapytaniaDanych)));
     }
   } catch (blad) {
     bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
@@ -940,6 +1073,8 @@ const IDY_Z_DAWNEJ_MAPY = [
   'karta-sprawdzian', 'karta-co2-dokladnie', 'karta-kalendarz', 'kafelki-polski', 'kafel-bohater', 'kafel-drugi',
   'kafel-rce', 'kafel-moce', 'kafel-moce-opis', 'kafel-stan', 'kafel-wniosek', 'mapa-brak', 'mapa-brak-tekst',
   'mapa-brak-zamknij',
+  // D6.2c: karta „Wolna moc dla odbiorców”, linijka filtra pod jej nagłówkiem i „stan na” w linijce w panelu.
+  'karta-duza-siec', 'karta-siec-filtr', 'siec-skrot',
   // D6.2b: sekcje dużej karty „wiatr” i „zmiany” oraz najbliższy termin w panelu „Co się zmieni?”.
   'karta-duza-wiatr', 'karta-duza-zmiany', 'zmiany-najblizszy',
 ];
@@ -1199,7 +1334,7 @@ async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = f
       };
     });
   // Karta → pytanie, w którego panelu jest jej przycisk (D6.2b: „wiatr” – linijka w SKĄD, „zmiany” – „i jeszcze N terminów ▸”).
-  const PYTANIE_KARTY = { skad: 'skad', cena: 'cena', wiatr: 'skad', zmiany: 'zmiany' };
+  const PYTANIE_KARTY = { skad: 'skad', cena: 'cena', wiatr: 'skad', zmiany: 'zmiany', siec: 'siec' };
   const otworz = async (nazwa) => {
     const pytanie = strona.locator(`.menu-pytan [data-pytanie="${PYTANIE_KARTY[nazwa]}"]`);
     if ((await pytanie.getAttribute('aria-expanded')) !== 'true') await pytanie.click();
@@ -1213,7 +1348,7 @@ async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = f
     await strona.waitForFunction(() => window.__sourceTest, null, { timeout: 15_000 });
     await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
 
-    for (const nazwa of ['skad', 'cena', 'wiatr', 'zmiany']) {
+    for (const nazwa of ['skad', 'cena', 'wiatr', 'zmiany', 'siec']) {
       if (nazwa === 'cena' && zapytanCen) bledy.push(`plik cen pobrany przed otwarciem karty „cena” (${zapytanCen}×)`);
       await otworz(nazwa);
       const k = await strona.evaluate(() => {
@@ -1323,7 +1458,7 @@ async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = f
         return { wys: Math.round(n.height), poza };
       });
     const wBokKart = async (opis) => {
-      for (const nazwa of ['skad', 'cena', 'wiatr', 'zmiany']) {
+      for (const nazwa of ['skad', 'cena', 'wiatr', 'zmiany', 'siec']) {
         await strona.locator('#karta-duza-zamknij').click();
         await otworz(nazwa);
         const w = await strona.evaluate(() => {
@@ -1417,7 +1552,7 @@ try {
     for (const sciezka of STRONY) {
       const bledy = await sprawdzStrone(przegladarka, widok, sciezka);
       const znak = bledy.length ? '✗' : '✓';
-      console.log(`${znak} ${widok.nazwa.padEnd(8)} ${sciezka}${MAPY.has(sciezka) && !bledy.length ? '  (mapa, 4 pytania menu i wyszukiwarka MW)' : ''}`);
+      console.log(`${znak} ${widok.nazwa.padEnd(8)} ${sciezka}${MAPY.has(sciezka) && !bledy.length ? '  (mapa, 4 pytania menu, wyszukiwarka i karta „Wolna moc”)' : ''}`);
       for (const b of bledy) console.log(`    ${b.replace(/\n/g, '\n    ')}`);
       if (bledy.length) czerwone++;
     }
@@ -1466,7 +1601,7 @@ try {
   for (const sciezka of ['/mapa/', '/en/map/']) {
     for (const viewport of KARTA_WIDOKI) {
       const { bledy } = await sprawdzKarteDuza(przegladarka, sciezka, viewport);
-      console.log(`${bledy.length ? '✗' : '✓'} karta    ${sciezka} ${viewport.width}×${viewport.height}  (Skąd, Cena, Wiatr i słońce, Kalendarz: dialog, 3 sposoby zamykania, fokus, − / + 50–400%, reset, szczypanie, mapa stoi)`);
+      console.log(`${bledy.length ? '✗' : '✓'} karta    ${sciezka} ${viewport.width}×${viewport.height}  (Skąd, Cena, Wiatr i słońce, Kalendarz, Wolna moc: dialog, 3 sposoby zamykania, fokus, − / + 50–400%, reset, szczypanie, mapa stoi)`);
       for (const b of bledy) console.log(`    ${b}`);
       if (bledy.length) czerwone++;
     }

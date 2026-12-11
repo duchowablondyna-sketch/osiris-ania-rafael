@@ -303,6 +303,9 @@ export default {
   'menu.zmiany': "What's changing?",
   'panel.zamknij': 'Close panel',
   'panel.wiatr_slonce': 'Wind and solar now',
+  // D6.2c: line in “Where can I connect?” – opens the large card with PSE, PGE and Energa capacity; dates from the data files.
+  'panel.wolna_moc': 'Available connection capacity · PSE, PGE, Energa',
+  'panel.wolna_moc_stan': 'as of:',
   'panel.wiemy': 'How we know ▸',
   // D6.2 – large reading card (src/karta-duza.js).
   'karta_duza.zamknij': 'Close',
@@ -317,6 +320,7 @@ export default {
   // D6.2b: cards opened from the “Wind and solar now” line and from “and N more deadlines ▸”.
   'karta_duza.tytul.wiatr': 'Where does power come from? · Wind and solar now',
   'karta_duza.tytul.zmiany': "What's changing? · Calendar",
+  'karta_duza.tytul.siec': 'Where can I connect? · Available connection capacity',
   'karta_duza.zrodla_kalendarz': 'The source of each deadline is given with the entry.',
   'karta_duza.metoda_rce': 'How average prices are calculated',
 
@@ -442,7 +446,7 @@ export default {
   'szukaj.etykieta': 'How many MW do you need?',
   'szukaj.podpowiedz': 'e.g. 300',
   'szukaj.opis':
-    'We’ll show PSE substations and operators’ groups of substations with at least this much available connection capacity for 2031 – each one separately, without adding them up.',
+    'We’ll show PSE substations and operators’ groups of substations with at least this much available connection capacity for 2031 – each one separately.',
   'szukaj.pasuje': (n, razem) => `Matching: ${n} of ${razem} substations`,
   'szukaj.wszystkie': 'Show all substations',
   'szukaj.blad_zero': 'Enter a number greater than 0 (in\u00a0MW).',
@@ -481,7 +485,11 @@ export default {
   'gdzie.lista.stacja': (operator, n, nazwy) => (n === 1 ? `${operator} – substation ${nazwy}` : `${operator} – substations: ${nazwy}`),
   'gdzie.brak': (operator) => `${operator} – none`,
   'gdzie.brak_danych': (operator) => `${operator} – no data`,
-  'gdzie.do_listy': 'go to the list',
+  'gdzie.do_listy': 'opens the list in a card',
+  // D6.2c: line at the top of the “Available connection capacity” card – which filter is on (only active parts; none – nothing).
+  'gdzie.filtr': (czesci) => `Filter: ${czesci}`,
+  'gdzie.filtr_mw': (mw) => `at least ${mw}`,
+  'gdzie.filtr_nazwa': (tekst) => `“${tekst}”`,
   'gdzie.dokladne': (nazwa, grup) => `A substation named “${nazwa}” is in ${grup} – these may be different places with the same name.`,
   'gdzie.nie_sumujemy': 'Capacity is not added up across operators or groups.',
   // ── Energy cost calculator at RCE (E2, PR 2) – see pl.js. Disclaimers are a SOURCE explanation, not a PSE quote.

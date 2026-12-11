@@ -287,6 +287,9 @@ export default {
   'menu.zmiany': 'Co się zmieni?',
   'panel.zamknij': 'Zamknij panel',
   'panel.wiatr_slonce': 'Wiatr i słońce teraz',
+  // D6.2c: linijka w „Gdzie się podłączyć?” – otwiera dużą kartę z wolną mocą PSE, PGE i Energi; daty z plików danych.
+  'panel.wolna_moc': 'Wolna moc dla odbiorców · PSE, PGE, Energa',
+  'panel.wolna_moc_stan': 'stan na:',
   'panel.wiemy': 'Skąd to wiemy ▸',
   // D6.2 – duża karta do czytania (src/karta-duza.js).
   'karta_duza.zamknij': 'Zamknij',
@@ -301,6 +304,7 @@ export default {
   // D6.2b: karty otwierane z linijki „Wiatr i słońce teraz” i z „i jeszcze N terminów ▸”.
   'karta_duza.tytul.wiatr': 'Skąd jest prąd? · Wiatr i słońce teraz',
   'karta_duza.tytul.zmiany': 'Co się zmieni? · Kalendarz',
+  'karta_duza.tytul.siec': 'Gdzie się podłączyć? · Wolna moc dla odbiorców',
   'karta_duza.zrodla_kalendarz': 'Źródło każdego terminu podajemy przy wpisie.',
   'karta_duza.metoda_rce': 'Jak liczymy średnie ceny',
 
@@ -442,7 +446,7 @@ export default {
   'szukaj.podpowiedz': 'np. 300',
   // Od narzędzi „Gdzie” (27.11.2026) pole MW filtruje też grupy operatorów – zdanie dla wszystkich (decyzja Ani 27.11.2026).
   'szukaj.opis':
-    'Pokażemy stacje PSE i grupy stacji operatorów, przy których podano co najmniej tyle wolnej mocy na 2031\u00a0r. – każdą osobno, bez sumowania.',
+    'Pokażemy stacje PSE i grupy stacji operatorów, przy których podano co najmniej tyle wolnej mocy na 2031\u00a0r. – każdą osobno.',
   'szukaj.pasuje': (n, razem) => `Pasuje: ${n} z ${razem} stacji`,
   'szukaj.wszystkie': 'Pokaż wszystkie stacje',
   'szukaj.blad_zero': 'Wpisz liczbę większą od 0 (w\u00a0MW).',
@@ -487,7 +491,11 @@ export default {
   'gdzie.lista.stacja': (operator, n, nazwy) => (n === 1 ? `${operator} – stacja ${nazwy}` : `${operator} – stacje: ${nazwy}`),
   'gdzie.brak': (operator) => `${operator} – brak`,
   'gdzie.brak_danych': (operator) => `${operator} – brak danych`,
-  'gdzie.do_listy': 'przejdź do listy',
+  'gdzie.do_listy': 'otwiera listę w karcie',
+  // D6.2c: linijka u góry karty „Wolna moc dla odbiorców” – jaki filtr działa (tylko działające części, bez filtra – nic).
+  'gdzie.filtr': (czesci) => `Filtr: ${czesci}`,
+  'gdzie.filtr_mw': (mw) => `co najmniej ${mw}`,
+  'gdzie.filtr_nazwa': (tekst) => `„${tekst}”`,
   'gdzie.dokladne': (nazwa, grup) => `Stacja o nazwie „${nazwa}” jest w ${grup} – mogą to być różne miejsca o tej samej nazwie.`,
   'gdzie.nie_sumujemy': 'Moc nie jest sumowana między operatorami ani grupami.',
   // ── Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW potrzebujesz?”
