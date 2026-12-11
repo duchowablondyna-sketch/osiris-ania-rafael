@@ -5,9 +5,10 @@ import pl from './teksty/pl.js';
 import en from './teksty/en.js';
 import cytaty from './teksty/cytaty-pse.js';
 import cytatyOsd from './teksty/cytaty-osd.js';
+// LOKALE i nazwa miesiąca – wspólne z zapisem terminów kalendarza i serwerem MCP (M2c): src/kalendarz-format.js.
+import { LOKALE, nazwaMiesiaca } from './kalendarz-format.js';
 
 const SLOWNIKI = { pl, en };
-const LOKALE = { pl: 'pl-PL', en: 'en-GB' };
 
 export let JEZYK = typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'pl';
 // Formaty liczb i dat: PL – 8,3 GW, 23.11.2026; EN – 8.3 GW, 23 Nov 2026.
@@ -116,6 +117,5 @@ export function formatDnia(rrrrMmDd) {
 
 // Miesiąc i rok z RRRR-MM: „lipiec 2026” / „July 2026” (wersja danych u dostawcy, np. GEM).
 export function formatMiesiaca(rrrrMm) {
-  const s = new Date(`${rrrrMm}-15T12:00:00Z`).toLocaleDateString(LOCALE, { timeZone: 'UTC', month: 'long', year: 'numeric' });
-  return JEZYK === 'pl' ? s.replace(/^./, (z) => z.toLowerCase()) : s;
+  return nazwaMiesiaca(rrrrMm, JEZYK);
 }

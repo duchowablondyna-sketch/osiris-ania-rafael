@@ -6,7 +6,8 @@
 //   {{@adres-pelny:pl}}, {{@adres-pelny:en}} – pełny adres tej strony w podanym języku (hreflang),
 //   {{@dane:plik:pole}} – data z public/data/plik.json (S1, decyzja Ani 11.12.2026), np. {{@dane:moce-pse:stan_na}};
 //     może stać w tekście słownika (stopka). PL 30.11.2026, EN 30 Nov 2026; brak pliku, pola albo zła data – błąd budowania.
-// Przy budowaniu wtyczka tworzy też /data/teksty-mcp.json – zdania ze słowników dla serwera MCP (M2b, scripts/teksty-mcp.mjs).
+// Przy budowaniu wtyczka tworzy też /data/teksty-mcp.json – zdania ze słowników dla serwera MCP (M2b, scripts/teksty-mcp.mjs)
+// – i /data/kalendarz-format.mjs: src/kalendarz-format.js bez zmian, zapis terminów dla serwera (M2c).
 // <!-- JEZYKI --> – przełącznik PL | EN (prowadzi do tej samej strony w drugim języku).
 // Wtyczka Vite: przy budowaniu każda strona dostaje wersję PL (pod starym adresem) i EN (pod /en/…);
 // w `npm run dev` adres /en/… pokazuje wersję angielską. Test: node --test scripts/testy-jezyki.mjs.
@@ -15,7 +16,8 @@ import en from '../src/teksty/en.js';
 import cytatyPse from '../src/teksty/cytaty-pse.js';
 import cytatyOsd from '../src/teksty/cytaty-osd.js';
 import { readFileSync } from 'node:fs';
-import { zbudujTekstyMcp, PLIK_TEKSTOW_MCP } from './teksty-mcp.mjs';
+import { zbudujTekstyMcp, PLIK_TEKSTOW_MCP, opisFormatuTerminow, ZRODLO_FORMATU_TERMINOW, PLIK_FORMATU_TERMINOW } from './teksty-mcp.mjs';
+import * as formatTerminow from '../src/kalendarz-format.js';
 import { resolve } from 'node:path';
 
 export const SLOWNIKI = { pl, en };
@@ -136,12 +138,16 @@ export function wtyczkaJezykow() {
       }
       // M2b: zdania dla serwera MCP – z tych samych słowników i z datami z tych samych plików danych co stopka.
       const dane = czytajDaneDat();
+      // M2c: zapis terminów – bajty pliku źródłowego bez zmian (bez Vite); sha256 tych bajtów idzie do teksty-mcp.json.
+      const kodFormatu = readFileSync(resolve(import.meta.dirname, '..', ZRODLO_FORMATU_TERMINOW));
+      this.emitFile({ type: 'asset', fileName: PLIK_FORMATU_TERMINOW, source: kodFormatu });
       const teksty = zbudujTekstyMcp({
         slowniki: SLOWNIKI,
         cytaty: { pse: cytatyPse, osd: cytatyOsd },
         wypelnijDaty: (tekst, jezyk) => wypelnij(tekst, jezyk, 'mapa', dane),
         zbudowano: new Date().toISOString(),
         commit: process.env.CF_PAGES_COMMIT_SHA ?? null,
+        formatowanieTerminow: opisFormatuTerminow(kodFormatu, formatTerminow),
       });
       this.emitFile({ type: 'asset', fileName: PLIK_TEKSTOW_MCP, source: JSON.stringify(teksty) });
     },

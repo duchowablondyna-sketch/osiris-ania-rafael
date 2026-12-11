@@ -4,6 +4,8 @@
 // znacznik {{klucz}} (scripts/jezyki.mjs); w JavaScripcie – t('klucz', …) z src/jezyk.js.
 // Teksty mogą zawierać proste znaczniki HTML (np. <sub>), bo trafiają do HTML strony.
 
+import { FORMATY_TERMINOW, JEDNOSTKI } from '../kalendarz-format.js';
+
 export default {
   // ── <head>: tytuł karty i opisy do udostępniania ──
   'meta.tytul': 'SOURCE – energia w Polsce',
@@ -903,23 +905,25 @@ export default {
   'karta.kal_jeszcze': (ile) => `i jeszcze ${ile} ▸`,
   'karta.kal_jeszcze_terminy': { one: 'termin', few: 'terminy', many: 'terminów' },
   'karta.kal_brak_najblizszego': 'Wszystkie terminy z kalendarza już minęły.',
-  'karta.kal_rok': (r) => `${r}\u00a0r.`,
-  'karta.kal_kwartal': (q, r) => `${['I', 'II', 'III', 'IV'][q - 1]}\u00a0kw.\u00a0${r}\u00a0r.`,
-  'karta.kal_polrocze': (h, r) => `${h === 1 ? 'I' : 'II'}\u00a0półr.\u00a0${r}\u00a0r.`,
-  'karta.kal_miesiac': (m) => `${m}\u00a0r.`,
-  'karta.kal_dzien': (d) => `${d}\u00a0r.`,
-  'karta.kal_zakres': (a, b) => `${a} – ${b}`,
-  'karta.kal_zakres_lat': (a, b) => `${a}–${b}\u00a0r.`,
-  'karta.kal_nie_pozniej_rok': (r) => `do końca ${r}\u00a0r.`,
-  'karta.kal_nie_pozniej': (p) => `nie później niż ${p}`,
-  'karta.kal_koniec': (r) => `koniec ${r}\u00a0r.`,
-  'karta.kal_okolo': (p) => `ok. ${p}`,
-  'karta.kal_przelom': (p) => `przełom ${p}`,
-  'karta.kal_wstepnie': (p) => `${p} (wstępnie)`,
-  'karta.kal_ilosc.gw': (n) => `${n} GW`,
-  'karta.kal_ilosc.zl_mwh': (n) => `${n} zł/MWh`,
-  'karta.kal_ilosc.zl_kwh_netto': (n) => `${n} zł/kWh netto`,
-  'karta.kal_ilosc.mln_zl': (n) => `${n} mln zł`,
+  // Zapis terminów kalendarza i jednostki (M2c, 11.12.2026): wzory w src/kalendarz-format.js – tu tylko wskazania
+  // (jedno źródło dla strony i serwera MCP). Zmiana słowa – w tamtym pliku.
+  'karta.kal_rok': FORMATY_TERMINOW.pl.rok,
+  'karta.kal_kwartal': FORMATY_TERMINOW.pl.kwartal,
+  'karta.kal_polrocze': FORMATY_TERMINOW.pl.polrocze,
+  'karta.kal_miesiac': FORMATY_TERMINOW.pl.miesiac,
+  'karta.kal_dzien': FORMATY_TERMINOW.pl.dzien,
+  'karta.kal_zakres': FORMATY_TERMINOW.pl.zakres,
+  'karta.kal_zakres_lat': FORMATY_TERMINOW.pl.zakres_lat,
+  'karta.kal_nie_pozniej_rok': FORMATY_TERMINOW.pl.nie_pozniej_rok,
+  'karta.kal_nie_pozniej': FORMATY_TERMINOW.pl.nie_pozniej,
+  'karta.kal_koniec': FORMATY_TERMINOW.pl.koniec,
+  'karta.kal_okolo': FORMATY_TERMINOW.pl.okolo,
+  'karta.kal_przelom': FORMATY_TERMINOW.pl.przelom,
+  'karta.kal_wstepnie': FORMATY_TERMINOW.pl.wstepnie,
+  'karta.kal_ilosc.gw': JEDNOSTKI.pl.gw,
+  'karta.kal_ilosc.zl_mwh': JEDNOSTKI.pl.zl_mwh,
+  'karta.kal_ilosc.zl_kwh_netto': JEDNOSTKI.pl.zl_kwh_netto,
+  'karta.kal_ilosc.mln_zl': JEDNOSTKI.pl.mln_zl,
   'karta.kal_warunek_ke': 'po decyzji KE',
   'karta.kal_omowienie': 'omówienie ustawy, nie sama ustawa',
   'karta.kal_status.zapowiedz': 'dokument: zapowiedź',

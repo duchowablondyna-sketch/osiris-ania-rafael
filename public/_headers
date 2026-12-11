@@ -15,3 +15,7 @@
 
 /data/*.geojson
   Content-Type: application/geo+json; charset=utf-8
+
+# M2c (decyzja Ani 11.12.2026): moduł zapisu terminów dla serwera MCP (/data/kalendarz-format.mjs) – też z charset.
+/data/*.mjs
+  Content-Type: text/javascript; charset=utf-8

@@ -2,12 +2,11 @@
 // karcie „zmiany”). Moduł i dane (public/data/kalendarz.json) wczytują się dopiero po pierwszym otwarciu pytania (src/karta.js).
 // Zasady (ZRODLA.md, „Kalendarz energetyki”): plan to nie pewność – zdanie wpisu mówi, co podaje dokument;
 // termin tylko z dokładnością źródła; przesunięcie tylko z dokumentami po obu stronach.
-// Wszystkie napisy – src/teksty/pl.js i en.js (klucze karta.kal_*); zdania wpisów – kal.<id>.
-import { t, tn, liczba, JEZYK, LOCALE, formatDoby, formatMiesiaca, tekstPl } from './jezyk.js';
+// Wszystkie napisy – src/teksty/pl.js i en.js (klucze karta.kal_*); zdania wpisów – kal.<id>; zapis terminów – src/kalendarz-format.js.
+import { t, tn, JEZYK, formatDoby, formatMiesiaca, tekstPl } from './jezyk.js';
+// Zapis terminów i wielkości – wspólny ze słownikami i serwerem MCP (M2c): src/kalendarz-format.js, język strony parametrem.
+import { formatTerminu, iloscTerminu } from './kalendarz-format.js';
 import { kluczTerminu, porownajTerminy, najblizszyTermin, pierwszeZdanie, dzisWarszawa } from './kalendarz-licz.js';
-
-// Liczba miejsc po przecinku jak w dokumencie (dane trzymają liczbę, np. 0.195 = „0,1950” u URE).
-const MIEJSCA = { zl_kwh_netto: 4, zl_mwh: 2 };
 
 function element(tag, klasa, tekst) {
   const e = document.createElement(tag);
@@ -18,62 +17,19 @@ function element(tag, klasa, tekst) {
 
 // ── Terminy ──────────────────────────────────────────────────────────────────
 
-// Jeden punkt w czasie z dokładnością źródła: „2036 r.”, „I kw. 2027 r.”, „1 stycznia 2027 r.”, „czerwiec 2026 r.”.
-function punkt(wartosc, dokladnosc) {
-  const rok = wartosc.slice(0, 4);
-  if (dokladnosc === 'rok') return t('karta.kal_rok', rok);
-  if (dokladnosc === 'kwartal') return t('karta.kal_kwartal', Number(wartosc.slice(6)), rok);
-  if (dokladnosc === 'polrocze') return t('karta.kal_polrocze', Number(wartosc.slice(6)), rok);
-  if (dokladnosc === 'miesiac') return t('karta.kal_miesiac', formatMiesiaca(wartosc));
-  const dzien = new Date(`${wartosc}T12:00:00Z`).toLocaleDateString(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
-  return t('karta.kal_dzien', dzien);
-}
+// Termin w języku strony: „I kw. 2027 r.”, „do końca 2026 r.” / „Q1 2027”, „by the end of 2026” (src/kalendarz-format.js).
+const zapisTerminu = (x) => formatTerminu(x, JEZYK);
 
 // Krok historii zapisany słowami (decyzja Ani 3.12.2026, Rybnik: „2 bloki do VI 2026 r., 2 bloki w 2027 r.”) –
 // klucz karta.kal_h.<wpis>.<termin>.<nr kroku>; bez takiego klucza – zwykły zapis terminu.
 function krokHistorii(w, termin, i) {
   const klucz = `karta.kal_h.${w.id}.${termin.id}.${i}`;
-  return tekstPl(klucz) === undefined ? formatTerminu(termin.historia[i]) : t(klucz);
+  return tekstPl(klucz) === undefined ? zapisTerminu(termin.historia[i]) : t(klucz);
 }
-const etapy = (w, termin) => [...termin.historia.map((_, i) => krokHistorii(w, termin, i)), formatTerminu(termin)].join(' → ');
-
-// Termin (albo stary termin z historii) z przybliżeniem: „do końca 2026 r.”, „nie później niż I kw. 2027 r.”, „2026–2027 r.”.
-export function formatTerminu(x) {
-  if (x.do) {
-    const dokladnoscDo = x.dokladnosc_do ?? x.dokladnosc;
-    if (x.dokladnosc === 'rok' && dokladnoscDo === 'rok') return t('karta.kal_zakres_lat', x.od, x.do);
-    return t('karta.kal_zakres', punkt(x.od, x.dokladnosc), punkt(x.do, dokladnoscDo));
-  }
-  const p = punkt(x.od, x.dokladnosc);
-  switch (x.przyblizenie) {
-    case 'nie_pozniej_niz':
-      return x.dokladnosc === 'rok' ? t('karta.kal_nie_pozniej_rok', x.od) : t('karta.kal_nie_pozniej', p);
-    case 'koniec':
-      return t('karta.kal_koniec', x.od.slice(0, 4));
-    case 'okolo':
-      return t('karta.kal_okolo', p);
-    case 'przelom':
-      return t('karta.kal_przelom', p);
-    case 'wstepnie':
-      return t('karta.kal_wstepnie', p);
-    default:
-      return p;
-  }
-}
+const etapy = (w, termin) => [...termin.historia.map((_, i) => krokHistorii(w, termin, i)), zapisTerminu(termin)].join(' → ');
 
 // Kolejność terminów (kluczTerminu) – src/kalendarz-licz.js, wspólna z linijką „Najbliższy termin” (D6.2b).
 const pierwszyTermin = (w) => [...w.terminy].sort(porownajTerminy)[0];
-
-// „4 GW”, „0,1925 zł/kWh netto”, „800 mln zł” – jednostka przez słownik (po angielsku „PLN 800 million”).
-function ilosc(w) {
-  const klucz = w.jednostka
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/ł/g, 'l')
-    .replace(/[^a-z0-9]+/g, '_');
-  return t(`karta.kal_ilosc.${klucz}`, liczba(w.wartosc, MIEJSCA[klucz]));
-}
 
 // Data: „3.11.2026” (bez zera na początku, jak w zapowiedzi Ani) / „3 Nov 2026”; sam miesiąc – „lipiec 2026”.
 const data = (d) => (JEZYK === 'en' ? formatDoby(d) : formatDoby(d).replace(/^0/, ''));
@@ -162,7 +118,7 @@ function przesuniecie(w, termin) {
     if (h.zrodlo.poziom >= 3) li.append(' ', znaczekSprawdzone());
     lista.append(li);
   }
-  const teraz = element('li', null, `${formatTerminu(termin)}: `);
+  const teraz = element('li', null, `${zapisTerminu(termin)}: `);
   teraz.append(linkDokumentu(tytulDokumentu(zrodloTeraz.dokument), zrodloTeraz.url), zMiejscem(dataDokumentu(zrodloTeraz.data), termin.miejsce));
   // Znaczek także przy obecnym terminie (wcześniej go tu brakowało – PPEJ 2026 w przesunięciach EJ1, 3.12.2026).
   if (zrodloTeraz.poziom >= 3) teraz.append(' ', znaczekSprawdzone());
@@ -183,9 +139,9 @@ function karta(w) {
   const terminy = element('ul', 'kal-wpis__terminy');
   for (const x of [...w.terminy].sort(porownajTerminy)) {
     const li = element('li', 'kal-termin');
-    li.append(element('span', 'kal-termin__data liczby', formatTerminu(x)));
+    li.append(element('span', 'kal-termin__data liczby', zapisTerminu(x)));
     const opis = element('span', 'kal-termin__opis', t(`karta.kal_t.${w.id}.${x.id}`));
-    if (x.wielkosc) opis.append(' · ', element('span', 'liczby', ilosc(x.wielkosc)));
+    if (x.wielkosc) opis.append(' · ', element('span', 'liczby', iloscTerminu(x.wielkosc, JEZYK)));
     li.append(opis);
     if (x.warunek === 'decyzja_KE') li.append(element('span', 'kal-warunek', t('karta.kal_warunek_ke')));
     terminy.append(li);
@@ -201,9 +157,9 @@ function karta(w) {
 function odnosnik(w, x, rokWpisu) {
   const b = element('button', 'kal-odnosnik');
   b.type = 'button';
-  b.append(element('span', 'kal-termin__data liczby', formatTerminu(x)), ' ');
+  b.append(element('span', 'kal-termin__data liczby', zapisTerminu(x)), ' ');
   const opis = element('span', null, `${t(`karta.kal_tytul.${w.id}`)} – ${t(`karta.kal_t.${w.id}.${x.id}`)}`);
-  if (x.wielkosc) opis.append(` · ${ilosc(x.wielkosc)}`);
+  if (x.wielkosc) opis.append(` · ${iloscTerminu(x.wielkosc, JEZYK)}`);
   b.append(opis, ' ', element('span', 'kal-odnosnik__zob', t('karta.kal_zob', rokWpisu)));
   b.addEventListener('click', () => przejdzDo(w.id));
   return b;
@@ -280,7 +236,7 @@ function najblizszy(wpisy, dzis) {
   const czesci = [element('p', 'kal-najblizszy__etykieta etykieta-mala', t('karta.kal_najblizszy'))];
   if (n) {
     const { wpis: w, termin: x } = n;
-    czesci.push(element('p', 'kal-najblizszy__data liczby', formatTerminu(x)));
+    czesci.push(element('p', 'kal-najblizszy__data liczby', zapisTerminu(x)));
     czesci.push(element('p', 'kal-najblizszy__zdanie', pierwszeZdanie(t(w.tekst))));
     czesci.push(element('p', 'kal-najblizszy__status', null));
     czesci.at(-1).append(element('span', `kal-status kal-status--${w.status}`, t(`karta.kal_status.${w.status}`)));
