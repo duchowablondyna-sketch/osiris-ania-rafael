@@ -298,6 +298,10 @@ export default {
   'karta_duza.zrodla': 'Źródła',
   'karta_duza.tytul.skad': 'Skąd jest prąd? · Skąd to wiemy',
   'karta_duza.tytul.cena': 'Ile kosztuje? · Skąd to wiemy',
+  // D6.2b: karty otwierane z linijki „Wiatr i słońce teraz” i z „i jeszcze N terminów ▸”.
+  'karta_duza.tytul.wiatr': 'Skąd jest prąd? · Wiatr i słońce teraz',
+  'karta_duza.tytul.zmiany': 'Co się zmieni? · Kalendarz',
+  'karta_duza.zrodla_kalendarz': 'Źródło każdego terminu podajemy przy wpisie.',
   'karta_duza.metoda_rce': 'Jak liczymy średnie ceny',
 
   // ── Karta Polski: nagłówek, zakładki, SKĄD ──
@@ -840,25 +844,25 @@ export default {
   // Plan to nie pewność: „dokument podaje…”, czas przeszły przy datach z przeszłości, bez rad. Teksty gov.pl – własnymi
   // słowami (CC BY-SA 4.0). Na stronie jeszcze niepokazywane (widok – osobny PR K3). Sprawdzian: scripts/testy-kalendarz.mjs.
   'kal.offshore-aukcje':
-    'Ustawa o morskich farmach wiatrowych podaje aukcje w latach 2027 (do 4 GW), 2029 (do 2 GW) i 2031 (do 2 GW). ' +
+    'Ustawa o morskich farmach wiatrowych podaje aukcje w latach 2027 (do 4\u00a0GW), 2029 (do 2\u00a0GW) i 2031 (do 2\u00a0GW). ' +
     'Ustawa zastrzega, że przepisy o tych latach stosuje się po pozytywnej decyzji Komisji Europejskiej. Dokument nie podaje, czy taka decyzja zapadła.',
   'kal.aukcje-oze-koniec':
-    'Ustawa o OZE podaje, że wsparcie dają aukcje rozstrzygnięte najpóźniej 31 grudnia 2027 r. Ilości energii do aukcji rząd ustalił tylko do 2027 r. ' +
-    'Ustawa zastrzega, że przepis o tym terminie stosuje się po pozytywnej decyzji Komisji Europejskiej. Dokument nie podaje, czy taka decyzja zapadła.',
+    'Ustawa o OZE podaje 31 grudnia 2027 r. jako ostatni termin rozstrzygnięcia aukcji (warunek: pozytywna decyzja Komisji Europejskiej). Dokument nie podaje, czy taka decyzja zapadła. ' +
+    'Ilości energii do aukcji rząd ustalił tylko do 2027 r.',
   'kal.rynek-mocy-uzupelniajace':
     'Według raportu URE bloki węglowe, które przekraczają limit emisji, mogą brać udział w aukcjach uzupełniających rynku mocy najdłużej na rok dostaw 2028.',
-  'kal.oplata-kogeneracyjna-2027': 'Rozporządzenie podaje stawkę opłaty kogeneracyjnej 3,41 zł/MWh od 1 stycznia 2027 r.',
+  'kal.oplata-kogeneracyjna-2027': 'Rozporządzenie podaje stawkę opłaty kogeneracyjnej 3,41\u00a0zł/MWh od 1 stycznia 2027 r.',
   'kal.oplaty-2027':
-    'URE podał stawki na 2027 r. Opłata OZE wynosi 6,40 zł/MWh. Opłata mocowa dla odbiorców innych niż rozliczani ryczałtem wynosi od 0,1925 do 0,2141 zł/kWh netto, zależnie od kwartału. ' +
+    'URE podał stawki opłaty OZE i opłaty mocowej na 2027 r. Opłata OZE wynosi 6,40 zł/MWh. Opłata mocowa dla odbiorców innych niż rozliczani ryczałtem wynosi od 0,1925 do 0,2141 zł/kWh netto, zależnie od kwartału. ' +
     'Nalicza się ją od prądu pobranego w dni robocze, w 15 kolejnych godzinach od 7.00 (ostatnia zaczyna się o 21.00).',
   'kal.energochlonni-ustawa':
-    'Ustawa wchodzi w życie 1 stycznia 2027 r. Wsparcie wypłaca się po zgodzie Komisji Europejskiej, najdłużej do końca 2030 r., z limitem 800 mln zł w 2027 r.',
+    'Ustawa o wsparciu przedsiębiorców sektorów energochłonnych wchodzi w życie 1 stycznia 2027 r. Wsparcie wypłaca się po zgodzie Komisji Europejskiej, najdłużej do końca 2030 r., z limitem 800 mln zł w 2027 r.',
   'kal.ej1-umowa-epc':
     'Program jądrowy z 2026 r. podaje podpisanie umowy na budowę do końca 2026 r. Program z 2020 r. podawał rok 2022.',
   'kal.ej1-budowa-blok1':
     'Program jądrowy z 2026 r. podaje rozpoczęcie budowy (pierwszy beton jądrowy) w 2028 r. i rozpoczęcie komercyjnej pracy bloku 1 w 2036 r. ' +
     'Program z 2020 r. podawał rozpoczęcie budowy w 2026 r. i oddanie do eksploatacji pierwszego bloku w 2033 r.',
-  'kal.baltica-2': 'Ministerstwo Energii podało w maju 2026 r., że uruchomienie farmy Baltica 2 (1,5 GW) jest planowane na 2027 r.',
+  'kal.baltica-2': 'Ministerstwo Energii podało w maju 2026 r., że uruchomienie farmy Baltica 2 (1,5\u00a0GW) jest planowane na 2027 r.',
   'kal.ostroleka-c':
     'Energa podała w kwietniu 2026 r., że blok gazowy w Ostrołęce ma osiągnąć gotowość do pracy dla rynku mocy najpóźniej w I kwartale 2027 r. ' +
     'W grudniu 2025 r. informowała, że wcześniejszy termin nie został dotrzymany.',
@@ -871,6 +875,11 @@ export default {
   // Klucze karta.kal_* (nie kal.* – te są zarezerwowane dla zdań wpisów, pilnuje scripts/testy-kalendarz.mjs).
   'karta.kal_wstep': (stan) => `Stan na ${stan}. Terminy z dokumentów to plany, nie pewność – każdy wpis mówi, co podaje dokument.`,
   'karta.kal_brak': 'Nie udało się wczytać kalendarza.',
+  // D6.2b – panel „Co się zmieni?”: najbliższy termin i przejście do całego kalendarza (duża karta).
+  'karta.kal_najblizszy': 'Najbliższy termin',
+  'karta.kal_jeszcze': (ile) => `i jeszcze ${ile} ▸`,
+  'karta.kal_jeszcze_terminy': { one: 'termin', few: 'terminy', many: 'terminów' },
+  'karta.kal_brak_najblizszego': 'Wszystkie terminy z kalendarza już minęły.',
   'karta.kal_rok': (r) => `${r}\u00a0r.`,
   'karta.kal_kwartal': (q, r) => `${['I', 'II', 'III', 'IV'][q - 1]}\u00a0kw.\u00a0${r}\u00a0r.`,
   'karta.kal_polrocze': (h, r) => `${h === 1 ? 'I' : 'II'}\u00a0półr.\u00a0${r}\u00a0r.`,

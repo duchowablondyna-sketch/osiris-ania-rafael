@@ -232,10 +232,11 @@ function pokaz(karta, rce) {
   $('karta-sprawdzian').textContent = k.metodologia.sprawdzian ?? t('wspolne.brak_danych');
 }
 
-// Kalendarz energetyki („Co się zmieni?”): moduł i dane dopiero przy pierwszym otwarciu tego pytania (Etap K3).
+// Kalendarz energetyki („Co się zmieni?”): moduł i dane dopiero przy pierwszym otwarciu tego pytania (Etap K3) –
+// wtedy powstaje i linijka „Najbliższy termin” w panelu, i cały kalendarz w dużej karcie „zmiany” (D6.2b).
 let kalendarz = null;
 function otworzKalendarz() {
-  kalendarz ??= import('./kalendarz.js').then((m) => m.pokazKalendarz($('karta-kalendarz'), () => okienkaKarty));
+  kalendarz ??= import('./kalendarz.js').then((m) => m.pokazKalendarz($('karta-kalendarz'), $('zmiany-najblizszy'), () => okienkaKarty));
 }
 
 // ── Okienko Polski (wzór C, src/okienko.js): po najechaniu na dużą liczbę „XX%” albo Tabem; kliknięcie przypina. ──

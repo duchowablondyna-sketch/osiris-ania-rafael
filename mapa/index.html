@@ -105,37 +105,13 @@
               <dd class="karta__opis" id="karta-wymiana-opis"></dd>
             </div>
           </dl>
-          <!-- Dawne okienko PSE (bez ceny): zwinięte do linijki „Wiatr i słońce teraz” ze skrótem; zwinięcie w trakcie
-               odtwarzania doby kończy je (src/main.js). id „okienko-pse” zostało (aria-live na czas odtwarzania). -->
-          <details class="wiatr-slonce" id="okienko-pse" aria-live="polite">
-            <summary class="wiatr-slonce__naglowek">
-              <span class="wskaznik__tytul">{{panel.wiatr_slonce}}</span>
-              <span class="wskaznik__skrot" id="pse-skrot">{{wspolne.wczytywanie}}</span>
-            </summary>
-            <div id="odtw-naglowek" hidden>
-              <span class="odtw-data" id="odtw-data"></span>
-              <span class="odtw-zegar" id="odtw-zegar"></span>
-            </div>
-            <span class="wskaznik__etykieta etykieta-mala" id="wiatr-etykieta">{{mapa.wiatr_etykieta}}</span>
-            <span class="wskaznik__wartosc" id="wiatr-teraz">{{wspolne.wczytywanie}}</span>
-            <!-- Słońce (pole pv): ten sam kwadrans co wiatr. Dopisek nocny tylko przy 0 MW po zmroku (src/slonce.js). -->
-            <span class="wskaznik__etykieta etykieta-mala" id="slonce-etykieta">{{mapa.slonce_etykieta}}</span>
-            <span class="wskaznik__wartosc" id="slonce-teraz">{{wspolne.wczytywanie}}</span>
-            <span class="wskaznik__etykieta wskaznik__dopisek" id="slonce-noc" hidden>{{mapa.slonce_noc}}</span>
-            <span class="wskaznik__etykieta wskaznik__dopisek">{{mapa.slonce_dachy}}</span>
-            <!-- Panele prosumentów (ARE, URE) – osobna informacja obok zdania o PSE, nie część liczby PSE (decyzja Ani 27.11.2026). -->
-            <span class="wskaznik__etykieta wskaznik__dopisek" id="slonce-prosumenci">{{mapa.slonce_prosumenci}}</span>
-            <div id="wiatr-wykres"></div>
-            <span class="wskaznik__etykieta" id="wiatr-stan"></span>
-            <!-- Etap C3: linijka ograniczenia i zdanie-wniosek o cenie łamią się w wierszu i nie poszerzają okienka (kadr Polski). -->
-            <span class="wskaznik__etykieta wskaznik__w-wierszu" id="wiatr-ograniczenie">{{mapa.ograniczenie_etykieta}} {{wspolne.wczytywanie}}</span>
-            <div class="odtw-przyciski">
-              <button type="button" id="odtw-start" hidden>{{odtw.start}}</button>
-              <button type="button" id="odtw-teraz" hidden>{{odtw.wroc}}</button>
-            </div>
-            <span class="wskaznik__etykieta" id="odtw-stan"></span>
-            <p class="zrodlo" id="pse-zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="pse-zrodlo-tekst">PSE · {{wspolne.wczytywanie}}</span></p>
-          </details>
+          <!-- D6.2b (decyzja Ani 11.12.2026): w panelu tylko jedna linijka-przycisk „Wiatr i słońce teraz” z bieżącymi
+               liczbami i „stan na …”; kliknięcie otwiera dużą kartę „wiatr” (liczby, wykres doby, opisy, ograniczenia,
+               Odtwórz dobę, Źródła). Zamknięcie karty kończy odtwarzanie doby (src/main.js). -->
+          <button type="button" class="wiatr-slonce" data-karta="wiatr" aria-haspopup="dialog">
+            <span class="wskaznik__tytul">{{panel.wiatr_slonce}}</span>
+            <span class="wskaznik__skrot" id="pse-skrot">{{wspolne.wczytywanie}}</span>
+          </button>
           <p class="zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="karta-zrodlo">PSE · {{wspolne.wczytywanie}}</span></p>
           <div class="karta__stopka">
             <button type="button" class="panel__wiemy" data-karta="skad" aria-haspopup="dialog">{{panel.wiemy}}</button>
@@ -326,7 +302,9 @@
         <!-- CO SIĘ ZMIENI? – kalendarz energetyki (Etap K3). Moduł src/kalendarz.js i dane public/data/kalendarz.json
              wczytują się dopiero przy pierwszym otwarciu tego pytania (src/karta.js). -->
         <div class="panel__sekcja" id="panel-zmiany" data-pytanie="zmiany" hidden>
-          <div class="kalendarz" id="karta-kalendarz" aria-live="polite"><p>{{wspolne.wczytywanie}}</p></div>
+          <!-- D6.2b: w panelu tylko najbliższy termin (ta sama reguła sortowania co kalendarz, src/kalendarz-licz.js)
+               i „i jeszcze N terminów ▸” – cały kalendarz w dużej karcie „zmiany”. -->
+          <div class="kal-najblizszy" id="zmiany-najblizszy" aria-live="polite"><p>{{wspolne.wczytywanie}}</p></div>
         </div>
         </div>
       </section>
@@ -447,6 +425,36 @@
           </section>
           <p class="zrodlo">{{karta.przetworzenie}}</p>
         </div>
+        <!-- SKĄD JEST PRĄD? · Wiatr i słońce teraz (D6.2b, decyzja Ani 11.12.2026) – dawne rozwijane okienko PSE:
+             duże liczby, wykres doby (najwyżej ok. 760 px, nie rośnie z tekstem), słońce i prosumenci (ARE, URE),
+             ograniczenia wiatru, Odtwórz dobę. id „okienko-pse” zostało (aria-live; na czas odtwarzania – off). -->
+        <div class="karta-duza__sekcja" id="karta-duza-wiatr" data-karta="wiatr" hidden>
+          <div class="wiatr-karta" id="okienko-pse" aria-live="polite">
+            <div id="odtw-naglowek" hidden>
+              <span class="odtw-data" id="odtw-data"></span>
+              <span class="odtw-zegar" id="odtw-zegar"></span>
+            </div>
+            <span class="wskaznik__etykieta etykieta-mala" id="wiatr-etykieta">{{mapa.wiatr_etykieta}}</span>
+            <span class="wskaznik__wartosc" id="wiatr-teraz">{{wspolne.wczytywanie}}</span>
+            <!-- Słońce (pole pv): ten sam kwadrans co wiatr. Dopisek nocny tylko przy 0 MW po zmroku (src/slonce.js). -->
+            <span class="wskaznik__etykieta etykieta-mala" id="slonce-etykieta">{{mapa.slonce_etykieta}}</span>
+            <span class="wskaznik__wartosc" id="slonce-teraz">{{wspolne.wczytywanie}}</span>
+            <span class="wskaznik__etykieta wskaznik__dopisek" id="slonce-noc" hidden>{{mapa.slonce_noc}}</span>
+            <span class="wskaznik__etykieta wskaznik__dopisek">{{mapa.slonce_dachy}}</span>
+            <!-- Panele prosumentów (ARE, URE) – osobna informacja obok zdania o PSE, nie część liczby PSE (decyzja Ani 27.11.2026). -->
+            <span class="wskaznik__etykieta wskaznik__dopisek" id="slonce-prosumenci">{{mapa.slonce_prosumenci}}</span>
+            <div id="wiatr-wykres"></div>
+            <span class="wskaznik__etykieta" id="wiatr-stan"></span>
+            <!-- Etap C3: linijka ograniczenia i zdanie-wniosek o cenie łamią się w wierszu i nie poszerzają okienka (kadr Polski). -->
+            <span class="wskaznik__etykieta wskaznik__w-wierszu" id="wiatr-ograniczenie">{{mapa.ograniczenie_etykieta}} {{wspolne.wczytywanie}}</span>
+            <div class="odtw-przyciski">
+              <button type="button" id="odtw-start" hidden>{{odtw.start}}</button>
+              <button type="button" id="odtw-teraz" hidden>{{odtw.wroc}}</button>
+            </div>
+            <span class="wskaznik__etykieta" id="odtw-stan"></span>
+            <p class="zrodlo" id="pse-zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="pse-zrodlo-tekst">PSE · {{wspolne.wczytywanie}}</span></p>
+          </div>
+        </div>
         <!-- ILE KOSZTUJE? · Skąd to wiemy – opis metody z public/data/rce-historia.json (meta.metoda, PL i EN – dosłownie),
              wczytany dopiero przy pierwszym otwarciu karty (ten sam plik i to samo pobranie co kalkulator). -->
         <div class="karta-duza__sekcja" id="karta-duza-cena" data-karta="cena" hidden>
@@ -454,6 +462,12 @@
             <h3 class="karta-duza__podtytul" id="karta-duza-metoda">{{karta_duza.metoda_rce}}</h3>
             <p id="karta-duza-metoda-rce">{{wspolne.wczytywanie}}</p>
           </section>
+        </div>
+        <!-- CO SIĘ ZMIENI? · Kalendarz (D6.2b) – cały kalendarz energetyki; treść powstaje razem z linijką w panelu,
+             przy pierwszym otwarciu pytania „Co się zmieni?” (src/karta.js). Kalendarz nie ma wpisu w stopce – każdy
+             termin ma źródło przy wpisie; „Źródła” karty mówią to jednym zdaniem (src/karta-duza.js). -->
+        <div class="karta-duza__sekcja" id="karta-duza-zmiany" data-karta="zmiany" hidden>
+          <div class="kalendarz" id="karta-kalendarz"><p>{{wspolne.wczytywanie}}</p></div>
         </div>
         <section class="karta-duza__zrodla" aria-labelledby="karta-duza-zrodla-tytul">
           <h3 class="karta-duza__podtytul" id="karta-duza-zrodla-tytul">{{karta_duza.zrodla}}</h3>

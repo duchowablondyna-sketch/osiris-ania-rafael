@@ -3252,42 +3252,150 @@ button.panel-moce__nazwa:hover {
   max-height: none;
 }
 
-/* „Wiatr i słońce teraz” – dawne okienko PSE, rozwijane w panelu „Skąd jest prąd?” (złota strzałka ▸/▾ jak dotąd). */
+/* „Wiatr i słońce teraz” (D6.2b, decyzja Ani 11.12.2026) – w panelu „Skąd jest prąd?” tylko jedna linijka-przycisk
+   z bieżącymi liczbami i „stan na …”; złota strzałka ▸ jak przy innych rzeczach, które się otwierają. Kliknięcie –
+   duża karta „wiatr” (src/karta-duza.js). */
 .wiatr-slonce {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
   margin-top: 12px;
-  padding-top: 8px;
+  padding: 8px 0 2px;
+  font: inherit;
+  text-align: left;
+  color: var(--tekst);
+  cursor: pointer;
+  background: none;
+  border: 0;
   border-top: 1px solid var(--szklo-ramka);
 }
 
-.wiatr-slonce__naglowek {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  align-items: baseline;
-  cursor: pointer;
-  list-style: none;
-}
-
-.wiatr-slonce__naglowek::-webkit-details-marker {
-  display: none;
-}
-
-.wiatr-slonce__naglowek::after {
-  margin-left: auto;
-  content: '▸';
+.wiatr-slonce::after {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  content: "▸";
   color: var(--zloto);
 }
 
-.wiatr-slonce[open] > .wiatr-slonce__naglowek {
-  margin-bottom: 6px;
+.wiatr-slonce > * {
+  grid-column: 1;
 }
 
-.wiatr-slonce[open] > .wiatr-slonce__naglowek::after {
-  content: '▾';
+/* Liczby widać zawsze, także na telefonie (stara reguła telefonu chowa .wskaznik__skrot w dawnych przyciskach okien). */
+.wiatr-slonce .wskaznik__skrot {
+  display: block;
 }
 
-.wiatr-slonce[open] .wskaznik__skrot {
+.wiatr-slonce:hover .wskaznik__skrot {
+  text-decoration: underline dotted var(--zloto);
+  text-underline-offset: 3px;
+}
+
+.wiatr-slonce:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+/* Treść karty „wiatr” – dawne okienko PSE, większe: liczby, opisy i przyciski do czytania. */
+.wiatr-karta .wskaznik__etykieta {
+  font-size: 1rem;
+}
+
+.wiatr-karta .wskaznik__etykieta.etykieta-mala {
+  margin-top: 16px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wiatr-karta > .wskaznik__etykieta.etykieta-mala:first-of-type {
+  margin-top: 8px;
+}
+
+.wiatr-karta .wskaznik__wartosc {
+  font-size: 2.5rem;
+  line-height: 1.15;
+}
+
+.wiatr-karta .wskaznik__dopisek {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+}
+
+.wiatr-karta #wiatr-wykres {
+  margin-top: 20px;
+}
+
+/* Komputer: wykres rozciąga się do ok. 760 px (ok. 2× siatki 360 punktów) – napisy 8 punktów ≈ 17 px, jak tekst
+   karty. Telefon: wykres ma ok. 360 px – napisy zostają 10 punktów (≈ 10 px, jak dawniej w okienku). */
+@media (min-width: 641px) {
+  .wiatr-karta #wiatr-wykres text {
+    font-size: 8px;
+  }
+}
+
+/* Przy dużym tekście (do 400%) „Wróć do teraz” przechodzi pod „Odtwórz / Pauza” – bez przewijania w bok. */
+.wiatr-karta .odtw-przyciski {
+  flex-wrap: wrap;
+}
+
+.wiatr-karta .odtw-przyciski button {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 1rem;
+}
+
+.wiatr-karta [hidden] {
   display: none;
+}
+
+/* „Co się zmieni?” (D6.2b, decyzje Ani 11.12.2026): w panelu tylko najbliższy termin – duża data, jedno zdanie,
+   status i źródło; pod spodem „i jeszcze N terminów ▸” – cały kalendarz w dużej karcie „zmiany”. */
+.kal-najblizszy p {
+  margin: 0;
+}
+
+.kal-najblizszy .kal-najblizszy__data {
+  margin-top: 4px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--tekst);
+}
+
+.kal-najblizszy .kal-najblizszy__zdanie {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.kal-najblizszy .kal-najblizszy__status {
+  margin-top: 8px;
+}
+
+.kal-najblizszy .kal-najblizszy__wiersz {
+  margin-top: 12px;
+}
+
+.kal-najblizszy__wiecej {
+  padding: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--tekst);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline dotted var(--zloto);
+  text-underline-offset: 3px;
+}
+
+.kal-najblizszy__wiecej:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
 }
 
 /* „Co oznaczają znaczki” – opisy, skala i źródła z dawnej legendy; rozwijane jak „Ile pracuje” i Metodologia. */
@@ -3551,7 +3659,7 @@ button.panel-moce__nazwa:hover {
   overflow-wrap: anywhere;
 }
 
-.karta-duza__tresc :is(p, li, span, dd, dt, strong, a, h3, label) {
+.karta-duza__tresc :is(p, li, span, dd, dt, strong, a, h3, h4, label, button) {
   white-space: normal;
 }
 
@@ -3608,6 +3716,23 @@ button.panel-moce__nazwa:hover {
   color: var(--tekst);
 }
 
+/* Kalendarz w karcie (D6.2b): mniejsze wcięcia zagnieżdżonych ramek – przy 400% na telefonie każde wcięcie rośnie
+   4× i na liście dokumentów przesunięcia zostawało ok. 20 punktów szerokości (znaczek „✓ sprawdzone” wystawał w bok). */
+.karta-duza .kal-wpis {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+.karta-duza .kal-przesuniecie {
+  padding-right: 0;
+  padding-left: 6px;
+}
+
+.karta-duza .kal-przesuniecie__dokumenty {
+  padding-left: 0;
+  list-style-position: inside;
+}
+
 /* Wykresy (D6.2b): pełna szerokość, ale nie więcej niż ok. 760 px widocznej szerokości przy każdym stopniu tekstu. */
 .karta-duza :is(#wiatr-wykres, #rce-wykres) svg {
   width: 100%;
@@ -3657,7 +3782,9 @@ button.panel-moce__nazwa:hover {
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 
-  .panel__wiemy {
+  .panel__wiemy,
+  .wiatr-slonce,
+  .kal-najblizszy__wiecej {
     min-height: 44px;
   }
 }

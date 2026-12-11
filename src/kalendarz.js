@@ -1,9 +1,10 @@
-// Kalendarz energetyki – zakładka „Co się zmieni” w Karcie Polski (Etap K3).
-// Moduł i dane (public/data/kalendarz.json) wczytują się dopiero po pierwszym otwarciu zakładki (src/karta.js).
+// Kalendarz energetyki – pytanie „Co się zmieni?” (Etap K3; D6.2b: w panelu najbliższy termin, cały kalendarz w dużej
+// karcie „zmiany”). Moduł i dane (public/data/kalendarz.json) wczytują się dopiero po pierwszym otwarciu pytania (src/karta.js).
 // Zasady (ZRODLA.md, „Kalendarz energetyki”): plan to nie pewność – zdanie wpisu mówi, co podaje dokument;
 // termin tylko z dokładnością źródła; przesunięcie tylko z dokumentami po obu stronach.
 // Wszystkie napisy – src/teksty/pl.js i en.js (klucze karta.kal_*); zdania wpisów – kal.<id>.
-import { t, liczba, JEZYK, LOCALE, formatDoby, formatMiesiaca, tekstPl } from './jezyk.js';
+import { t, tn, liczba, JEZYK, LOCALE, formatDoby, formatMiesiaca, tekstPl } from './jezyk.js';
+import { kluczTerminu, porownajTerminy, najblizszyTermin, pierwszeZdanie, dzisWarszawa } from './kalendarz-licz.js';
 
 // Liczba miejsc po przecinku jak w dokumencie (dane trzymają liczbę, np. 0.195 = „0,1950” u URE).
 const MIEJSCA = { zl_kwh_netto: 4, zl_mwh: 2 };
@@ -60,16 +61,8 @@ export function formatTerminu(x) {
   }
 }
 
-// Klucz do sortowania: rok, potem początek okresu; termin z dokładnością do roku – na końcu swojego roku.
-function kluczTerminu(x) {
-  const rok = x.od.slice(0, 4);
-  if (x.dokladnosc === 'rok') return `${rok}-99`;
-  if (x.dokladnosc === 'kwartal') return `${rok}-${String((Number(x.od.slice(6)) - 1) * 3 + 1).padStart(2, '0')}`;
-  if (x.dokladnosc === 'polrocze') return `${rok}-${x.od.slice(6) === '1' ? '01' : '07'}`;
-  return x.od;
-}
-
-const pierwszyTermin = (w) => [...w.terminy].sort((a, b) => kluczTerminu(a).localeCompare(kluczTerminu(b)))[0];
+// Kolejność terminów (kluczTerminu) – src/kalendarz-licz.js, wspólna z linijką „Najbliższy termin” (D6.2b).
+const pierwszyTermin = (w) => [...w.terminy].sort(porownajTerminy)[0];
 
 // „4 GW”, „0,1925 zł/kWh netto”, „800 mln zł” – jednostka przez słownik (po angielsku „PLN 800 million”).
 function ilosc(w) {
@@ -188,7 +181,7 @@ function karta(w) {
   art.append(naglowek);
 
   const terminy = element('ul', 'kal-wpis__terminy');
-  for (const x of [...w.terminy].sort((a, b) => kluczTerminu(a).localeCompare(kluczTerminu(b)))) {
+  for (const x of [...w.terminy].sort(porownajTerminy)) {
     const li = element('li', 'kal-termin');
     li.append(element('span', 'kal-termin__data liczby', formatTerminu(x)));
     const opis = element('span', 'kal-termin__opis', t(`karta.kal_t.${w.id}.${x.id}`));
@@ -279,10 +272,38 @@ function ramkaPrzesuniec(wpisy) {
   return box;
 }
 
+// ── Panel „Co się zmieni?” (D6.2b, decyzje Ani 11.12.2026): tylko najbliższy termin ──
+// Duża data, jedno zdanie z tekstu wpisu (co podaje dokument), status i źródło tego terminu; pod spodem
+// „i jeszcze N terminów ▸” – otwiera dużą kartę „zmiany” z całym kalendarzem (src/karta-duza.js, data-karta).
+function najblizszy(wpisy, dzis) {
+  const { najblizszy: n, pozostale } = najblizszyTermin(wpisy, dzis);
+  const czesci = [element('p', 'kal-najblizszy__etykieta etykieta-mala', t('karta.kal_najblizszy'))];
+  if (n) {
+    const { wpis: w, termin: x } = n;
+    czesci.push(element('p', 'kal-najblizszy__data liczby', formatTerminu(x)));
+    czesci.push(element('p', 'kal-najblizszy__zdanie', pierwszeZdanie(t(w.tekst))));
+    czesci.push(element('p', 'kal-najblizszy__status', null));
+    czesci.at(-1).append(element('span', `kal-status kal-status--${w.status}`, t(`karta.kal_status.${w.status}`)));
+    const z = w.zrodla.find((zr) => zr.id === x.zrodlo) ?? w.zrodla[0];
+    if (z) czesci.push(linijkaZrodla({ ...z, miejsce: x.miejsce ?? z.miejsce }));
+  } else {
+    czesci.push(element('p', 'kal-najblizszy__zdanie', t('karta.kal_brak_najblizszego')));
+  }
+  const b = element('button', 'kal-najblizszy__wiecej');
+  b.type = 'button';
+  b.dataset.karta = 'zmiany';
+  b.setAttribute('aria-haspopup', 'dialog');
+  b.textContent = t('karta.kal_jeszcze', tn('karta.kal_jeszcze_terminy', pozostale));
+  czesci.push(element('p', 'kal-najblizszy__wiersz'));
+  czesci.at(-1).append(b);
+  return czesci;
+}
+
 // ── Wejście ──────────────────────────────────────────────────────────────────
 
-// Wołane z src/karta.js przy pierwszym otwarciu zakładki. okienka – funkcja zwracająca okienka C (albo null).
-export async function pokazKalendarz(kontener, okienka) {
+// Wołane z src/karta.js przy pierwszym otwarciu pytania „Co się zmieni?”. kontener – cały kalendarz (duża karta
+// „zmiany”), panel – miejsce na najbliższy termin w panelu; okienka – funkcja zwracająca okienka C (albo null).
+export async function pokazKalendarz(kontener, panel, okienka) {
   okienkaGetter = okienka;
   let dane = null;
   try {
@@ -293,6 +314,7 @@ export async function pokazKalendarz(kontener, okienka) {
   }
   if (!dane?.wpisy) {
     kontener.replaceChildren(element('p', 'brak-danych', t('karta.kal_brak')));
+    panel.replaceChildren(element('p', 'brak-danych', t('karta.kal_brak')));
     return;
   }
   // Na stronę tylko wpisy z poziomem weryfikacji ≥ 1 (pilnuje też scripts/testy-kalendarz.mjs).
@@ -300,4 +322,5 @@ export async function pokazKalendarz(kontener, okienka) {
   const wstep = element('div', 'kal-wstep');
   wstep.append(element('p', 'kal-wstep__tekst', t('karta.kal_wstep', data(dane.stan_na))), element('p', 'kal-wstep__podpis', t('slownik.objasnienie')));
   kontener.replaceChildren(wstep, ramkaPrzesuniec(wpisy), osCzasu(wpisy));
+  panel.replaceChildren(...najblizszy(wpisy, dzisWarszawa()));
 }
