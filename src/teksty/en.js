@@ -78,8 +78,10 @@ export default {
   'tytulowa.haslo': "THE HEART OF POLAND'S POWER DATA.",
   'tytulowa.otworz_mape': 'OPEN MAP →',
   'tytulowa.wegiel_nazwa': 'COAL POWER PLANTS',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Elektrownie działające: węgiel, gaz i olej, woda”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'tytulowa.wegiel_zrodlo': 'GEM · data: July 2026 · operating',
   'tytulowa.ladowe_nazwa': 'ONSHORE WIND FARMS',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Global Energy Monitor: lądowe farmy wiatrowe”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'tytulowa.ladowe_zrodlo': 'GEM · data: February 2026 · 10 MW and above, operating',
   'tytulowa.baltyk_nazwa': 'BALTIC OFFSHORE PROJECTS',
   'tytulowa.baltyk_zrodlo': 'EMODnet · likely duplicates excluded',
@@ -129,6 +131,7 @@ export default {
   'mapa.slonce_noc': 'Solar panels don’t work between sunset and sunrise – 0 MW is the time of day, not a breakdown.',
   'mapa.slonce_brak': 'no data',
   'mapa.slonce_dachy': 'PSE says the data cover sources both in and outside the balancing market. It does not say whether or how it counts rooftop panels.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Moc paneli fotowoltaicznych prosumentów (ARE i URE)”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'mapa.slonce_prosumenci':
     'Installed capacity of prosumer photovoltaic panels: 13,735 MW – end of September 2026 (<a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">ARE</a>, preliminary data). Official annual report: 13,089 MW – end of 2025 (<a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">URE, report of 25 Mar 2026</a>).',
   'mapa.pse_skrot_brak': 'Wind: no PSE data',
@@ -193,6 +196,7 @@ export default {
   'leg.linie': 'Extra-high-voltage lines',
   'leg.linie_opis': '– 220 and 400 kV (thicker line: 400 kV); click a line on the map to see details',
   'leg.morskie': 'Offshore wind farms',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Porównanie z listą MKiŚ”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'leg.morskie_opis': '– empty circle: not in the MKiŚ list (Polish Ministry of Climate and Environment, as of January 2024) – details on click',
   'leg.morskie_duplikaty': (ile) => `· ${ile} – visible when zoomed in`,
   'leg.ladowe': 'Onshore wind farms of 10 MW and above',
@@ -262,6 +266,7 @@ export default {
   'gem.wlasciciel_brak_krotko': 'not given in GEM',
   'gem.wlasciciel_ile': (ile) => `– ${ile}`,
   'gem.wlasciciel_niepelny': 'other owners – no data',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Global Energy Monitor: lądowe farmy wiatrowe”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'gem.wlasciciel_podpis': 'according to GEM (09/2026 edition)',
   'gem.uruchomienie': (lata) => `commissioned: ${lata}`,
   'gem.uruchomienie_bloki': (lata, bloki) => `commissioned: ${lata} (${bloki})`,
@@ -280,11 +285,13 @@ export default {
   'farmy.weryfikacja.opis_baltic_east': 'on the MKiŚ list as Orlen Neptun 46.E.1 (company Orlen Neptun VIII)',
   'farmy.zrodlo_mkis': 'MKiŚ',
   'farmy.pokaz.duplikat': 'possible duplicate: ',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Porównanie z listą MKiŚ”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'farmy.pokaz.brak': 'not in the MKiŚ list (as of January 2024) – to be checked',
   'farmy.rozruch': 'commissioning – some turbines generating',
   'farmy.aukcja_ure': (data) => `won the URE auction on ${data}`,
   'farmy.aukcja_ure_baltyk1': (data, moc) => `won the URE auction on ${data} (whole MFW Bałtyk I project: ${moc})`,
   'farmy.moc_baltic_east': (pozwolenie, aukcja) => `capacity: ${pozwolenie} (max. under the location permit) · in the URE auction: ${aukcja}`,
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Uzupełnienie statusu: Baltic Power”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'farmy.korekta.baltic_power':
     'status per Northland Power (Q3 2026 report, 12 Nov 2026): all 76 turbines installed, over 70% generating power, ' +
     'commissioning continues in Q4 2026. First power to the grid: 10 Jul 2026 (ORLEN, Northland Power). ' +
@@ -702,6 +709,7 @@ export default {
     "<strong>Cross-check:</strong> at every retrieval, wind and solar from this report must match (within 1 MW) a second PSE report (“his-wlk-cal”). If they don't, the previous data stays, with a badge. Last time:",
   'met.udzialy':
     '<strong>Shares:</strong> calculated from generation in Poland. We leave out pumped-storage plants – they store energy, they are not a source. Waste is not counted as renewable.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „IPCC AR5” i „Założenia OSIRIS: ślad CO2 paliw bez wartości w IPCC”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'met.co2':
     '<strong>Life-cycle carbon intensity (g CO₂eq/kWh), SOURCE estimate based on IPCC:</strong> generation from each fuel × typical life-cycle emissions ' +
     'of a power plant, in CO₂ equivalent (CO₂eq) – IPCC medians, AR5 report, 2014. For fuels IPCC doesn\'t cover ' +
@@ -730,15 +738,19 @@ export default {
     'Day replay: PSE S.A., reports his-wlk-cal and rce-pln, day <span id="odtw-zrodlo-doba">loading…</span>, processed.',
   'stopka.kalkulator':
     'Energy cost calculator (“What does it cost?”): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">report “Rynkowa cena energii elektrycznej”</a> (market price of electricity), hourly RCE averages for the days shown with the result, retrieval date – with the result. <span lang="pl">Informacja została przetworzona w całości lub w części.</span> (The information has been processed in whole or in part.)',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Moc paneli fotowoltaicznych prosumentów (ARE i URE)”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.prosumenci':
     'Installed capacity of prosumer photovoltaic panels: Agencja Rynku Energii S.A. (ARE, Energy Market Agency), <a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">“Energetyka w liczbach”</a> (energy in numbers), chart “Prosumenci energii odnawialnej” (renewable energy prosumers), installed capacity, end of September 2026, preliminary data, read 27 Nov 2026; President of URE (Energy Regulatory Office), <a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">report on micro-installations for 2025</a> (Art. 6a of the Renewable Energy Sources Act, 25 Mar 2026), Table 3. Rounded to 1 MW.',
   'stopka.karta':
     'Poland at a glance (fuel mix, scheduled cross-border exchange): PSE S.A., reports his-gen-pal-sire and his-wlk-cal, data retrieved <span id="karta-pobrano">loading…</span>, processed (shares, cross-check; life-cycle carbon intensity in g CO₂eq/kWh – SOURCE estimate based on IPCC AR5 and factors from KOBiZE (Polish National Centre for Emissions Management), method in the “Methodology” panel).',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „EMODnet: morskie farmy wiatrowe” i „Porównanie z listą MKiŚ”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.morskie':
     'Offshore wind farms: <a href="https://emodnet.ec.europa.eu/en/" target="_blank" rel="noopener">EMODnet</a> (European Marine Observation and Data Network) Human Activities, Wind Farms (data creator: CETMAR, as of 10 Jul 2026), <a href="https://creativecommons.org/licenses/by/4.0/deed.en" target="_blank" rel="noopener">CC BY 4.0</a>; only farms in Polish marine areas were selected; compared with the <a href="https://www.gov.pl/web/morska-energetyka-wiatrowa/obecnie-realizowane-projekty-w-polsce" target="_blank" rel="noopener">project list of MKiŚ</a> (Polish Ministry of Climate and Environment) (as of January 2024) – empty dots: likely duplicate or not on the list.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Uzupełnienie statusu: Baltic Power” i „Aukcja URE dla morskich farm wiatrowych”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.baltic':
     'Baltic Power status per <a href="https://northlandpower.com/northland-power-reports-third-quarter-2026-results-value-accretive-growth-updates-and-reaffirms-2026-guidance/" target="_blank" rel="noopener">Northland Power</a> (Q3 2026 report, 12 Nov 2026) and <a href="https://balticpower.pl/" target="_blank" rel="noopener">balticpower.pl</a> (7 Oct 2026). ' +
     'Results of the first offshore wind auction: <a href="https://www.ure.gov.pl/pl/urzad/informacje-ogolne/aktualnosci/13009,Offshore-Pierwsza-aukcja-dla-morskich-farm-wiatrowych-rozstrzygnieta.html" target="_blank" rel="noopener">URE</a> (Poland\'s energy regulator; announcement of 18 Dec 2025).',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Global Energy Monitor: lądowe farmy wiatrowe” (wydanie – także w zrodla-gem.geojson → atrybucja); zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.ladowe':
     'Onshore wind farms (green): Global Energy Monitor (GEM), <a href="https://globalenergymonitor.org/projects/global-integrated-power-tracker/" target="_blank" rel="noopener">Global Integrated Power Tracker</a>, September 2026 release (wind data from the Global Wind Power Tracker, February 2026), <a href="https://creativecommons.org/licenses/by/4.0/deed.en" target="_blank" rel="noopener">CC BY 4.0</a>, modified (extract).',
   'stopka.ladowe_tylko':
@@ -749,6 +761,7 @@ export default {
     'Power plants (squares, circles, diamonds): the same GEM extract, CC BY 4.0, modified (units summed per power plant); operating only.',
   'stopka.progi':
     'GEM thresholds: coal – units of 30 MW and above; gas and oil – 20 MW and above in the EU; hydro (including pumped storage) – 30 MW and above, 10 MW for some countries.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Elektrownie działające: węgiel, gaz i olej, woda”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.dane':
     'Data: coal – July 2026, gas and oil – August 2026, hydro – March 2026. Marker size = installed capacity, not current generation.',
   'stopka.tlo_dzien':
@@ -757,16 +770,18 @@ export default {
     'Night-time background: Black Marble (2016), Suomi NPP / VIIRS, NASA Earth Observatory.',
   'stopka.tla':
     'Backgrounds processed so the data is easier to see: daytime darkened and desaturated, night-time desaturated and dimmed by 30%.',
+  // S1 (decyzja Ani 11.12.2026): daty „stan na” i „pobrano” w 4 wpisach stopki (moce, wykaz, PGE, Energa) wstawia przy budowaniu
+  // scripts/jezyki.mjs z plików public/data/ – znacznik {{@dane:plik:pole}}. Bez dat wpisanych ręcznie (test: scripts/testy-daty-stopki.mjs).
   'stopka.moce':
-    'Available connection capacity for large consumers (hexagons, circles) and the sentence on capacity for new generators: PSE S.A., <a href="https://www.pse.pl/obszary-dzialalnosci/krajowy-system-elektroenergetyczny/informacja-o-dostepnosci-mocy-przylaczeniowej" target="_blank" rel="noopener">“Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej”</a> (information on available connection capacity in the transmission grid), as of 31 Oct 2026, document retrieved 21 Nov 2026, processed (extract of the tables; we do not add up substation capacities). The operator\'s estimate, not a guarantee of connection.',
+    'Available connection capacity for large consumers (hexagons, circles) and the sentence on capacity for new generators: PSE S.A., <a href="https://www.pse.pl/obszary-dzialalnosci/krajowy-system-elektroenergetyczny/informacja-o-dostepnosci-mocy-przylaczeniowej" target="_blank" rel="noopener">“Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej”</a> (information on available connection capacity in the transmission grid), as of {{@dane:moce-pse:stan_na}}, document retrieved {{@dane:moce-pse:zrodlo.pobrano}}, processed (extract of the tables; we do not add up substation capacities). The operator\'s estimate, not a guarantee of connection.',
   'stopka.wykaz':
-    'Substations where applications were not being processed according to the list (empty hexagon – the list covers the 220/400 kV switchyard; if only 110 kV – filled hexagon and a note in the pop-up): PSE S.A., <a href="https://www.pse.pl/dane-systemowe/praca-kse/informacje-ogolne/wykaz-obiektow-planowanych-do-przylaczenia" target="_blank" rel="noopener">“Wykaz rozdzielni na stacjach bez możliwości przyłączenia nowych obiektów”</a> (list of switchyards at substations where new facilities cannot be connected), as of 4 Feb 2026 (older than the capacities – as of 31 Oct 2026), file retrieved 21 Nov 2026, processed (extract of lists 2 and 3).',
+    'Substations where applications were not being processed according to the list (empty hexagon – the list covers the 220/400 kV switchyard; if only 110 kV – filled hexagon and a note in the pop-up): PSE S.A., <a href="https://www.pse.pl/dane-systemowe/praca-kse/informacje-ogolne/wykaz-obiektow-planowanych-do-przylaczenia" target="_blank" rel="noopener">“Wykaz rozdzielni na stacjach bez możliwości przyłączenia nowych obiektów”</a> (list of switchyards at substations where new facilities cannot be connected), as of {{@dane:rozdzielnie-pse:stan_na}} (older than the capacities – as of {{@dane:moce-pse:stan_na}}), file retrieved {{@dane:rozdzielnie-pse:zrodlo.pobrano}}, processed (extract of lists 2 and 3).',
   'stopka.miejsca':
     'Substation locations: OpenStreetMap (OSM), ODbL – planned substations from OSM, or 20 km circles around the town named by PSE (approximate location, chosen by SOURCE).',
   'stopka.osd_pge':
-    'Groups of 110\u00a0kV substations with available capacity for consumers (“Where can I connect?”): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">information on total available connection capacity – Q3 2026 (in Polish)</a>, as of 30 Sept 2026, file retrieved 26 Nov 2026, processed (reading of the consumer capacity table; we do not add up group capacities). Estimates according to PGE. SOURCE is not affiliated with PGE Dystrybucja S.A.',
+    'Groups of 110\u00a0kV substations with available capacity for consumers (“Where can I connect?”): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">information on total available connection capacity – Q3 2026 (in Polish)</a>, as of {{@dane:osd-pge:zrodlo.stan_na}}, file retrieved {{@dane:osd-pge:zrodlo.pobrano}}, processed (reading of the consumer capacity table; we do not add up group capacities). Estimates according to PGE. SOURCE is not affiliated with PGE Dystrybucja S.A.',
   'stopka.osd_energa':
-    'Groups of 110\u00a0kV Energa-Operator substations with available capacity for consumers (“Where can I connect?”): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">information on total available connection capacity for consumers (voltage above 1\u00a0kV, in Polish)</a>, as of 31 Aug 2026, file retrieved 26 Nov 2026, processed (reading of tables 2.1 and 2.3; we do not add up group capacities). Estimates according to Energa. SOURCE is not affiliated with Energa-Operator S.A.',
+    'Groups of 110\u00a0kV Energa-Operator substations with available capacity for consumers (“Where can I connect?”): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">information on total available connection capacity for consumers (voltage above 1\u00a0kV, in Polish)</a>, as of {{@dane:osd-energa:zrodlo.stan_na}}, file retrieved {{@dane:osd-energa:zrodlo.pobrano}}, processed (reading of tables 2.1 and 2.3; we do not add up group capacities). Estimates according to Energa. SOURCE is not affiliated with Energa-Operator S.A.',
   'stopka.linie':
     'Extra-high-voltage lines: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a> (this credit is also always visible on the map, bottom right).',
   'stopka.czcionki':

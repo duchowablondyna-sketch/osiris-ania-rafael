@@ -3,12 +3,16 @@
 // src/teksty/pl.js albo src/teksty/en.js. Znaczniki specjalne (wylicza je ten plik):
 //   {{@adres:tytulowa}}, {{@adres:mapa}} – adres strony w języku tej wersji,
 //   {{@adres-pelny}} – pełny adres tej strony (og:url),
-//   {{@adres-pelny:pl}}, {{@adres-pelny:en}} – pełny adres tej strony w podanym języku (hreflang).
+//   {{@adres-pelny:pl}}, {{@adres-pelny:en}} – pełny adres tej strony w podanym języku (hreflang),
+//   {{@dane:plik:pole}} – data z public/data/plik.json (S1, decyzja Ani 11.12.2026), np. {{@dane:moce-pse:stan_na}};
+//     może stać w tekście słownika (stopka). PL 30.11.2026, EN 30 Nov 2026; brak pliku, pola albo zła data – błąd budowania.
 // <!-- JEZYKI --> – przełącznik PL | EN (prowadzi do tej samej strony w drugim języku).
 // Wtyczka Vite: przy budowaniu każda strona dostaje wersję PL (pod starym adresem) i EN (pod /en/…);
 // w `npm run dev` adres /en/… pokazuje wersję angielską. Test: node --test scripts/testy-jezyki.mjs.
 import pl from '../src/teksty/pl.js';
 import en from '../src/teksty/en.js';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 export const SLOWNIKI = { pl, en };
 // Adres strony – jedno miejsce (domena od 27.11.2026). Z niego og:url i hreflang na wszystkich stronach.
@@ -21,6 +25,27 @@ export const STRONY = {
   mapa: { plik: 'mapa/index.html', pl: '/mapa/', en: '/en/map/', przelacznik: 'pigulka' },
   onas: { plik: 'o-nas/index.html', pl: '/o-nas/', en: '/en/about/', przelacznik: 'tekst' },
 };
+
+// Daty z plików danych (S1): te same pola, z których biorą je sekcje na mapie i linijka „stan na” w panelu GDZIE (D6.2c).
+// Tylko te pliki – robot PSE i ręczne aktualizacje operatorów zmieniają je, a stopka idzie za nimi przy następnym budowaniu.
+export const PLIKI_DAT = ['moce-pse', 'rozdzielnie-pse', 'osd-pge', 'osd-energa'];
+const KATALOG_DANYCH = resolve(import.meta.dirname, '..', 'public', 'data');
+export const czytajDaneDat = () => Object.fromEntries(PLIKI_DAT.map((n) => [n, JSON.parse(readFileSync(resolve(KATALOG_DANYCH, `${n}.json`), 'utf-8'))]));
+
+// RRRR-MM-DD → PL 30.11.2026, EN 30 Nov 2026 (en-GB, jak formatDoby w src/jezyk.js).
+export function formatDatyDanych(rrrrMmDd, jezyk) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rrrrMmDd ?? '')) throw new Error(`To nie data RRRR-MM-DD: „${rrrrMmDd}”`);
+  if (jezyk !== 'en') return rrrrMmDd.split('-').reverse().join('.');
+  return new Date(`${rrrrMmDd}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function dataZDanych(znacznik, jezyk, dane, strona) {
+  const [plik, pole] = znacznik.slice('@dane:'.length).split(':');
+  if (!PLIKI_DAT.includes(plik)) throw new Error(`Nieznany plik danych w {{${znacznik}}} – strona ${strona} (dozwolone: ${PLIKI_DAT.join(', ')})`);
+  const wartosc = pole?.split('.').reduce((o, k) => o?.[k], dane[plik]);
+  if (wartosc == null) throw new Error(`Brak pola „${pole}” w public/data/${plik}.json ({{${znacznik}}}, strona ${strona})`);
+  return formatDatyDanych(wartosc, jezyk);
+}
 
 const adres = (strona, jezyk) => STRONY[strona][jezyk] ?? STRONY[strona].pl;
 
@@ -45,9 +70,11 @@ function przelacznik(strona, jezyk) {
 }
 
 // Szablon strony → gotowy HTML w danym języku. Rzuca błąd, gdy brakuje tekstu (budowanie się zatrzyma).
-export function wypelnij(html, jezyk, strona) {
+// dane – do testów (domyślnie pliki z public/data/, czytane przy każdym wywołaniu: budowanie widzi bieżące dane).
+export function wypelnij(html, jezyk, strona, dane = null) {
   const slownik = SLOWNIKI[jezyk];
   const wartosc = (klucz) => {
+    if (klucz.startsWith('@dane:')) return dataZDanych(klucz, jezyk, (dane ??= czytajDaneDat()), strona);
     if (klucz.startsWith('@adres:')) return adres(klucz.slice('@adres:'.length), jezyk);
     if (klucz === '@adres-pelny') return ADRES_SERWISU + adres(strona, jezyk);
     if (klucz.startsWith('@adres-pelny:')) {
@@ -67,6 +94,8 @@ export function wypelnij(html, jezyk, strona) {
   // Najpierw atrybuty (cała wartość = jeden znacznik) – z zamianą cudzysłowów; potem zwykły tekst.
   wynik = wynik.replace(/="\{\{([@\w.:-]+)\}\}"/g, (_, k) => `="${doAtrybutu(wartosc(k))}"`);
   wynik = wynik.replace(/\{\{([@\w.:-]+)\}\}/g, (_, k) => wartosc(k));
+  // Druga runda – znaczniki dat, które przyszły z tekstów słownika (stopka).
+  wynik = wynik.replace(/\{\{(@dane:[\w.:-]+)\}\}/g, (_, k) => wartosc(k));
   return wynik;
 }
 
