@@ -6,3 +6,12 @@
 
 /kafelki/*
   Cache-Control: public, max-age=31536000, immutable
+
+# S2 (decyzja Ani 11.12.2026): kodowanie plików danych – bez charset Safari pokazuje polskie litery w surowym pliku jako krzaczki.
+# Content-Type z _headers zastępuje domyślny Content-Type Cloudflare. Do pliku z /data/ może pasować tylko JEDNA reguła z Content-Type –
+# przy dwóch Cloudflare skleja wartości przecinkiem (test: scripts/testy-naglowki.mjs).
+/data/*.json
+  Content-Type: application/json; charset=utf-8
+
+/data/*.geojson
+  Content-Type: application/geo+json; charset=utf-8

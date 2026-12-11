@@ -3,8 +3,9 @@
 // Uruchom: node --test scripts/testy-naglowki.mjs (także w npm run sprawdz).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { PLIK_TEKSTOW_MCP } from './teksty-mcp.mjs';
 
 const PLIK = resolve(import.meta.dirname, '..', 'public/_headers');
 
@@ -50,4 +51,35 @@ test('/kafelki/*: reguła długiego przechowywania została bez zmian', () => {
   const r = reguly(readFileSync(PLIK, 'utf-8')).get('/kafelki/*');
   assert.ok(r, 'brak reguły /kafelki/*');
   assert.equal(r.get('cache-control'), 'public, max-age=31536000, immutable');
+});
+
+// S2 (decyzja Ani 11.12.2026): kodowanie plików /data/ – bez charset Safari pokazuje polskie litery jako krzaczki.
+// Cloudflare: Content-Type z _headers zastępuje domyślny, ale gdy ten sam nagłówek pasuje do dwóch reguł – wartości
+// sklejają się przecinkiem. Dlatego do każdego pliku z /data/ ma pasować dokładnie jedna reguła z Content-Type.
+// Wzór ścieżki jak w Cloudflare: * – dowolne znaki (jedna gwiazdka), :nazwa – jeden odcinek adresu.
+const pasuje = (wzor, adres) =>
+  new RegExp(`^${wzor.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/:\w+/g, '[^/]+')}$`).test(adres);
+
+test('/data/*.json i /data/*.geojson: Content-Type z charset=utf-8', () => {
+  const r = reguly(readFileSync(PLIK, 'utf-8'));
+  assert.equal(r.get('/data/*.json')?.get('content-type'), 'application/json; charset=utf-8', 'reguła /data/*.json');
+  assert.equal(r.get('/data/*.geojson')?.get('content-type'), 'application/geo+json; charset=utf-8', 'reguła /data/*.geojson');
+});
+
+test('każdy plik z /data/ (także teksty-mcp.json z budowania): dokładnie jedna reguła z Content-Type, z charset=utf-8', () => {
+  const r = reguly(readFileSync(PLIK, 'utf-8'));
+  const pliki = [...readdirSync(resolve(import.meta.dirname, '..', 'public/data')), PLIK_TEKSTOW_MCP.replace(/^data\//, '')];
+  assert.ok(pliki.length > 10, `za mało plików w public/data (${pliki.length})`);
+  for (const plik of pliki) {
+    const adres = `/data/${plik}`;
+    const zTypem = [...r].filter(([wzor, n]) => n.has('content-type') && pasuje(wzor, adres));
+    assert.equal(zTypem.length, 1, `${adres}: reguł z Content-Type ${zTypem.length} (${zTypem.map(([w]) => w).join(', ') || 'żadnej'}) – ma być dokładnie jedna`);
+    const typ = zTypem[0][1].get('content-type');
+    assert.match(typ, /; charset=utf-8$/, `${adres}: Content-Type bez charset=utf-8 („${typ}”)`);
+    assert.ok(typ.startsWith(plik.endsWith('.geojson') ? 'application/geo+json' : 'application/json'), `${adres}: zły typ „${typ}”`);
+  }
+  // Inne pliki strony (HTML, kafelki) – bez Content-Type z _headers (zostaje typ od Cloudflare).
+  for (const adres of ['/', '/mapa/', '/kafelki/0/0/0.png', '/fonts/outfit-latin-300-normal.woff2']) {
+    assert.deepEqual([...r].filter(([w, n]) => n.has('content-type') && pasuje(w, adres)).map(([w]) => w), [], `${adres}: Content-Type z _headers`);
+  }
 });
