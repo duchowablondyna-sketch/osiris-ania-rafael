@@ -172,6 +172,14 @@ async function sprawdzWyszukiwarke(strona, widok, zapytaniaDanych) {
   if (panel.linijek !== 1) bledy.push(`panel „Gdzie”: linijek „Wolna moc dla odbiorców”: ${panel.linijek}`);
   const daty = [MOCE.stan_na, OSD_PGE.zrodlo.stan_na, OSD_ENERGA.zrodlo.stan_na].map((d) => formatDobyTestu(d, slownik === en));
   if (!daty.every((d) => panel.skrot.includes(d))) bledy.push(`linijka „stan na”: „${panel.skrot}” (mają być daty ${daty.join(', ')} z plików danych)`);
+  // S1: stopka (moce PSE, PGE, Energa) ma te same daty „stan na” co linijka w panelu – obie z tych samych pól plików danych.
+  const zLinijki = panel.skrot.replace(/\s+/g, ' ').match(/PSE (.+?) · PGE (.+?) · Energa (.+?)\s*$/);
+  const stopkaSiec = await strona.evaluate(() => [...document.querySelectorAll('body > footer span[data-zrodlo="siec"]')].map((s) => s.textContent.replace(/\s+/g, ' ')));
+  if (!zLinijki) bledy.push(`linijka „stan na” bez dat PSE / PGE / Energa: „${panel.skrot}”`);
+  else
+    [['PSE', 0, zLinijki[1]], ['PGE', 2, zLinijki[2]], ['Energa', 3, zLinijki[3]]].forEach(([kto, i, data]) => {
+      if (!stopkaSiec[i]?.includes(data)) bledy.push(`stopka ${kto}: brak daty „${data}” z linijki „stan na” w panelu (stopka: „${(stopkaSiec[i] ?? '–').slice(0, 160)}…”)`);
+    });
   if (telefon && panel.linijkaWys < 44) bledy.push(`linijka „Wolna moc” (telefon): ${Math.round(panel.linijkaWys)} px (min. 44)`);
   if (await filtr()) bledy.push('linijka filtra widoczna przy zamkniętej karcie');
 

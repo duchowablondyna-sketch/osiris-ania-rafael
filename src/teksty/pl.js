@@ -42,8 +42,10 @@ export default {
   'tytulowa.haslo': 'SERCE DANYCH O POLSKIM PRĄDZIE.',
   'tytulowa.otworz_mape': 'OTWÓRZ MAPĘ →',
   'tytulowa.wegiel_nazwa': 'ELEKTROWNIE WĘGLOWE',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Elektrownie działające: węgiel, gaz i olej, woda”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'tytulowa.wegiel_zrodlo': 'GEM · dane: lipiec 2026 · działające',
   'tytulowa.ladowe_nazwa': 'LĄDOWE FARMY WIATROWE',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Global Energy Monitor: lądowe farmy wiatrowe”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'tytulowa.ladowe_zrodlo': 'GEM · dane: luty 2026 · od 10 MW, działające',
   'tytulowa.baltyk_nazwa': 'PROJEKTY NA BAŁTYKU',
   'tytulowa.baltyk_zrodlo': 'EMODnet · bez prawdopodobnych duplikatów',
@@ -100,6 +102,7 @@ export default {
   'mapa.slonce_dachy': 'PSE podaje, że dane obejmują źródła w rynku bilansującym i poza nim. Nie podaje, czy i jak liczy panele na dachach.',
   // Osobna informacja obok zdania o PSE (decyzja Ani 27.11.2026) – bez „w tym”, bez dodawania do liczby PSE.
   // Liczby zaokrąglone do 1 MW: ARE 13 735,3 (dymek wykresu, wrzesień 2026), URE 13 088,621 (raport, Tabela 3). ZRODLA.md.
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Moc paneli fotowoltaicznych prosumentów (ARE i URE)”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'mapa.slonce_prosumenci':
     'Moc paneli fotowoltaicznych prosumentów: 13 735 MW – stan na koniec września 2026 (<a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">ARE</a>, dane wstępne). Oficjalny raport roczny: 13 089 MW – stan na koniec 2025 (<a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">URE, raport z 25.03.2026</a>).',
   'mapa.pse_skrot_brak': 'Wiatr: brak danych PSE',
@@ -170,6 +173,7 @@ export default {
   'leg.linie': 'Linie najwyższych napięć',
   'leg.linie_opis': '– 220 i 400 kV (grubsza linia: 400 kV); kliknij linię na mapie, by zobaczyć szczegóły',
   'leg.morskie': 'Morskie farmy wiatrowe',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Porównanie z listą MKiŚ”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'leg.morskie_opis': '– puste kółko: brak w wykazie MKiŚ (stan: styczeń 2024) – szczegóły po kliknięciu',
   'leg.morskie_duplikaty': (ile) => `· ${ile} – widoczne po przybliżeniu`,
   'leg.ladowe': 'Lądowe farmy wiatrowe od 10 MW',
@@ -242,6 +246,7 @@ export default {
   'gem.wlasciciel_brak_krotko': 'brak danych w GEM',
   'gem.wlasciciel_ile': (ile) => `– ${ile}`,
   'gem.wlasciciel_niepelny': 'pozostali właściciele – brak danych',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Global Energy Monitor: lądowe farmy wiatrowe”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'gem.wlasciciel_podpis': 'według GEM (wydanie 09.2026)',
   'gem.uruchomienie': (lata) => `uruchomienie: ${lata}`,
   'gem.uruchomienie_bloki': (lata, bloki) => `uruchomienie: ${lata} (${bloki})`,
@@ -263,12 +268,14 @@ export default {
   // Puste kółka – napisy w okienku (wartości w pliku danych zostają bez zmian, są kluczami wyżej).
   'farmy.zrodlo_mkis': 'MKiŚ',
   'farmy.pokaz.duplikat': 'możliwy duplikat: ',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Porównanie z listą MKiŚ”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'farmy.pokaz.brak': 'brak w wykazie MKiŚ (stan: styczeń 2024) – do sprawdzenia',
   // Baltic Power: nie „działa” – bez koncesji i eksploatacji komercyjnej (decyzja Ani 25.11.2026).
   'farmy.rozruch': 'w rozruchu – część turbin produkuje',
   'farmy.aukcja_ure': (data) => `wygrał aukcję URE ${data}`,
   'farmy.aukcja_ure_baltyk1': (data, moc) => `wygrał aukcję URE ${data} (cały projekt MFW Bałtyk I: ${moc})`,
   'farmy.moc_baltic_east': (pozwolenie, aukcja) => `moc: ${pozwolenie} (maks. wg pozwolenia lokalizacyjnego) · w aukcji URE: ${aukcja}`,
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Uzupełnienie statusu: Baltic Power”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'farmy.korekta.baltic_power':
     'stan wg Northland Power (raport za III kw. 2026, 12.11.2026): wszystkie 76 turbin zainstalowane, ponad 70% produkuje prąd, ' +
     'rozruch trwa w IV kwartale 2026. Pierwsza energia do sieci: 10.07.2026 (ORLEN, Northland Power). ' +
@@ -740,6 +747,7 @@ export default {
     '<strong>Sprawdzian:</strong> przy każdym pobraniu wiatr i słońce z tego raportu muszą się zgadzać (do 1 MW) z drugim raportem PSE („his-wlk-cal”). Gdy się nie zgadzają, zostają poprzednie dane z plakietką. Ostatnio:',
   'met.udzialy':
     '<strong>Udziały:</strong> liczone z produkcji w Polsce. Elektrownie szczytowo-pompowe pomijamy – to magazyn energii, a nie źródło. Odpady nie są liczone jako OZE.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „IPCC AR5” i „Założenia OSIRIS: ślad CO2 paliw bez wartości w IPCC”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'met.co2':
     '<strong>Ślad CO<sub>2</sub> – szacunek SOURCE:</strong> produkcja z każdego paliwa × typowy ślad CO<sub>2</sub> w całym cyklu życia elektrowni, ' +
     'liczony jako CO<sub>2</sub> ekwiwalent (CO<sub>2</sub>eq) – mediany IPCC, raport AR5 z 2014 r. Dla paliw, których IPCC nie podaje ' +
@@ -767,15 +775,19 @@ export default {
     'Odtworzenie doby: PSE S.A., raporty his-wlk-cal i rce-pln, doba <span id="odtw-zrodlo-doba">wczytywanie…</span>, przetworzone.',
   'stopka.kalkulator':
     'Kalkulator kosztu energii („Ile kosztuje?”): PSE S.A., <a href="https://raporty.pse.pl/report/rce-pln" target="_blank" rel="noopener">raport „Rynkowa cena energii elektrycznej”</a>, średnie godzinowe RCE z dób podanych przy wyniku, data pobrania – przy wyniku. Informacja została przetworzona w całości lub w części.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Moc paneli fotowoltaicznych prosumentów (ARE i URE)”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.prosumenci':
     'Moc paneli fotowoltaicznych prosumentów: Agencja Rynku Energii S.A., <a href="https://www.are.waw.pl/badania-statystyczne/energetyka-w-liczbach" target="_blank" rel="noopener">„Energetyka w liczbach”</a>, wykres „Prosumenci energii odnawialnej – moc zainstalowana”, stan na koniec września 2026, dane wstępne, odczyt 27.11.2026; Prezes URE, <a href="https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf" target="_blank" rel="noopener">raport o mikroinstalacjach za 2025 r.</a> (art. 6a ustawy OZE, 25.03.2026), Tabela 3. Zaokrąglone do 1 MW.',
   'stopka.karta':
     'Karta Polski (miks paliw, wymiana z zagranicą): PSE S.A., raporty his-gen-pal-sire i his-wlk-cal, dane pobrane <span id="karta-pobrano">wczytywanie…</span>, przetworzone (udziały, sprawdzian; ślad CO2 (CO₂eq) – szacunek SOURCE wg IPCC AR5 i wskaźników KOBiZE, metoda w panelu „Metodologia”).',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „EMODnet: morskie farmy wiatrowe” i „Porównanie z listą MKiŚ”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.morskie':
     'Morskie farmy wiatrowe: <a href="https://emodnet.ec.europa.eu/en/" target="_blank" rel="noopener">EMODnet</a> Human Activities, Wind Farms (twórca danych: CETMAR, stan 10.07.2026), <a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>; wybrano tylko farmy w polskich obszarach morskich; porównane z <a href="https://www.gov.pl/web/morska-energetyka-wiatrowa/obecnie-realizowane-projekty-w-polsce" target="_blank" rel="noopener">listą projektów MKiŚ</a> (stan: styczeń 2024) – puste kropki: prawdopodobny duplikat albo brak na liście.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Uzupełnienie statusu: Baltic Power” i „Aukcja URE dla morskich farm wiatrowych”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.baltic':
     'Status Baltic Power według <a href="https://northlandpower.com/northland-power-reports-third-quarter-2026-results-value-accretive-growth-updates-and-reaffirms-2026-guidance/" target="_blank" rel="noopener">Northland Power</a> (raport za III kw. 2026, 12.11.2026) i <a href="https://balticpower.pl/" target="_blank" rel="noopener">balticpower.pl</a> (7.10.2026). ' +
     'Wyniki pierwszej aukcji dla morskich farm wiatrowych: <a href="https://www.ure.gov.pl/pl/urzad/informacje-ogolne/aktualnosci/13009,Offshore-Pierwsza-aukcja-dla-morskich-farm-wiatrowych-rozstrzygnieta.html" target="_blank" rel="noopener">URE</a> (komunikat z 18.12.2025).',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Global Energy Monitor: lądowe farmy wiatrowe” (wydanie – także w zrodla-gem.geojson → atrybucja); zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.ladowe':
     'Lądowe farmy wiatrowe (zielone): Global Energy Monitor, <a href="https://globalenergymonitor.org/projects/global-integrated-power-tracker/" target="_blank" rel="noopener">Global Integrated Power Tracker</a>, September 2026 release (dane wiatrowe z Global Wind Power Tracker, luty 2026), <a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>, zmodyfikowane (wyciąg).',
   'stopka.ladowe_tylko':
@@ -786,6 +798,7 @@ export default {
     'Elektrownie (kwadraty, kółka, romby): ten sam wyciąg GEM, CC BY 4.0, zmodyfikowane (bloki zsumowane do elektrowni); tylko działające.',
   'stopka.progi':
     'Progi GEM: węgiel – bloki od 30 MW; gaz i olej – od 20 MW w UE; woda (także szczytowo-pompowe) – od 30 MW, dla niektórych krajów od 10 MW.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Elektrownie działające: węgiel, gaz i olej, woda”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
   'stopka.dane':
     'Dane: węgiel – lipiec 2026, gaz i olej – sierpień 2026, woda – marzec 2026. Rozmiar znaczka = moc zainstalowana, nie bieżąca produkcja.',
   'stopka.tlo_dzien':
@@ -794,17 +807,19 @@ export default {
     'Tło nocne: Black Marble (2016), Suomi NPP / VIIRS, NASA Earth Observatory.',
   'stopka.tla':
     'Tła przetworzone, żeby dane były lepiej widoczne: dzienne przyciemnione i mniej nasycone, nocne mniej nasycone i przygaszone o 30%.',
+  // S1 (decyzja Ani 11.12.2026): daty „stan na” i „pobrano” w 4 wpisach stopki (moce, wykaz, PGE, Energa) wstawia przy budowaniu
+  // scripts/jezyki.mjs z plików public/data/ – znacznik {{@dane:plik:pole}}. Bez dat wpisanych ręcznie (test: scripts/testy-daty-stopki.mjs).
   'stopka.moce':
-    'Wolna moc dla odbiorców (sześciokąty, koła) i zdanie o mocy dla nowych źródeł: PSE S.A., <a href="https://www.pse.pl/obszary-dzialalnosci/krajowy-system-elektroenergetyczny/informacja-o-dostepnosci-mocy-przylaczeniowej" target="_blank" rel="noopener">„Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej”</a>, stan na 31.10.2026, dokument pobrany 21.11.2026, przetworzone (wyciąg tabel; mocy stacji nie sumujemy). Szacunek operatora, nie gwarancja przyłączenia.',
+    'Wolna moc dla odbiorców (sześciokąty, koła) i zdanie o mocy dla nowych źródeł: PSE S.A., <a href="https://www.pse.pl/obszary-dzialalnosci/krajowy-system-elektroenergetyczny/informacja-o-dostepnosci-mocy-przylaczeniowej" target="_blank" rel="noopener">„Informacja o dostępności mocy przyłączeniowej do sieci przesyłowej”</a>, stan na {{@dane:moce-pse:stan_na}}, dokument pobrany {{@dane:moce-pse:zrodlo.pobrano}}, przetworzone (wyciąg tabel; mocy stacji nie sumujemy). Szacunek operatora, nie gwarancja przyłączenia.',
   'stopka.wykaz':
-    'Stacje, do których wnioski nie były rozpatrywane według wykazu (pusty sześciokąt – wykaz obejmuje rozdzielnię 220/400 kV; gdy tylko 110 kV – pełny sześciokąt i uwaga w okienku): PSE S.A., <a href="https://www.pse.pl/dane-systemowe/praca-kse/informacje-ogolne/wykaz-obiektow-planowanych-do-przylaczenia" target="_blank" rel="noopener">„Wykaz rozdzielni na stacjach bez możliwości przyłączenia nowych obiektów”</a>, stan na 04.02.2026 (starszy niż moce – stan na 31.10.2026), plik pobrany 21.11.2026, przetworzone (wyciąg list 2 i 3).',
+    'Stacje, do których wnioski nie były rozpatrywane według wykazu (pusty sześciokąt – wykaz obejmuje rozdzielnię 220/400 kV; gdy tylko 110 kV – pełny sześciokąt i uwaga w okienku): PSE S.A., <a href="https://www.pse.pl/dane-systemowe/praca-kse/informacje-ogolne/wykaz-obiektow-planowanych-do-przylaczenia" target="_blank" rel="noopener">„Wykaz rozdzielni na stacjach bez możliwości przyłączenia nowych obiektów”</a>, stan na {{@dane:rozdzielnie-pse:stan_na}} (starszy niż moce – stan na {{@dane:moce-pse:stan_na}}), plik pobrany {{@dane:rozdzielnie-pse:zrodlo.pobrano}}, przetworzone (wyciąg list 2 i 3).',
   'stopka.miejsca':
     'Miejsca stacji: OpenStreetMap (ODbL) – planowane stacje z OSM albo koła 20 km wokół miejscowości z opisu PSE (lokalizacja przybliżona, wybór SOURCE).',
   // F2.1: grupy stacji PGE w zakładce „Gdzie” (public/data/osd-pge.json, ZRODLA.md). Link do strony, nie do pliku z wersją.
   'stopka.osd_pge':
-    'Grupy stacji 110\u00a0kV z wolną mocą dla odbiorców („Gdzie się podłączyć?”): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">„Informacja o łącznej dostępnej mocy przyłączeniowej” – III kwartał 2026</a>, stan na 30.09.2026, plik pobrany 26.11.2026, przetworzone (odczyt tabeli mocy odbiorczej; mocy grup nie sumujemy). Wartości szacunkowe według PGE. SOURCE nie jest powiązany z PGE Dystrybucja S.A.',
+    'Grupy stacji 110\u00a0kV z wolną mocą dla odbiorców („Gdzie się podłączyć?”): PGE Dystrybucja S.A., <a href="https://pgedystrybucja.pl/przylaczenia/procedury-przylaczeniowe/informacja-o-lacznej-dostepnej-mocy-przylaczeniowej" target="_blank" rel="noopener">„Informacja o łącznej dostępnej mocy przyłączeniowej” – III kwartał 2026</a>, stan na {{@dane:osd-pge:zrodlo.stan_na}}, plik pobrany {{@dane:osd-pge:zrodlo.pobrano}}, przetworzone (odczyt tabeli mocy odbiorczej; mocy grup nie sumujemy). Wartości szacunkowe według PGE. SOURCE nie jest powiązany z PGE Dystrybucja S.A.',
   'stopka.osd_energa':
-    'Grupy stacji 110\u00a0kV Energa-Operator z wolną mocą dla odbiorców („Gdzie się podłączyć?”): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">„Informacja o wartości łącznej dostępnej odbiorczej mocy przyłączeniowej” (napięcie wyższe niż 1\u00a0kV)</a>, stan na 31.08.2026, plik pobrany 26.11.2026, przetworzone (odczyt tabel 2.1 i 2.3; mocy grup nie sumujemy). Wartości szacunkowe według Energi. SOURCE nie jest powiązany z Energa-Operator S.A.',
+    'Grupy stacji 110\u00a0kV Energa-Operator z wolną mocą dla odbiorców („Gdzie się podłączyć?”): Energa-Operator S.A., <a href="https://energa-operator.pl/przylaczenie-do-sieci/informacje-o-stanie-przylaczen" target="_blank" rel="noopener">„Informacja o wartości łącznej dostępnej odbiorczej mocy przyłączeniowej” (napięcie wyższe niż 1\u00a0kV)</a>, stan na {{@dane:osd-energa:zrodlo.stan_na}}, plik pobrany {{@dane:osd-energa:zrodlo.pobrano}}, przetworzone (odczyt tabel 2.1 i 2.3; mocy grup nie sumujemy). Wartości szacunkowe według Energi. SOURCE nie jest powiązany z Energa-Operator S.A.',
   'stopka.linie':
     'Linie najwyższych napięć: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a> (podpis widoczny też stale na mapie, w prawym dolnym rogu).',
   'stopka.czcionki':
