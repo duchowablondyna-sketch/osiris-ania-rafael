@@ -1,6 +1,7 @@
 // D6.2 – duża karta do czytania (decyzje Ani 10.12.2026; wzór: makieta D6, wariant K1 i powiększanie tekstu).
 // - komputer: na środku ekranu, ok. 80% szerokości i wysokości; telefon: pełny ekran, „Zamknij” u góry (src/style.css);
-// - otwiera ją przycisk z data-karta="…" (np. „Skąd to wiemy ▸” w panelu); zamyka: ✕, Esc, kliknięcie obok;
+// - otwiera ją przycisk z data-karta="…" (np. „Skąd to wiemy ▸” w panelu; od D6.2b także linijka „Wiatr i słońce
+//   teraz” → karta „wiatr” i „i jeszcze N terminów ▸” → karta „zmiany”); zamyka: ✕, Esc, kliknięcie obok;
 //   po zamknięciu fokus wraca na przycisk, który ją otworzył – panel pod spodem zostaje ten sam;
 // - dostępność: role="dialog" + tytuł; reszta strony (mapa, menu, panel, stopka) dostaje inert – fokus i kliknięcia
 //   nie uciekają poza kartę, mapa pod spodem się nie rusza. Okienko C (wyjaśnienia „?”, src/okienko.js) jest poza
@@ -51,8 +52,16 @@ export function otwartaKarta() {
   return otwarta;
 }
 
+// Karty bez wpisu w stopce – w „Źródłach” jedno zdanie (D6.2b: kalendarz ma źródło przy każdym terminie).
+const ZDANIE_ZRODEL = { zmiany: 'karta_duza.zrodla_kalendarz' };
+
 // Kopia wpisów stopki dla karty: każdy wpis osobnym akapitem, bez id (daty są już wpisane).
 function kopiaZrodel(nazwa) {
+  if (ZDANIE_ZRODEL[nazwa]) {
+    const p = document.createElement('p');
+    p.textContent = t(ZDANIE_ZRODEL[nazwa]);
+    return [p];
+  }
   return [...document.querySelectorAll(`.stopka__tresc [data-zrodlo="${nazwa}"]`)].map((wpis) => {
     const p = document.createElement('p');
     for (const w of wpis.childNodes) p.append(w.cloneNode(true));

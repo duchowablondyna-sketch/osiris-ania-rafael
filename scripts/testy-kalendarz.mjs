@@ -178,3 +178,64 @@ test('teksty: każdy wpis ma zdanie PL i EN pod kal.<id>; brak kluczy kal.* bez 
     assert.ok(id.has(k.slice(4)), `klucz ${k} bez wpisu w kalendarz.json`);
   }
 });
+
+// ── D6.2b: najbliższy termin w panelu „Co się zmieni?” (decyzje Ani 11.12.2026) – src/kalendarz-licz.js ──
+// Ta sama reguła sortowania co kalendarz; termin mija, gdy skończy się cały jego okres (przy zakresie – okres „do”);
+// N = wszystkie pozostałe terminy kalendarza; zdanie – pierwsze zdanie tekstu wpisu (lista do przeglądu Ani w PR).
+import { kluczTerminu, koniecTerminu, minal, najblizszyTermin, pierwszeZdanie, wszystkieTerminy, dzisWarszawa } from '../src/kalendarz-licz.js';
+
+test('D6.2b: koniec terminu według dokładności (dzień, miesiąc, kwartał, półrocze, rok, zakres)', () => {
+  assert.equal(koniecTerminu({ od: '2027-01-01', dokladnosc: 'dzien' }), '2027-01-01');
+  assert.equal(koniecTerminu({ od: '2026-02', dokladnosc: 'miesiac' }), '2026-02-28');
+  assert.equal(koniecTerminu({ od: '2028-02', dokladnosc: 'miesiac' }), '2028-02-29');
+  assert.equal(koniecTerminu({ od: '2027-Q1', dokladnosc: 'kwartal' }), '2027-03-31');
+  assert.equal(koniecTerminu({ od: '2027-Q4', dokladnosc: 'kwartal' }), '2027-12-31');
+  assert.equal(koniecTerminu({ od: '2027-H1', dokladnosc: 'polrocze' }), '2027-06-30');
+  assert.equal(koniecTerminu({ od: '2026', dokladnosc: 'rok' }), '2026-12-31');
+  assert.equal(koniecTerminu({ od: '2026', do: '2027', dokladnosc: 'rok' }), '2027-12-31');
+  assert.ok(!minal({ od: '2026', dokladnosc: 'rok' }, '2026-12-31'), 'ostatni dzień roku – termin jeszcze trwa');
+  assert.ok(minal({ od: '2026', dokladnosc: 'rok' }, '2027-01-01'));
+});
+
+test('D6.2b: najbliższy termin – pierwszy niezakończony w kolejności kalendarza; N = pozostałe terminy', () => {
+  const wpisy = W.filter((w) => w.poziom_weryfikacji >= 1);
+  const wszystkie = wszystkieTerminy(wpisy).length;
+  const id = (dzis) => {
+    const { najblizszy: n, pozostale } = najblizszyTermin(wpisy, dzis);
+    assert.equal(pozostale, n ? wszystkie - 1 : wszystkie, `${dzis}: N`);
+    return n && `${n.wpis.id}/${n.termin.id}`;
+  };
+  // Dzień planu D6.2b: „do końca 2026 r.” EJ1 (ten sam klucz co Rybnik 2026–2027 – pierwszy w danych, jak w kalendarzu).
+  assert.equal(id('2026-12-11'), 'ej1-umowa-epc/umowa-epc');
+  // Od 2027: Rybnik (zakres 2026–2027) trwa do końca 2027 i w kolejności stoi pod 2026 – zostaje najbliższy cały rok
+  // (skutek reguły zatwierdzonej przez Anię 11.12.2026).
+  assert.equal(id('2027-01-01'), 'rybnik-bloki-5-8/wylaczenie');
+  assert.equal(id('2027-12-31'), 'rybnik-bloki-5-8/wylaczenie');
+  assert.equal(id('2028-01-01'), 'rynek-mocy-uzupelniajace/ostatni-rok-dostaw');
+  assert.equal(id('2099-01-01'), null, 'wszystkie minęły → brak najbliższego');
+  // Kolejność: klucze sortowania nie maleją.
+  const kolejne = wszystkieTerminy(wpisy).map((p) => p.termin);
+  for (let i = 1; i < kolejne.length; i++) assert.ok(kluczTerminu(kolejne[i - 1]) <= kluczTerminu(kolejne[i]), `kolejność: ${kluczTerminu(kolejne[i - 1])} > ${kluczTerminu(kolejne[i])}`);
+});
+
+test('D6.2b: dzień w Warszawie, nie w UTC', () => {
+  assert.equal(dzisWarszawa(new Date('2026-12-31T23:30:00Z')), '2027-01-01'); // 00:30 w Warszawie
+  assert.equal(dzisWarszawa(new Date('2026-06-30T21:59:00Z')), '2026-06-30'); // 23:59 czasu letniego
+});
+
+test('D6.2b: pierwsze zdanie każdego wpisu (PL i EN) – początek tekstu, kończy się kropką, nie urwane na dacie', () => {
+  for (const w of W) {
+    for (const [jezyk, slownik] of [['PL', pl], ['EN', en]]) {
+      const tekst = slownik[w.tekst];
+      const zdanie = pierwszeZdanie(tekst);
+      assert.ok(tekst.startsWith(zdanie), `${w.id} ${jezyk}: zdanie nie jest początkiem tekstu`);
+      assert.match(zdanie, /[.!?]$/, `${w.id} ${jezyk}: bez kropki na końcu`);
+      assert.ok(zdanie.length >= 25, `${w.id} ${jezyk}: za krótkie („${zdanie}”)`);
+      assert.ok(!/\bz (\d{1,2} \p{L}+ )?\d{4} r\.$/u.test(zdanie), `${w.id} ${jezyk}: urwane na dacie dokumentu („${zdanie}”)`);
+    }
+  }
+  // Data dokumentu po „z” nie kończy zdania; „r.” przed wielką literą – tak.
+  assert.equal(pierwszeZdanie('W odpowiedzi z 23 lipca 2026 r. Ministerstwo podało X. Potem Y.'), 'W odpowiedzi z 23 lipca 2026 r. Ministerstwo podało X.');
+  assert.equal(pierwszeZdanie('Ustawa wchodzi w życie 1 stycznia 2027 r. Wsparcie jest.'), 'Ustawa wchodzi w życie 1 stycznia 2027 r.');
+  assert.equal(pierwszeZdanie('Program z 2020 r. podawał 2022.'), 'Program z 2020 r. podawał 2022.');
+});

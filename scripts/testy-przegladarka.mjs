@@ -15,6 +15,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { zbudujKarte } from './karta/licz.mjs';
 import { PROG_STARYCH_H } from '../src/karta-teksty.js';
+import { najblizszyTermin, pierwszeZdanie, dzisWarszawa } from '../src/kalendarz-licz.js';
 import pl from '../src/teksty/pl.js';
 import en from '../src/teksty/en.js';
 
@@ -499,7 +500,10 @@ try {
 // przesunęły” na górze (zaraz pod wstępem) i widoczna; 11 wpisów; bez przewijania w bok; na telefonie (do 640 px)
 // pola dotyku odnośników, znaczków „sprawdzone na oryginale” i linków źródeł min. 44 px; znaczek otwiera objaśnienie
 // (okienko C) także dotknięciem; każdy link: nowa karta + rel="noopener noreferrer"; w tekście bez „będzie/będą/will”.
+// D6.2b: w panelu tylko najbliższy termin (ta sama reguła co kalendarz – src/kalendarz-licz.js) i „i jeszcze N
+// terminów ▸”; cały kalendarz w dużej karcie „zmiany” – tam też 150% i 400% bez przewijania w bok.
 const KAL_WIDOKI = KALK_WIDOKI;
+const KALENDARZ = JSON.parse(readFileSync(join(KATALOG, 'public/data/kalendarz.json'), 'utf-8'));
 async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
   const bledy = [];
   const odciete = new Set();
@@ -535,16 +539,49 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
     // Na małym telefonie (360, 375) panel od dołu zasłania ostatnie pytanie – najpierw ✕/▾ (jeden panel naraz).
     if (telefon) await strona.locator('#panel-zamknij').click();
     await otworzPytanie(strona, 'zmiany');
-    await strona.locator('#karta-kalendarz .kal-wpis').first().waitFor({ state: 'attached', timeout: 15_000 });
+    const wiecej = strona.locator('#zmiany-najblizszy .kal-najblizszy__wiecej');
+    await wiecej.waitFor({ state: 'visible', timeout: 15_000 });
     // Drugie otwarcie (zamknij i otwórz) – plik nadal tylko raz. Zamknięcie przyciskiem ✕/▾: na małym telefonie
     // panel od dołu zasłania ostatnie pytanie menu.
     await strona.locator('#panel-zamknij').click();
     await otworzPytanie(strona, 'zmiany');
     await strona.waitForTimeout(300);
     if (zapytan !== 1) bledy.push(`kalendarz.json pobrany ${zapytan}× po otwarciu „Co się zmieni?” (ma być 1×)`);
+
+    // Panel: najbliższy termin – ta sama reguła co kalendarz (src/kalendarz-licz.js), dzień według czasu polskiego.
+    const slownik = sciezka.startsWith('/en/') ? en : pl;
+    const { najblizszy: oczekiwany, pozostale } = najblizszyTermin(KALENDARZ.wpisy.filter((w) => w.poziom_weryfikacji >= 1), dzisWarszawa());
+    const panelStan = await strona.evaluate(() => {
+      const p = document.getElementById('zmiany-najblizszy');
+      const tresc = document.getElementById('panel-tresc');
+      const tekst = (s) => p.querySelector(s)?.textContent.trim() ?? null;
+      return {
+        etykieta: tekst('.kal-najblizszy__etykieta'),
+        data: tekst('.kal-najblizszy__data'),
+        zdanie: tekst('.kal-najblizszy__zdanie'),
+        status: tekst('.kal-status'),
+        wiecej: tekst('.kal-najblizszy__wiecej'),
+        wpisyWPanelu: document.querySelectorAll('#panel .kal-wpis').length,
+        wBok: tresc.scrollWidth > tresc.clientWidth + 1,
+      };
+    });
+    if (panelStan.etykieta !== slownik['karta.kal_najblizszy']) bledy.push(`panel: etykieta „${panelStan.etykieta}”`);
+    if (oczekiwany) {
+      const zdanie = pierwszeZdanie(slownik[oczekiwany.wpis.tekst]);
+      if (panelStan.zdanie !== zdanie) bledy.push(`panel: zdanie „${panelStan.zdanie}” (ma być „${zdanie}” – ${oczekiwany.wpis.id})`);
+      if (panelStan.status !== slownik[`karta.kal_status.${oczekiwany.wpis.status}`]) bledy.push(`panel: status „${panelStan.status}”`);
+      if (!panelStan.data) bledy.push('panel: brak daty najbliższego terminu');
+    } else if (panelStan.zdanie !== slownik['karta.kal_brak_najblizszego']) bledy.push(`panel: wszystkie terminy minęły, a zdanie „${panelStan.zdanie}”`);
+    if (!new RegExp(`\\b${pozostale}\\b`).test(panelStan.wiecej ?? '')) bledy.push(`panel: „${panelStan.wiecej}” (ma być ${pozostale} terminów)`);
+    if (panelStan.wpisyWPanelu) bledy.push(`panel: ${panelStan.wpisyWPanelu} pełnych wpisów w panelu (mają być tylko w karcie)`);
+    if (panelStan.wBok) bledy.push('panel: przewijanie w bok');
+
+    // „i jeszcze N terminów ▸” – duża karta „zmiany” z całym kalendarzem.
+    await wiecej.click();
+    await strona.locator('#karta-duza').waitFor({ state: 'visible', timeout: 5_000 });
     const stan = await strona.evaluate(() => {
       const k = document.getElementById('karta-kalendarz');
-      const tresc = document.getElementById('panel-tresc'); // D6.1: przewijana treść panelu
+      const tresc = document.getElementById('karta-duza-tresc'); // D6.2b: kalendarz w dużej karcie
       const ramka = k.querySelector('.kal-ramka');
       const rT = tresc.getBoundingClientRect();
       const rR = ramka?.getBoundingClientRect();
@@ -567,7 +604,7 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
     });
     if (stan.wpisy !== 11) bledy.push(`wpisów: ${stan.wpisy} (ma być 11)`);
     if (stan.kolejnosc[0] !== 'kal-wstep' || stan.kolejnosc[1] !== 'kal-ramka') bledy.push(`kolejność na górze: ${stan.kolejnosc.join(', ')}`);
-    if (!stan.ramkaWidoczna) bledy.push('ramki „Terminy, które się przesunęły” nie widać na górze panelu');
+    if (!stan.ramkaWidoczna) bledy.push('ramki „Terminy, które się przesunęły” nie widać na górze karty');
     if (stan.przesuniecia !== 4) bledy.push(`przesunięć w ramce: ${stan.przesuniecia} (ma być 4)`);
     if (stan.wBok) bledy.push('przewijanie w bok');
     if (stan.ppej !== 5 || stan.ppejBezZnaczka) bledy.push(`PPEJ 2026: ${stan.ppej} wystąpień (ma być 5: 2 linijki źródła + 3 kroki przesunięć), bez znaczka: ${stan.ppejBezZnaczka}`);
@@ -597,6 +634,17 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
       });
       for (const m of [...new Set(male)].slice(0, 5)) bledy.push(`pole dotyku < 44 px: ${m}`);
     }
+    // 150% i 400% tekstu w karcie – nic nie przewija się w bok (D6.2b; przy 400% na telefonie kiedyś wystawał znaczek).
+    for (const cel of [150, 400]) {
+      while (Number(await strona.locator("#karta-duza").getAttribute("data-skala")) < cel) await strona.locator("#karta-duza-wiecej").click();
+      const wBok = await strona.evaluate(() => {
+        const t = document.getElementById("karta-duza-tresc");
+        return t.scrollWidth - t.clientWidth;
+      });
+      if (wBok > 1) bledy.push(`karta ${cel}%: przewijanie w bok o ${wBok} px`);
+    }
+    await strona.locator("#karta-duza-procent").click(); // z powrotem 100%
+
     // Znaczek „sprawdzone na oryginale” – objaśnienie w okienku C (dotknięcie na telefonie, kliknięcie na komputerze).
     const znaczek = strona.locator('#karta-kalendarz .kal-sprawdzone').first();
     await znaczek.scrollIntoViewIfNeeded();
@@ -891,7 +939,9 @@ const IDY_Z_DAWNEJ_MAPY = [
   'karta-cena-opis', 'karta-co2', 'karta-co2-opis', 'karta-wymiana', 'karta-wymiana-opis', 'karta-zrodlo',
   'karta-sprawdzian', 'karta-co2-dokladnie', 'karta-kalendarz', 'kafelki-polski', 'kafel-bohater', 'kafel-drugi',
   'kafel-rce', 'kafel-moce', 'kafel-moce-opis', 'kafel-stan', 'kafel-wniosek', 'mapa-brak', 'mapa-brak-tekst',
-  'mapa-brak-zamknij'
+  'mapa-brak-zamknij',
+  // D6.2b: sekcje dużej karty „wiatr” i „zmiany” oraz najbliższy termin w panelu „Co się zmieni?”.
+  'karta-duza-wiatr', 'karta-duza-zmiany', 'zmiany-najblizszy',
 ];
 const MENU_WIDOKI = [
   { width: 1440, height: 900 },
@@ -1037,26 +1087,58 @@ async function sprawdzMenu(przegladarka, sciezka, viewport) {
       await strona.locator('#panel-zamknij').click();
     }
 
-    // Odtwarzanie doby: przejście do innego pytania kończy je i wraca do „teraz”.
+    // D6.2b: odtwarzanie doby w dużej karcie „wiatr” (otwiera ją linijka „Wiatr i słońce teraz” w SKĄD).
+    // Zamknięcie karty (✕, Esc, kliknięcie obok – na telefonie pełny ekran, bez „obok”) kończy je i wraca do „teraz”.
     await otworzPytanie(strona, 'skad');
-    const okno = strona.locator('#okienko-pse > summary');
-    await okno.scrollIntoViewIfNeeded();
-    await okno.click();
+    const linijka = strona.locator('#panel-skad [data-karta="wiatr"]');
     const start = strona.locator('#odtw-start');
-    await start.waitFor({ state: 'visible', timeout: 15_000 });
-    await start.scrollIntoViewIfNeeded();
-    await start.click();
-    await strona.waitForTimeout(300);
-    if (await strona.locator('#odtw-naglowek').isHidden()) bledy.push('odtwarzanie doby nie ruszyło');
-    await otworzPytanie(strona, 'cena');
-    await otworzPytanie(strona, 'skad');
-    const poZmianie = await strona.evaluate(() => ({
-      naglowek: !document.getElementById('odtw-naglowek').hidden,
-      teraz: !document.getElementById('odtw-teraz').hidden,
-      przycisk: document.getElementById('odtw-start').textContent.trim(),
-    }));
-    if (poZmianie.naglowek || poZmianie.teraz) bledy.push('zmiana pytania nie kończy odtwarzania doby');
-    if (poZmianie.przycisk !== slownik['odtw.start']) bledy.push(`przycisk po zmianie pytania: „${poZmianie.przycisk}”`);
+    const uruchom = async () => {
+      await linijka.scrollIntoViewIfNeeded();
+      await linijka.click();
+      await strona.locator('#karta-duza').waitFor({ state: 'visible', timeout: 5_000 });
+      await start.waitFor({ state: 'visible', timeout: 15_000 });
+      await start.scrollIntoViewIfNeeded();
+      await start.click();
+      await strona.waitForTimeout(300);
+      if (await strona.locator('#odtw-naglowek').isHidden()) bledy.push('odtwarzanie doby nie ruszyło');
+    };
+    const linijkaStan = await strona.evaluate(() => {
+      const b = document.querySelector('#panel-skad [data-karta="wiatr"]');
+      return { przyciskow: document.querySelectorAll('#panel-skad [data-karta="wiatr"]').length, details: document.querySelectorAll('#panel-skad details#okienko-pse').length, wys: b?.getBoundingClientRect().height ?? 0, skrot: b?.querySelector('#pse-skrot')?.getClientRects().length ?? 0 };
+    });
+    if (linijkaStan.przyciskow !== 1 || linijkaStan.details) bledy.push(`SKĄD: linijek „Wiatr i słońce” ${linijkaStan.przyciskow}, dawnych okienek ${linijkaStan.details}`);
+    if (!linijkaStan.skrot) bledy.push('SKĄD: w linijce nie widać liczb (skrót ukryty)');
+    if (telefon && linijkaStan.wys < 44) bledy.push(`SKĄD: linijka ${Math.round(linijkaStan.wys)} px (min. 44 px)`);
+
+    await uruchom();
+    // Wykres doby: najwyżej ok. 760 px widocznej szerokości, także przy 400% tekstu (nie rośnie z tekstem).
+    const szerokoscWykresu = () => strona.evaluate(() => {
+      const svg = document.querySelector('#wiatr-wykres svg');
+      const t = document.getElementById('karta-duza-tresc');
+      return { szer: svg ? svg.getBoundingClientRect().width : 0, wBok: t.scrollWidth - t.clientWidth };
+    });
+    const w100 = await szerokoscWykresu();
+    while (Number(await strona.locator('#karta-duza').getAttribute('data-skala')) < 400) await strona.locator('#karta-duza-wiecej').click();
+    const w400 = await szerokoscWykresu();
+    await strona.locator('#karta-duza-procent').click();
+    if (!w100.szer || w100.szer > 761 || Math.abs(w400.szer - w100.szer) > 2) bledy.push(`wykres doby: ${Math.round(w100.szer)} px przy 100%, ${Math.round(w400.szer)} px przy 400% (najwyżej 760, bez zmiany)`);
+    if (w100.wBok > 1 || w400.wBok > 1) bledy.push(`karta „wiatr”: przewijanie w bok (${w100.wBok} / ${w400.wBok} px)`);
+
+    for (const sposob of telefon ? ['przycisk', 'esc'] : ['przycisk', 'esc', 'obok']) {
+      if (sposob !== 'przycisk') await uruchom();
+      if (sposob === 'przycisk') await strona.locator('#karta-duza-zamknij').click();
+      else if (sposob === 'esc') await strona.keyboard.press('Escape');
+      else await strona.mouse.click(Math.round(viewport.width * 0.95), Math.round(viewport.height * 0.5));
+      const poZamknieciu = await strona.evaluate(() => ({
+        karta: !document.getElementById('karta-duza').hidden,
+        naglowek: !document.getElementById('odtw-naglowek').hidden,
+        teraz: !document.getElementById('odtw-teraz').hidden,
+        przycisk: document.getElementById('odtw-start').textContent.trim(),
+      }));
+      if (poZamknieciu.karta) bledy.push(`odtwarzanie: „${sposob}” nie zamyka karty`);
+      if (poZamknieciu.naglowek || poZamknieciu.teraz) bledy.push(`odtwarzanie: zamknięcie karty („${sposob}”) nie kończy odtwarzania doby`);
+      if (poZamknieciu.przycisk !== slownik['odtw.start']) bledy.push(`odtwarzanie: przycisk po „${sposob}”: „${poZamknieciu.przycisk}”`);
+    }
   } catch (blad) {
     bledy.push(`nie wczytała się: ${blad.message.split('\n')[0]}`);
   } finally {
@@ -1065,7 +1147,8 @@ async function sprawdzMenu(przegladarka, sciezka, viewport) {
   return { bledy };
 }
 
-// ── D6.2a: duża karta (decyzje Ani 10.12.2026) – „Skąd to wiemy” w SKĄD i CENA ──
+// ── D6.2a: duża karta (decyzje Ani 10.12.2026) – „Skąd to wiemy” w SKĄD i CENA; D6.2b – także „Wiatr i słońce teraz”
+// (linijka w SKĄD) i kalendarz („i jeszcze N terminów ▸” w CO SIĘ ZMIENI) ──
 const KARTA_WIDOKI = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
@@ -1115,10 +1198,12 @@ async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = f
         skala: k.dataset.skala,
       };
     });
+  // Karta → pytanie, w którego panelu jest jej przycisk (D6.2b: „wiatr” – linijka w SKĄD, „zmiany” – „i jeszcze N terminów ▸”).
+  const PYTANIE_KARTY = { skad: 'skad', cena: 'cena', wiatr: 'skad', zmiany: 'zmiany' };
   const otworz = async (nazwa) => {
-    const pytanie = strona.locator(`.menu-pytan [data-pytanie="${nazwa}"]`);
+    const pytanie = strona.locator(`.menu-pytan [data-pytanie="${PYTANIE_KARTY[nazwa]}"]`);
     if ((await pytanie.getAttribute('aria-expanded')) !== 'true') await pytanie.click();
-    const link = strona.locator(`#panel-${nazwa} [data-karta="${nazwa}"]`);
+    const link = strona.locator(`#panel-${PYTANIE_KARTY[nazwa]} [data-karta="${nazwa}"]`);
     await link.scrollIntoViewIfNeeded();
     await link.click();
     await strona.locator('#karta-duza').waitFor({ state: 'visible', timeout: 5_000 });
@@ -1128,7 +1213,7 @@ async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = f
     await strona.waitForFunction(() => window.__sourceTest, null, { timeout: 15_000 });
     await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
 
-    for (const nazwa of ['skad', 'cena']) {
+    for (const nazwa of ['skad', 'cena', 'wiatr', 'zmiany']) {
       if (nazwa === 'cena' && zapytanCen) bledy.push(`plik cen pobrany przed otwarciem karty „cena” (${zapytanCen}×)`);
       await otworz(nazwa);
       const k = await strona.evaluate(() => {
@@ -1187,8 +1272,8 @@ async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = f
         else await strona.mouse.click(Math.round(viewport.width * 0.95), Math.round(viewport.height * 0.5));
         s = await stan();
         if (s.otwarta) bledy.push(`${nazwa}: „${sposob}” nie zamyka karty`);
-        if (s.fokus !== nazwa) bledy.push(`${nazwa}: po „${sposob}” fokus na „${s.fokus}” (ma być „Skąd to wiemy”)`);
-        if (s.panel !== nazwa) bledy.push(`${nazwa}: po „${sposob}” otwarty panel „${s.panel}”`);
+        if (s.fokus !== nazwa) bledy.push(`${nazwa}: po „${sposob}” fokus na „${s.fokus}” (ma być przycisk, który otworzył kartę)`);
+        if (s.panel !== PYTANIE_KARTY[nazwa]) bledy.push(`${nazwa}: po „${sposob}” otwarty panel „${s.panel}”`);
         if (await strona.evaluate(() => document.querySelector('body > main').inert)) bledy.push(`${nazwa}: po „${sposob}” strona zostaje inert`);
       }
     }
@@ -1238,7 +1323,7 @@ async function sprawdzKarteDuza(przegladarka, sciezka, viewport, { bezZapisu = f
         return { wys: Math.round(n.height), poza };
       });
     const wBokKart = async (opis) => {
-      for (const nazwa of ['skad', 'cena']) {
+      for (const nazwa of ['skad', 'cena', 'wiatr', 'zmiany']) {
         await strona.locator('#karta-duza-zamknij').click();
         await otworz(nazwa);
         const w = await strona.evaluate(() => {
@@ -1352,7 +1437,7 @@ try {
   for (const sciezka of ['/mapa/', '/en/map/']) {
     for (const viewport of KAL_WIDOKI) {
       const { bledy } = await sprawdzKalendarz(przegladarka, sciezka, viewport);
-      console.log(`${bledy.length ? '✗' : '✓'} kalend.  ${sciezka} ${viewport.width}×${viewport.height}  (11 wpisów, ramka przesunięć, dane po otwarciu)`);
+      console.log(`${bledy.length ? '✗' : '✓'} kalend.  ${sciezka} ${viewport.width}×${viewport.height}  (najbliższy termin, 11 wpisów w karcie, ramka przesunięć, dane po otwarciu, 150/400%)`);
       for (const b of bledy) console.log(`    ${b}`);
       if (bledy.length) czerwone++;
     }
@@ -1373,7 +1458,7 @@ try {
   for (const sciezka of ['/mapa/', '/en/map/']) {
     for (const viewport of MENU_WIDOKI) {
       const { bledy } = await sprawdzMenu(przegladarka, sciezka, viewport);
-      console.log(`${bledy.length ? '✗' : '✓'} menu     ${sciezka} ${viewport.width}×${viewport.height}  (4 pytania, 1 panel, Esc i fokus, id, kafelki, odtwarzanie)`);
+      console.log(`${bledy.length ? '✗' : '✓'} menu     ${sciezka} ${viewport.width}×${viewport.height}  (4 pytania, 1 panel, Esc i fokus, id, kafelki, odtwarzanie w karcie i jego koniec)`);
       for (const b of bledy) console.log(`    ${b}`);
       if (bledy.length) czerwone++;
     }
@@ -1381,7 +1466,7 @@ try {
   for (const sciezka of ['/mapa/', '/en/map/']) {
     for (const viewport of KARTA_WIDOKI) {
       const { bledy } = await sprawdzKarteDuza(przegladarka, sciezka, viewport);
-      console.log(`${bledy.length ? '✗' : '✓'} karta    ${sciezka} ${viewport.width}×${viewport.height}  (Skąd i Cena: dialog, 3 sposoby zamykania, fokus, − / + 50–400%, reset, szczypanie, mapa stoi)`);
+      console.log(`${bledy.length ? '✗' : '✓'} karta    ${sciezka} ${viewport.width}×${viewport.height}  (Skąd, Cena, Wiatr i słońce, Kalendarz: dialog, 3 sposoby zamykania, fokus, − / + 50–400%, reset, szczypanie, mapa stoi)`);
       for (const b of bledy) console.log(`    ${b}`);
       if (bledy.length) czerwone++;
     }

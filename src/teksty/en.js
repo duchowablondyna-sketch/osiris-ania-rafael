@@ -314,6 +314,10 @@ export default {
   'karta_duza.zrodla': 'Sources',
   'karta_duza.tytul.skad': 'Where does power come from? · How we know',
   'karta_duza.tytul.cena': 'What does it cost? · How we know',
+  // D6.2b: cards opened from the “Wind and solar now” line and from “and N more deadlines ▸”.
+  'karta_duza.tytul.wiatr': 'Where does power come from? · Wind and solar now',
+  'karta_duza.tytul.zmiany': "What's changing? · Calendar",
+  'karta_duza.zrodla_kalendarz': 'The source of each deadline is given with the entry.',
   'karta_duza.metoda_rce': 'How average prices are calculated',
 
   // ── Poland at a glance: nagłówek, zakładki, WHERE FROM ──
@@ -799,26 +803,26 @@ export default {
   // Energy calendar – v1 (Ania's decisions, 3.12.2026). One sentence per entry in public/data/kalendarz.json (key kal.<id>).
   // A plan is not a certainty: "the document says…", past tense for past dates, no advice. Not shown on the page yet (view – PR K3).
   'kal.offshore-aukcje':
-    'The offshore wind act lists auctions in 2027 (up to 4 GW), 2029 (up to 2 GW) and 2031 (up to 2 GW). ' +
+    'The offshore wind act lists auctions in 2027 (up to 4\u00a0GW), 2029 (up to 2\u00a0GW) and 2031 (up to 2\u00a0GW). ' +
     'The act states that the provisions on these years apply after a positive European Commission decision. The document does not say whether such a decision has been issued.',
   'kal.aukcje-oze-koniec':
-    'The renewables act says support goes to auctions settled by 31 December 2027 at the latest. The government set auction volumes only up to 2027. ' +
-    'The act states that the provision on this deadline applies after a positive European Commission decision. The document does not say whether such a decision has been issued.',
+    'The renewables act gives 31 December 2027 as the last date for settling auctions (condition: a positive European Commission decision). The document does not say whether such a decision was made. ' +
+    'The government set auction volumes only up to 2027.',
   'kal.rynek-mocy-uzupelniajace':
     "According to the energy regulator's report, coal units above the emission limit may join capacity market top-up auctions up to delivery year 2028 at the latest.",
-  'kal.oplata-kogeneracyjna-2027': 'The regulation sets the CHP charge at PLN 3.41/MWh from 1 January 2027.',
+  'kal.oplata-kogeneracyjna-2027': 'The regulation sets the CHP charge at PLN\u00a03.41/MWh from 1 January 2027.',
   'kal.oplaty-2027':
-    'The energy regulator published the 2027 rates. The renewables charge is PLN 6.40/MWh. The capacity charge for consumers not billed at a flat rate is PLN 0.1925–0.2141/kWh net, depending on the quarter. ' +
+    'The energy regulator published the 2027 rates of the renewables charge and the capacity charge. The renewables charge is PLN 6.40/MWh. The capacity charge for consumers not billed at a flat rate is PLN 0.1925–0.2141/kWh net, depending on the quarter. ' +
     'It applies to electricity drawn on working days during 15 consecutive hours from 7:00 (the last one starts at 21:00).',
   'kal.energochlonni-ustawa':
-    'The act takes effect on 1 January 2027. Support is paid after European Commission approval, until the end of 2030 at the latest, with a PLN 800 million cap in 2027.',
-  'kal.ej1-umowa-epc': 'The 2026 nuclear programme puts the construction contract signing by the end of 2026. The 2020 programme gave 2022.',
+    'The act on support for businesses in energy-intensive sectors takes effect on 1 January 2027. Support is paid after European Commission approval, until the end of 2030 at the latest, with a PLN 800 million cap in 2027.',
+  'kal.ej1-umowa-epc': 'The 2026 nuclear programme sets the signing of the construction contract for the end of 2026. The 2020 programme gave 2022.',
   'kal.ej1-budowa-blok1':
     'The 2026 nuclear programme gives the start of construction (first nuclear concrete) in 2028 and the start of commercial operation of unit 1 in 2036. ' +
     'The 2020 programme gave the start of construction in 2026 and the commissioning of the first unit in 2033.',
-  'kal.baltica-2': 'In May 2026 the Ministry of Energy said the Baltica 2 offshore farm (1.5 GW) was planned to start in 2027.',
+  'kal.baltica-2': 'In May 2026 the Ministry of Energy said the Baltica 2 offshore farm (1.5\u00a0GW) is planned to start in 2027.',
   'kal.ostroleka-c':
-    'In April 2026 Energa said the Ostrołęka gas unit was to reach its capacity-market operating milestone by Q1 2027 at the latest. ' +
+    'In April 2026 Energa said the Ostrołęka gas unit is to reach its capacity-market operating milestone by Q1 2027 at the latest. ' +
     'In December 2025 it reported missing the earlier deadline.',
   'kal.rybnik-bloki-5-8':
     'In a reply dated 23 July 2026, the Ministry of Energy gave 2026–2027 as the years for shutting down coal units 5–8 at the Rybnik power plant. ' +
@@ -828,6 +832,11 @@ export default {
   // ── Energy calendar – view in the "What's next" tab (Stage K3, src/kalendarz.js). ──
   'karta.kal_wstep': (stan) => `As of ${stan}. Dates in documents are plans, not certainties – each entry says what the document states.`,
   'karta.kal_brak': 'Could not load the calendar.',
+  // D6.2b – “What's changing?” panel: next deadline and the way to the full calendar (large card).
+  'karta.kal_najblizszy': 'Next deadline',
+  'karta.kal_jeszcze': (ile) => `and ${ile} ▸`,
+  'karta.kal_jeszcze_terminy': { one: 'more deadline', other: 'more deadlines' },
+  'karta.kal_brak_najblizszego': 'All deadlines in the calendar have passed.',
   'karta.kal_rok': (r) => `${r}`,
   'karta.kal_kwartal': (q, r) => `Q${q}\u00a0${r}`,
   'karta.kal_polrocze': (h, r) => `H${h} ${r}`,

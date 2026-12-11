@@ -11,7 +11,7 @@ import { uruchomKarte, podlaczOkienkoPolski } from './karta.js';
 import { wiecejPonizej } from './wiecej-ponizej.js';
 import { TELEFON } from './zwijanie.js';
 import { uruchomPanele, naZmianePanelu } from './panele.js';
-import { uruchomKarteDuza } from './karta-duza.js';
+import { uruchomKarteDuza, naZmianeKarty } from './karta-duza.js';
 import { poZmroku } from './slonce.js';
 import { wniosekCeny, tekstOgraniczenia, formatCeny, dobaPL } from './pse-teksty.js';
 import { oznaczTerminy, objasnienie, terminRce } from './terminy.js';
@@ -836,10 +836,12 @@ function rysujWykres(
     return;
   }
 
-  // Z prawej miejsce na podpisy linii („wiatr”, „słońce”) – szerokość całego wykresu bez zmian (240 px).
+  // Z prawej miejsce na podpisy linii („wiatr”, „słońce”).
   // Dwie linie: osobne maksima w pierwszym wierszu, godzina odtwarzania w drugim (nie nachodzą na siebie).
+  // D6.2b: wykres jest tylko w dużej karcie „wiatr” – siatka 360 punktów (dawniej 240 px w okienku), w karcie
+  // rozciągnięta do szerokości treści, najwyżej ok. 760 px; napisy w karcie – src/style.css (.wiatr-karta).
   const dwa = zDanymi.length > 1;
-  const W = 240, H = dwa ? 82 : 72, GORA = dwa ? 24 : 14, DOL = H - 14, PODPISY = 40; // linie: od GORA do DOL, od 0 do W - PODPISY
+  const W = 360, H = dwa ? 120 : 110, GORA = dwa ? 24 : 14, DOL = H - 14, PODPISY = 44; // linie: od GORA do DOL, od 0 do W - PODPISY
   const SZER = W - PODPISY;
   const wartosci = zDanymi.flatMap((l) => punkty.map((p) => p[l.pole]).filter((v) => typeof v === 'number'));
   const maks = Math.max(...wartosci);
@@ -847,7 +849,7 @@ function rysujWykres(
   const x = (i) => (i / (punkty.length - 1)) * SZER;
   const y = (mw) => DOL - ((mw - min) / (maks - min || 1)) * (DOL - GORA);
 
-  // overflow: visible – przy dwóch pięciocyfrowych maksimach podpis może być o kilka pikseli szerszy niż 240 px.
+  // overflow: visible – przy dwóch pięciocyfrowych maksimach podpis może być o kilka punktów szerszy niż wykres.
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', overflow: 'visible' });
   const opis = el('title', {});
   opis.textContent = t(opisKlucz, opisDoby);
@@ -1121,7 +1123,7 @@ const MS_NA_KWADRANS = 250;
 let odtwarzanie = null; // { uplyw, start, raf, i } – null, gdy pokazujemy „teraz”
 let daneDoby = null;
 
-const okienko = document.getElementById('okienko-pse'); // linijka „Wiatr i słońce teraz” w panelu „Skąd jest prąd?”
+const okienko = document.getElementById('okienko-pse'); // treść dużej karty „Wiatr i słońce teraz” (D6.2b)
 const przyciskStart = document.getElementById('odtw-start');
 const przyciskTeraz = document.getElementById('odtw-teraz');
 const ogloszenie = (tekst) => (document.getElementById('odtw-ogloszenie').textContent = tekst);
@@ -1206,10 +1208,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && odtwarzanie?.raf) startLubPauza();
 });
 przyciskTeraz.addEventListener('click', () => wrocDoTeraz());
-// Zwinięcie linijki „Wiatr i słońce teraz” w trakcie odtwarzania doby kończy je i wraca do „teraz” (decyzja Ani
-// 23.11.2026); D6.1: tak samo zamknięcie panelu albo przejście do innego pytania (wykres ceny jest w „Ile kosztuje?”).
-okienko.addEventListener('toggle', () => {
-  if (!okienko.open && odtwarzanie) wrocDoTeraz();
+// Zamknięcie dużej karty „Wiatr i słońce teraz” (✕, Esc, kliknięcie obok) w trakcie odtwarzania doby kończy je
+// i wraca do „teraz” (decyzja Ani 23.11.2026 dla dawnego zwijania; D6.2b – karta, 11.12.2026); D6.1: tak samo
+// zamknięcie panelu albo przejście do innego pytania (wykres ceny jest w „Ile kosztuje?”).
+naZmianeKarty((karta) => {
+  if (karta !== 'wiatr' && odtwarzanie) wrocDoTeraz();
 });
 naZmianePanelu(() => {
   if (odtwarzanie) wrocDoTeraz();
