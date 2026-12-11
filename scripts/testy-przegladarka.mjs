@@ -16,6 +16,7 @@ import { chromium } from 'playwright-core';
 import { zbudujKarte } from './karta/licz.mjs';
 import { PROG_STARYCH_H } from '../src/karta-teksty.js';
 import { najblizszyTermin, pierwszeZdanie, dzisWarszawa } from '../src/kalendarz-licz.js';
+import { formatTerminu, iloscTerminu } from '../src/kalendarz-format.js';
 import pl from '../src/teksty/pl.js';
 import en from '../src/teksty/en.js';
 
@@ -691,6 +692,7 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
 
     // Panel: najbliższy termin – ta sama reguła co kalendarz (src/kalendarz-licz.js), dzień według czasu polskiego.
     const slownik = sciezka.startsWith('/en/') ? en : pl;
+    const jezyk = sciezka.startsWith('/en/') ? 'en' : 'pl';
     const { najblizszy: oczekiwany, pozostale } = najblizszyTermin(KALENDARZ.wpisy.filter((w) => w.poziom_weryfikacji >= 1), dzisWarszawa());
     const panelStan = await strona.evaluate(() => {
       const p = document.getElementById('zmiany-najblizszy');
@@ -712,6 +714,8 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
       if (panelStan.zdanie !== zdanie) bledy.push(`panel: zdanie „${panelStan.zdanie}” (ma być „${zdanie}” – ${oczekiwany.wpis.id})`);
       if (panelStan.status !== slownik[`karta.kal_status.${oczekiwany.wpis.status}`]) bledy.push(`panel: status „${panelStan.status}”`);
       if (!panelStan.data) bledy.push('panel: brak daty najbliższego terminu');
+      // M2c: zapis terminu – ten sam co z src/kalendarz-format.js (wspólny z serwerem MCP).
+      else if (panelStan.data !== formatTerminu(oczekiwany.termin, jezyk)) bledy.push(`panel: data „${panelStan.data}” (ma być „${formatTerminu(oczekiwany.termin, jezyk)}” – src/kalendarz-format.js)`);
     } else if (panelStan.zdanie !== slownik['karta.kal_brak_najblizszego']) bledy.push(`panel: wszystkie terminy minęły, a zdanie „${panelStan.zdanie}”`);
     if (!new RegExp(`\\b${pozostale}\\b`).test(panelStan.wiecej ?? '')) bledy.push(`panel: „${panelStan.wiecej}” (ma być ${pozostale} terminów)`);
     if (panelStan.wpisyWPanelu) bledy.push(`panel: ${panelStan.wpisyWPanelu} pełnych wpisów w panelu (mają być tylko w karcie)`);
@@ -736,6 +740,7 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
         zleLinki: linki.filter((a) => a.target !== '_blank' || !/\bnoopener\b/.test(a.rel) || !/\bnoreferrer\b/.test(a.rel)).map((a) => a.href),
         linkow: linki.length,
         tekst: k.textContent,
+        daty: [...k.querySelectorAll('.kal-termin__data')].map((e) => e.textContent),
         // PPEJ 2026 (M.P. 2026 poz. 977) sprawdziła Ania (poziom 3) – znaczek przy KAŻDYM jego wystąpieniu, także w przesunięciach.
         // (link do PPEJ 2020 też zawiera „M.P. 2026 poz. 977” – „uchylona przez …” – dlatego bez „2020 poz. 946”).
         ppejBezZnaczka: linki.filter((a) => a.textContent.includes('2026 poz. 977') && !a.textContent.includes('2020 poz. 946')).filter((a) => !a.closest('li, p').querySelector('.kal-sprawdzone')).length,
@@ -744,6 +749,23 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
       };
     });
     if (stan.wpisy !== 11) bledy.push(`wpisów: ${stan.wpisy} (ma być 11)`);
+    // M2c: każda data w karcie = formatTerminu z src/kalendarz-format.js i każdy termin ma swoją datę; wielkości
+    // = iloscTerminu; stare terminy w przesunięciach (bez zapisu słowami karta.kal_h.*) = formatTerminu.
+    {
+      const wpisy = KALENDARZ.wpisy.filter((w) => w.poziom_weryfikacji >= 1);
+      const zapisy = new Set(wpisy.flatMap((w) => w.terminy.map((x) => formatTerminu(x, jezyk))));
+      const obce = stan.daty.filter((d) => !zapisy.has(d));
+      if (obce.length) bledy.push(`karta: daty spoza src/kalendarz-format.js: ${[...new Set(obce)].join(' | ')}`);
+      const brak = [...zapisy].filter((d) => !stan.daty.includes(d));
+      if (brak.length) bledy.push(`karta: brak dat ${brak.join(' | ')}`);
+      for (const w of wpisy)
+        for (const x of w.terminy) {
+          if (x.wielkosc && !stan.tekst.includes(iloscTerminu(x.wielkosc, jezyk))) bledy.push(`karta: brak wielkości „${iloscTerminu(x.wielkosc, jezyk)}” (${w.id})`);
+          x.historia.forEach((h, i) => {
+            if (!(`karta.kal_h.${w.id}.${x.id}.${i}` in slownik) && !stan.tekst.includes(formatTerminu(h, jezyk))) bledy.push(`karta: brak starego terminu „${formatTerminu(h, jezyk)}” (${w.id})`);
+          });
+        }
+    }
     if (stan.kolejnosc[0] !== 'kal-wstep' || stan.kolejnosc[1] !== 'kal-ramka') bledy.push(`kolejność na górze: ${stan.kolejnosc.join(', ')}`);
     if (!stan.ramkaWidoczna) bledy.push('ramki „Terminy, które się przesunęły” nie widać na górze karty');
     if (stan.przesuniecia !== 4) bledy.push(`przesunięć w ramce: ${stan.przesuniecia} (ma być 4)`);

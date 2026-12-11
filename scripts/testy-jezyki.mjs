@@ -55,7 +55,10 @@ const wszystkiePliki = (katalog, rozszerzenie) =>
     .filter((p) => p.endsWith(rozszerzenie))
     .map((p) => `${katalog}/${p}`);
 
-const PLIKI_JS = wszystkiePliki('src', '.js').filter((p) => !p.startsWith('src/teksty/'));
+// src/kalendarz-format.js (M2c, 11.12.2026) – słownik wzorów zapisu terminów: PL i EN obok siebie, słowniki tylko na niego
+// wskazują (te same klucze PL i EN pilnuje scripts/testy-kalendarz-format.mjs).
+const SLOWNIKI_POZA_TEKSTAMI = new Set(['src/kalendarz-format.js']);
+const PLIKI_JS = wszystkiePliki('src', '.js').filter((p) => !p.startsWith('src/teksty/') && !SLOWNIKI_POZA_TEKSTAMI.has(p));
 const SZABLONY = [...Object.values(STRONY).map((s) => s.plik), 'src/czesci/stopka.html'];
 
 // Napisy w kodzie JS (bez komentarzy i bez komunikatów dla programisty – console.… i new Error(…) widz nie widzi).

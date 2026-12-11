@@ -6,12 +6,30 @@
 // - wartości zależne od pytania (MW, rok, data, cytat…) zostają jako {nazwa}; lista w „parametry” (nazwy z funkcji słownika);
 //   miejsce, które strona wypełnia w przeglądarce (<span id="x">…</span>), też jest parametrem {x};
 // - HTML zamieniony na zwykły tekst, adresy linków osobno w „linki”; twarde spacje zostają;
-// - funkcje z logiką (np. karta.kal_kwartal) – poza plikiem: wzór musi dawać dokładnie to samo zdanie co funkcja,
-//   inaczej budowanie się zatrzymuje (M2c w BEZPIECZENSTWO.md → Do zrobienia).
+// - funkcje z logiką – poza plikiem: wzór musi dawać dokładnie to samo zdanie co funkcja, inaczej budowanie się zatrzymuje;
+// - zapis terminów kalendarza (M2c, decyzje Ani 11.12.2026) – kod, nie zdania: src/kalendarz-format.js trafia bez zmian do
+//   /data/kalendarz-format.mjs, a tu pole formatowanie_terminow (adres, sha256, wersja, eksporty). Serwer (osobne repo)
+//   kopiuje ten plik przy swoim budowaniu i sprawdza sha256 – bez własnej kopii logiki.
 // Test: scripts/testy-teksty-mcp.mjs.
+
+import { createHash } from 'node:crypto';
 
 export const WERSJA_TEKSTOW_MCP = 1;
 export const PLIK_TEKSTOW_MCP = 'data/teksty-mcp.json';
+// M2c: zapis terminów – ten sam plik co na stronie, opublikowany bez zmian.
+export const ZRODLO_FORMATU_TERMINOW = 'src/kalendarz-format.js';
+export const PLIK_FORMATU_TERMINOW = 'data/kalendarz-format.mjs';
+
+// Opis pliku zapisu terminów dla serwera: adres, sha256 bajtów, wersja i lista eksportów modułu.
+export function opisFormatuTerminow(kod, modul) {
+  return {
+    plik: `/${PLIK_FORMATU_TERMINOW}`,
+    sha256: createHash('sha256').update(kod).digest('hex'),
+    wersja: modul.WERSJA_FORMATU_TERMINOW,
+    jezyki: Object.keys(modul.LOKALE),
+    eksporty: Object.keys(modul).sort(),
+  };
+}
 
 // Grupy kluczy (przedrostki) – wszystkie klucze słownika, które się od nich zaczynają.
 export const PRZEDROSTKI_MCP = [
@@ -122,7 +140,9 @@ function wpis(wartosc, klucz, wypelnijDaty) {
 }
 
 // Cały plik. slowniki = { pl, en }; cytaty = { pse, osd }; wypelnijDaty(tekst, jezyk); zbudowano, commit – opis budowania.
-export function zbudujTekstyMcp({ slowniki, cytaty, wypelnijDaty, zbudowano, commit = null }) {
+export function zbudujTekstyMcp({ slowniki, cytaty, wypelnijDaty, zbudowano, commit = null, formatowanieTerminow }) {
+  if (!formatowanieTerminow?.sha256 || !formatowanieTerminow.eksporty?.includes('formatTerminu'))
+    throw new Error('teksty MCP: brak opisu pliku zapisu terminów (formatowanie_terminow, M2c)');
   const teksty = {};
   for (const klucz of kluczeMcp(slowniki.pl)) {
     const p = wpis(slowniki.pl[klucz], klucz, (t) => wypelnijDaty(t, 'pl'));
@@ -143,8 +163,10 @@ export function zbudujTekstyMcp({ slowniki, cytaty, wypelnijDaty, zbudowano, com
     zasady: {
       parametry: 'W miejsce {nazwa} wstaw wartość z danych, sformatowaną jak na stronie (przykład w „formaty”).',
       daty_w_stopce: 'Daty „stan na” i „pobrano” w linijkach stopka.* są już wstawione z plików /data/ z tego samego budowania.',
+      terminy: 'Terminy kalendarza („I kw. 2027 r.”, „Q1 2027”) – funkcje formatTerminu(termin, jezyk) i iloscTerminu(wielkosc, jezyk) z pliku formatowanie_terminow.plik (moduł JS, język "pl" albo "en"); kopiować przy budowaniu i sprawdzać sha256.',
     },
     formaty: { data: { pl: '30.11.2026', en: '30 Nov 2026' } },
+    formatowanie_terminow: formatowanieTerminow,
     teksty,
     cytaty: { pse: cytaty.pse, osd: cytaty.osd },
   };

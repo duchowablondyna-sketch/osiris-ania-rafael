@@ -41,6 +41,8 @@
 // przy pierwszym użyciu, np. „PSE (Poland's transmission system operator)”.
 // Cytaty z PSE: nasze tłumaczenie, pod nim mniejszym drukiem oryginał po polsku (tłumaczenia: src/teksty/cytaty-pse.js).
 
+import { FORMATY_TERMINOW, JEDNOSTKI } from '../kalendarz-format.js';
+
 export default {
   // ── <head> ──
   'meta.tytul': 'SOURCE – Energy in Poland',
@@ -860,23 +862,25 @@ export default {
   'karta.kal_jeszcze': (ile) => `and ${ile} ▸`,
   'karta.kal_jeszcze_terminy': { one: 'more deadline', other: 'more deadlines' },
   'karta.kal_brak_najblizszego': 'All deadlines in the calendar have passed.',
-  'karta.kal_rok': (r) => `${r}`,
-  'karta.kal_kwartal': (q, r) => `Q${q}\u00a0${r}`,
-  'karta.kal_polrocze': (h, r) => `H${h} ${r}`,
-  'karta.kal_miesiac': (m) => `${m}`,
-  'karta.kal_dzien': (d) => `${d}`,
-  'karta.kal_zakres': (a, b) => `${a} – ${b}`,
-  'karta.kal_zakres_lat': (a, b) => `${a}–${b}`,
-  'karta.kal_nie_pozniej_rok': (r) => `by the end of ${r}`,
-  'karta.kal_nie_pozniej': (p) => `${p} at the latest`,
-  'karta.kal_koniec': (r) => `end of ${r}`,
-  'karta.kal_okolo': (p) => `around ${p}`,
-  'karta.kal_przelom': (p) => `turn of ${p}`,
-  'karta.kal_wstepnie': (p) => `${p} (preliminary)`,
-  'karta.kal_ilosc.gw': (n) => `${n} GW`,
-  'karta.kal_ilosc.zl_mwh': (n) => `PLN ${n}/MWh`,
-  'karta.kal_ilosc.zl_kwh_netto': (n) => `PLN ${n}/kWh net`,
-  'karta.kal_ilosc.mln_zl': (n) => `PLN ${n} million`,
+  // Zapis terminów kalendarza i jednostki (M2c, 11.12.2026): wzory w src/kalendarz-format.js – tu tylko wskazania
+  // (jedno źródło dla strony i serwera MCP). Zmiana słowa – w tamtym pliku.
+  'karta.kal_rok': FORMATY_TERMINOW.en.rok,
+  'karta.kal_kwartal': FORMATY_TERMINOW.en.kwartal,
+  'karta.kal_polrocze': FORMATY_TERMINOW.en.polrocze,
+  'karta.kal_miesiac': FORMATY_TERMINOW.en.miesiac,
+  'karta.kal_dzien': FORMATY_TERMINOW.en.dzien,
+  'karta.kal_zakres': FORMATY_TERMINOW.en.zakres,
+  'karta.kal_zakres_lat': FORMATY_TERMINOW.en.zakres_lat,
+  'karta.kal_nie_pozniej_rok': FORMATY_TERMINOW.en.nie_pozniej_rok,
+  'karta.kal_nie_pozniej': FORMATY_TERMINOW.en.nie_pozniej,
+  'karta.kal_koniec': FORMATY_TERMINOW.en.koniec,
+  'karta.kal_okolo': FORMATY_TERMINOW.en.okolo,
+  'karta.kal_przelom': FORMATY_TERMINOW.en.przelom,
+  'karta.kal_wstepnie': FORMATY_TERMINOW.en.wstepnie,
+  'karta.kal_ilosc.gw': JEDNOSTKI.en.gw,
+  'karta.kal_ilosc.zl_mwh': JEDNOSTKI.en.zl_mwh,
+  'karta.kal_ilosc.zl_kwh_netto': JEDNOSTKI.en.zl_kwh_netto,
+  'karta.kal_ilosc.mln_zl': JEDNOSTKI.en.mln_zl,
   'karta.kal_warunek_ke': 'subject to EC decision',
   'karta.kal_omowienie': 'summary of the act, not the act itself',
   'karta.kal_status.zapowiedz': 'document: announced',
