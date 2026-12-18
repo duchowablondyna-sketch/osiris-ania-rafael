@@ -735,6 +735,26 @@ Dane: `public/data/kalendarz.json` – wersja 1, 11 wpisów (decyzje Ani 3.12.20
 **Przeczytane, ale nieużyte w v1:** Energa RB 26/2023 (3.10.2023 – termin Świadectwa Odbioru Warunkowego 31.12.2025; to inny kamień milowy niż OKM, nie łączymy – decyzja Ani 3.12.2026).
 **Nieprzeczytane:** PEP2040 (M.P. 2021 poz. 264, 568 stron – kopia jest, nieczytana; stary termin EJ1 bierzemy z PPEJ 2020); ustawa o rynku mocy (t.j. Dz.U. 2026 poz. 1400); komunikaty PGE i PGE GiEK (gkpge.pl, pgegiek.pl – ekran z obrazkiem do przepisania, zabezpieczenia nie obchodzimy), dlatego Nowy Rybnik jest poza v1.
 
+## Planowane elektrownie jądrowe – projekty z decyzją zasadniczą (Etap A1, od 18.12.2026)
+
+Dane: `public/data/atom-planowane.json` (GeoJSON, 7 punktów; plan Ani 18.12.2026). Na stronie tylko po kliknięciu przycisku w panelu „Co się zmieni?” – plik pobierany dopiero wtedy (`src/atom.js`). Sprawdzian: `scripts/testy-atom.mjs` (w `npm run sprawdz`).
+
+**Zasady:**
+- **Plan, nie pewność.** W okienku tylko kroki formalne z datą i źródłem (link) – bez dat uruchomienia, ocen i prognoz.
+- Moc – tylko gdy podaje ją dokument (dziś tylko Lubiatowo-Kopalino). Liczby bloków OSGE na lokalizację nie podajemy (komunikat OSGE jej nie podaje; GEM ma po 4 – nie używamy).
+- Nie pokazujemy: Pątnów (oba wpisy GEM), KGHM, Katowice, Żarnowiec (decyzja Ani 18.12.2026).
+- Inwestor i technologia – według dokumentów z tabeli niżej, nie według GEM.
+
+**Dokumenty – poziom 1 – do potwierdzenia przez Anię przed scaleniem:**
+
+| Dokument | Data | Adres | Punkty | Poziom |
+|---|---|---|---|---|
+| Ministerstwo Klimatu i Środowiska, komunikat o decyzji zasadniczej dla PEJ (gov.pl, decyzja z 11.07.2023) | 12.07.2023 | https://www.gov.pl/web/klimat/pej-z-pozytywna-decyzja-zasadnicza-ws-budowy-pierwszej-elektrowni-jadrowej-w-polsce | lubiatowo | 1 (odczyt Claude w czacie 18.12.2026 – według planu Ani) – do potwierdzenia przez Anię przed scaleniem |
+| Polskie Elektrownie Jądrowe, komunikat o wniosku do Prezesa PAA o zezwolenie na budowę (AP1000, 3 bloki, łącznie 3750 MWe) | 31.03.2026 | https://pej.pl/dla-mediow/aktualnosc/polskie-elektrownie-jadrowe-zlozyly-wniosek-o-zezwolenie-na-budowe-elektrowni-jadrowej-na-pomorzu/ | lubiatowo | 1 (jw.) – do potwierdzenia przez Anię przed scaleniem |
+| Orlen Synthos Green Energy, komunikat o 6 decyzjach zasadniczych dla spółek celowych OSGE (BWRX-300, łącznie 24 reaktory) | 7.12.2023 | https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/ | wloclawek, stawy-monowskie, ostroleka, dabrowa-gornicza, nowa-huta, tarnobrzeg-stalowa-wola | 1 (jw.) – do potwierdzenia przez Anię przed scaleniem |
+
+**Współrzędne:** skopiowane z `public/data/zrodla-gem.geojson` (Global Energy Monitor, Global Integrated Power Tracker, September 2026 release, CC BY 4.0 – wpis wyżej), dokładność „approximate”; w okienku „lokalizacja przybliżona (współrzędne według GEM)”. Nazwa w GEM → punkt: Lubiatowo-Kopalino → lubiatowo, Włocławek → wloclawek, Stawy Monowskie → stawy-monowskie, Ostrołęka → ostroleka, Dąbrowa Górnicza → dabrowa-gornicza, Nowa Huta → nowa-huta, Tarnobrzeg Special Economic Zone → tarnobrzeg-stalowa-wola (zgodność pilnuje `scripts/testy-atom.mjs`).
+
 ## Inspiracje (bez kopiowania kodu)
 
 - **God's Eye View**, Bilawal Sidhu, https://github.com/bilawalsidhu/gods-eye-view, licencja MIT (kod). Inspiracja dla wyglądu i zaufania do danych: linijka „źródło i data” w okienkach, liczniki i stan danych przy warstwach, typografia o stałej szerokości z małymi etykietami wielkimi literami, panele „szkło”, narożniki ramek. Kod OSIRIS jest napisany od nowa – żaden fragment nie jest skopiowany. Nie przejmujemy efektów NVG/FLIR/CRT: FLIR w God's Eye View pokazuje „temperaturę” wyliczoną z jasności obrazu, a NVG znacznik „REC” – sugerują pomiar i nagrywanie, których nie ma.

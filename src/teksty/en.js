@@ -37,6 +37,7 @@
 //                                         (robot na GitHubie nadal „Robot OSIRIS”; nazwa na stronie: SOURCE – decyzja Ani 26.11.2026)
 //   kafelek śladu CO2                   → Life-cycle carbon intensity: approx. N g CO₂eq/kWh · SOURCE estimate
 //   kupuje / sprzedaje (wymiana)        → importing / exporting
+//   decyzja zasadnicza                  → decision-in-principle (Etap A1, decyzja Ani 18.12.2026)
 // Nazwy instytucji bez tłumaczenia (PSE, KOBiZE, GEM, OSM, EMODnet, NASA GIBS); krótkie wyjaśnienie po angielsku
 // przy pierwszym użyciu, np. „PSE (Poland's transmission system operator)”.
 // Cytaty z PSE: nasze tłumaczenie, pod nim mniejszym drukiem oryginał po polsku (tłumaczenia: src/teksty/cytaty-pse.js).
@@ -938,4 +939,23 @@ export default {
   'karta.kal_krotko.ej1-budowa-blok1.pierwszy-beton': 'EJ1 – start of construction (first nuclear concrete)',
   'karta.kal_krotko.ej1-budowa-blok1.blok-1': 'EJ1 – unit 1',
   'karta.kal_krotko.rybnik-bloki-5-8.wylaczenie': 'Rybnik – shutdown of units 5–8',
+  // Etap A1 – planowane elektrownie jądrowe (src/atom.js). „Source” → „document:” jak w kalendarzu (nie mylić z SOURCE).
+  'atom.pokaz': (n) => `Show on map: planned nuclear power plants (${n})`,
+  'atom.ukryj': 'Hide planned nuclear power plants',
+  'atom.opis': 'Projects with a ministerial decision-in-principle. A plan, not a certainty.',
+  'atom.brak': 'Could not load the data on planned nuclear power plants. Please try again.',
+  'atom.podtytul': 'Planned nuclear power plant – a plan, not a certainty',
+  'atom.inwestor': (x) => `investor according to the documents: ${x}`,
+  'atom.technologia': (x) => `technology: ${x}`,
+  'atom.moc': (bloki, mwe) => `capacity: ${bloki}, ${mwe}\u00a0MWe in total`,
+  'atom.kroki': 'Formal steps',
+  'atom.krok.decyzja_zasadnicza': 'decision-in-principle',
+  'atom.krok.wniosek_o_zezwolenie_na_budowe': 'application for a construction licence',
+  'atom.organ': (o) => `authority: ${o}`,
+  'atom.organ.minister_klimatu_i_srodowiska': 'Minister of Climate and Environment',
+  'atom.organ.prezes_paa': 'President of the National Atomic Energy Agency (PAA)',
+  'atom.zrodlo': 'document:',
+  'atom.lokalizacja': 'approximate location (coordinates according to GEM)',
+  'atom.plakietka': 'Planned: nuclear',
+  'atom.plakietka_czytnik': 'hide planned nuclear power plants on the map',
 };

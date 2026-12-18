@@ -3424,6 +3424,106 @@ button.panel-moce__nazwa:hover {
   outline-offset: 2px;
 }
 
+/* Etap A1 (plan Ani 18.12.2026): przycisk „Pokaż na mapie: planowane elektrownie jądrowe” pod najbliższym terminem.
+   Przycisk wypełniony kolorem punktów (fuksja – --kolor-atom i --kolor-atom-obwodka ustawia src/atom.js z
+   src/atom-wyglad.js), tekst ciemny – kontrast ≥ 4,5:1 (scripts/testy-atom.mjs). */
+.atom-przelacznik {
+  margin-top: 12px;
+}
+
+.atom-przelacznik__przycisk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  text-align: left;
+  color: var(--tlo);
+  cursor: pointer;
+  background: var(--kolor-atom);
+  border: 1px solid var(--kolor-atom);
+  border-radius: 8px;
+}
+
+.atom-przelacznik__przycisk:focus-visible,
+.atom-plakietka:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.atom-przelacznik__kropka,
+.atom-plakietka__kropka {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--kolor-atom);
+  border: 2px solid var(--kolor-atom-obwodka, var(--tlo));
+  border-radius: 50%;
+}
+
+.kal-najblizszy .atom-przelacznik__opis {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--tekst-pomocniczy);
+}
+
+.kal-najblizszy .atom-przelacznik__blad {
+  margin-top: 4px;
+  font-size: 0.75rem;
+}
+
+/* Okienko punktu: wygląd okienka GEM; kroki formalne – lista bez kropek, źródło pod krokiem. */
+.okienko-atom__kroki {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.okienko-atom__krok + .okienko-atom__krok {
+  margin-top: 6px;
+}
+
+.okienko-atom__krok > span {
+  display: block;
+}
+
+.okienko-atom__krok-organ,
+.okienko-atom__krok-zrodlo {
+  padding-left: 12px;
+  font-size: 0.75rem;
+  color: var(--tekst-pomocniczy);
+}
+
+/* Plakietka „Planowane: atom ✕” (decyzja Ani 18.12.2026): punkty zostają po zamknięciu panelu – plakietka pod
+   przełącznikami w prawym górnym rogu mapy, ✕ wyłącza warstwę. */
+.atom-plakietka {
+  position: absolute;
+  top: 54px;
+  right: 52px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--tekst);
+  cursor: pointer;
+  background: var(--szklo-tlo);
+  border: 1px solid var(--kolor-atom);
+  border-radius: 8px;
+  -webkit-backdrop-filter: var(--szklo-rozmycie);
+  backdrop-filter: var(--szklo-rozmycie);
+}
+
+.atom-plakietka[hidden] {
+  display: none;
+}
+
 /* „Co oznaczają znaczki” – opisy, skala i źródła z dawnej legendy; rozwijane jak „Ile pracuje” i Metodologia. */
 .znaczki {
   margin-top: 10px;
@@ -3810,8 +3910,17 @@ button.panel-moce__nazwa:hover {
 
   .panel__wiemy,
   .wiatr-slonce,
-  .kal-najblizszy__wiecej {
+  .kal-najblizszy__wiecej,
+  .atom-przelacznik__przycisk,
+  .atom-plakietka {
     min-height: 44px;
+  }
+
+  /* Plakietka „Planowane: atom ✕”: na telefonie pod przełącznikami stoją pytania menu – na dole, nad podpisem OpenStreetMap. */
+  .atom-plakietka {
+    top: auto;
+    right: 8px;
+    bottom: 40px;
   }
 
   .karta-siec__filtr {

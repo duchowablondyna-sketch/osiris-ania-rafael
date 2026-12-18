@@ -15,6 +15,7 @@ import { uruchomKarteDuza, naZmianeKarty } from './karta-duza.js';
 import { poZmroku } from './slonce.js';
 import { wniosekCeny, tekstOgraniczenia, formatCeny, dobaPL } from './pse-teksty.js';
 import { oznaczTerminy, objasnienie, terminRce } from './terminy.js';
+import { podlaczMapeAtomu } from './atom.js';
 import './czcionki.css';
 import './style.css';
 
@@ -310,6 +311,10 @@ if (new URLSearchParams(window.location.search).get('test') === '1') {
       const p = map.project([lng, lat]);
       const r = map.getCanvas().getBoundingClientRect();
       return { x: r.left + p.x, y: r.top + p.y };
+    },
+    // Widoczność warstwy ('visible' / 'none'; null – warstwy jeszcze nie ma) – test przycisku planowanych elektrowni jądrowych.
+    widocznoscWarstwy(id) {
+      return map.getLayer(id) ? (map.getLayoutProperty(id, 'visibility') ?? 'visible') : null;
     },
   });
 }
@@ -791,6 +796,8 @@ map.on('load', () => {
 
   // Wolna moc dla odbiorców (PSE): na samym wierzchu, bo to najważniejsza warstwa dla pytania „gdzie się podłączyć” (src/moce.js).
   dodajWarstweMocy(map, { linijkaZrodla, ustawLicznik, okienka, zglosBrak: brakDanych.zglos });
+  // Planowane elektrownie jądrowe (Etap A1): warstwa powstaje dopiero po kliknięciu przycisku w „Co się zmieni?” (src/atom.js).
+  podlaczMapeAtomu(map, { okienka, linijkaZrodla });
 
   // Kursor „rączka” nad wszystkim, co da się kliknąć.
   for (const id of ['linie-nn-klik', ...KROPKI_I_ZNACZKI]) {

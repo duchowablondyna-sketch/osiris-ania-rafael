@@ -7,6 +7,8 @@ import { t, tn, JEZYK, formatDoby, formatMiesiaca, tekstPl } from './jezyk.js';
 // Zapis terminów i wielkości – wspólny ze słownikami i serwerem MCP (M2c): src/kalendarz-format.js, język strony parametrem.
 import { formatTerminu, iloscTerminu } from './kalendarz-format.js';
 import { kluczTerminu, porownajTerminy, najblizszyTermin, pierwszeZdanie, dzisWarszawa } from './kalendarz-licz.js';
+// Etap A1: przycisk „Pokaż na mapie: planowane elektrownie jądrowe” pod najbliższym terminem (src/atom.js).
+import { przyciskAtomu } from './atom.js';
 
 function element(tag, klasa, tekst) {
   const e = document.createElement(tag);
@@ -245,6 +247,7 @@ function najblizszy(wpisy, dzis) {
   } else {
     czesci.push(element('p', 'kal-najblizszy__zdanie', t('karta.kal_brak_najblizszego')));
   }
+  czesci.push(przyciskAtomu());
   const b = element('button', 'kal-najblizszy__wiecej');
   b.type = 'button';
   b.dataset.karta = 'zmiany';
@@ -270,7 +273,7 @@ export async function pokazKalendarz(kontener, panel, okienka) {
   }
   if (!dane?.wpisy) {
     kontener.replaceChildren(element('p', 'brak-danych', t('karta.kal_brak')));
-    panel.replaceChildren(element('p', 'brak-danych', t('karta.kal_brak')));
+    panel.replaceChildren(element('p', 'brak-danych', t('karta.kal_brak')), przyciskAtomu());
     return;
   }
   // Na stronę tylko wpisy z poziomem weryfikacji ≥ 1 (pilnuje też scripts/testy-kalendarz.mjs).

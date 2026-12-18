@@ -983,4 +983,25 @@ export default {
   'karta.kal_krotko.ej1-budowa-blok1.pierwszy-beton': 'EJ1 – początek budowy (pierwszy beton)',
   'karta.kal_krotko.ej1-budowa-blok1.blok-1': 'EJ1 – blok 1',
   'karta.kal_krotko.rybnik-bloki-5-8.wylaczenie': 'Rybnik – wyłączenie bloków 5–8',
+  // Etap A1 (plan Ani 18.12.2026): planowane elektrownie jądrowe – przycisk w „Co się zmieni?”, punkty i okienko (src/atom.js).
+  // Plan, nie pewność: tylko kroki formalne z datą i źródłem, bez dat uruchomienia, ocen i prognoz.
+  'atom.pokaz': (n) => `Pokaż na mapie: planowane elektrownie jądrowe (${n})`,
+  'atom.ukryj': 'Ukryj planowane elektrownie jądrowe',
+  'atom.opis': 'Projekty z decyzją zasadniczą ministra. Plan, nie pewność.',
+  'atom.brak': 'Nie udało się wczytać danych o planowanych elektrowniach jądrowych. Spróbuj jeszcze raz.',
+  'atom.podtytul': 'Planowana elektrownia jądrowa – plan, nie pewność',
+  'atom.inwestor': (x) => `inwestor według dokumentów: ${x}`,
+  'atom.technologia': (x) => `technologia: ${x}`,
+  'atom.moc': (bloki, mwe) => `moc: ${bloki}, łącznie ${mwe}\u00a0MWe`,
+  'atom.kroki': 'Kroki formalne',
+  'atom.krok.decyzja_zasadnicza': 'decyzja zasadnicza',
+  'atom.krok.wniosek_o_zezwolenie_na_budowe': 'wniosek o zezwolenie na budowę',
+  'atom.organ': (o) => `organ: ${o}`,
+  'atom.organ.minister_klimatu_i_srodowiska': 'Minister Klimatu i Środowiska',
+  'atom.organ.prezes_paa': 'Prezes Państwowej Agencji Atomistyki (PAA)',
+  'atom.zrodlo': 'źródło:',
+  'atom.lokalizacja': 'lokalizacja przybliżona (współrzędne według GEM)',
+  // Plakietka w rogu mapy, gdy punkty zostają po zamknięciu panelu (decyzja Ani 18.12.2026); ✕ wyłącza warstwę.
+  'atom.plakietka': 'Planowane: atom',
+  'atom.plakietka_czytnik': 'ukryj planowane elektrownie jądrowe na mapie',
 };
