@@ -1124,6 +1124,136 @@ const DOBA_TESTOWA = {
   }),
 };
 
+// Etap A1 (decyzje Ani 18.12.2026): planowane elektrownie jądrowe – przycisk w „Co się zmieni?”.
+// Plik public/data/atom-planowane.json NIE jest pobierany przy starcie ani po samym otwarciu panelu – dopiero po pierwszym
+// kliknięciu, i tylko raz. Przycisk włącza i wyłącza warstwy (poświata, punkty, podpisy); napis „Pokaż… (N)” / „Ukryj…”
+// ze słownika, N z pliku danych; bez aria-pressed. Przycisk: tło w kolorze punktów (fuksja #E879F9), ciemny tekst,
+// kontrast ≥ 4,5:1 (liczony z kolorów na stronie). Punkty zostają po zamknięciu panelu i po przejściu do innego
+// pytania – wtedy w rogu plakietka „Planowane: atom ✕” (przy otwartym „Co się zmieni?” – bez plakietki); ✕ wyłącza
+// warstwę. Telefon: pole dotyku przycisku i plakietki min. 44 px.
+const ATOM = JSON.parse(readFileSync(join(KATALOG, 'public/data/atom-planowane.json'), 'utf-8'));
+const ATOM_PRZEBIEGI = [
+  ['/mapa/', { width: 1280, height: 800 }],
+  ['/mapa/', { width: 390, height: 844 }],
+  ['/en/map/', { width: 1280, height: 800 }],
+  ['/en/map/', { width: 390, height: 844 }],
+];
+const ATOM_WARSTWY = ['atom-poswiata', 'atom', 'atom-podpis'];
+async function sprawdzAtom(przegladarka, sciezka, viewport) {
+  const bledy = [];
+  const slownik = sciezka.startsWith('/en/') ? en : pl;
+  const telefon = viewport.width <= 640;
+  let pobran = 0;
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce', hasTouch: telefon, isMobile: telefon });
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) return trasa.abort('blockedbyclient');
+    if (adres.pathname === '/data/atom-planowane.json') pobran++;
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  const widac = (id) => strona.evaluate((id) => window.__sourceTest.widocznoscWarstwy(id), id);
+  const warstwy = async () => (await Promise.all(ATOM_WARSTWY.map(widac))).join(' / ');
+  const wszystkie = (stan) => ATOM_WARSTWY.map(() => stan).join(' / ');
+  const przycisk = strona.locator('#atom-przycisk');
+  const plakietka = strona.locator('.atom-plakietka');
+  const stanPrzycisku = () => strona.evaluate(() => {
+    const b = document.getElementById('atom-przycisk');
+    const s = getComputedStyle(b);
+    return { ariaPressed: b.hasAttribute('aria-pressed'), tekst: b.textContent.trim(), wys: b.getBoundingClientRect().height, tlo: s.backgroundColor, kolor: s.color };
+  });
+  const czekajNa = (id, stan) =>
+    strona.waitForFunction(([id, stan]) => window.__sourceTest.widocznoscWarstwy(id) === stan, [id, stan], { timeout: 15_000 }).catch(() => {});
+  // Kontrast WCAG z kolorów „rgb(r, g, b)” na stronie.
+  const kontrast = (a, b) => {
+    const L = (rgb) => {
+      const [r, g, bl] = rgb.match(/\d+/g).slice(0, 3).map((x) => Number(x) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    };
+    const [j, c] = [L(a), L(b)].sort((x, y) => y - x);
+    return (j + 0.05) / (c + 0.05);
+  };
+  try {
+    await strona.goto(`${BAZA}${sciezka}?test=1`, { waitUntil: 'load', timeout: 30_000 });
+    await strona.waitForFunction(() => document.querySelector('canvas.maplibregl-canvas') && window.__sourceTest, null, { timeout: 15_000 });
+    await strona.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    if (pobran) bledy.push(`atom-planowane.json pobrany przy starcie strony (${pobran}×)`);
+    if ((await widac('atom')) !== null) bledy.push('warstwa „atom” istnieje przed kliknięciem przycisku');
+    if (await plakietka.isVisible().catch(() => false)) bledy.push('plakietka widoczna na starcie');
+    await otworzPytanie(strona, 'zmiany');
+    await przycisk.waitFor({ state: 'visible', timeout: 15_000 });
+    await strona.waitForTimeout(300);
+    if (pobran) bledy.push(`atom-planowane.json pobrany po samym otwarciu „Co się zmieni?” (${pobran}×)`);
+    // Przycisk pod blokiem najbliższego terminu, przed „i jeszcze N terminów”.
+    const kolejnosc = await strona.evaluate(() => {
+      const p = document.getElementById('zmiany-najblizszy');
+      const b = p.querySelector('.atom-przelacznik');
+      const w = p.querySelector('.kal-najblizszy__wiersz');
+      return Boolean(b && w && b.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    if (!kolejnosc) bledy.push('przycisk nie stoi przed „i jeszcze N terminów”');
+    const opis = (await strona.locator('#atom-opis').textContent()).trim();
+    if (opis !== slownik['atom.opis']) bledy.push(`linijka pod przyciskiem: „${opis}”`);
+    let st = await stanPrzycisku();
+    if (st.ariaPressed || st.tekst !== slownik['atom.pokaz'](ATOM.features.length)) bledy.push(`przycisk przed włączeniem: ${JSON.stringify(st)}`);
+    if (st.tlo !== 'rgb(232, 121, 249)') bledy.push(`tło przycisku ${st.tlo} (ma być fuksja #E879F9)`);
+    if (kontrast(st.tlo, st.kolor) < 4.5) bledy.push(`kontrast tekstu przycisku ${kontrast(st.tlo, st.kolor).toFixed(2)}:1 (min. 4,5:1)`);
+    if (telefon && st.wys < 44) bledy.push(`przycisk na telefonie ma ${st.wys} px wysokości (min. 44)`);
+
+    await przycisk.click();
+    await czekajNa('atom', 'visible');
+    st = await stanPrzycisku();
+    if ((await warstwy()) !== wszystkie('visible')) bledy.push(`po włączeniu warstwy (poświata / punkty / podpisy): ${await warstwy()}`);
+    if (st.ariaPressed || st.tekst !== slownik['atom.ukryj']) bledy.push(`przycisk po włączeniu: ${JSON.stringify(st)}`);
+    if (pobran !== 1) bledy.push(`atom-planowane.json pobrany ${pobran}× po pierwszym kliknięciu (ma być 1×)`);
+    if (await plakietka.isVisible()) bledy.push('plakietka widoczna przy otwartym „Co się zmieni?”');
+
+    await przycisk.click();
+    await czekajNa('atom', 'none');
+    st = await stanPrzycisku();
+    if ((await warstwy()) !== wszystkie('none')) bledy.push(`drugie kliknięcie nie wyłącza warstw: ${await warstwy()}`);
+    if (st.ariaPressed || st.tekst !== slownik['atom.pokaz'](ATOM.features.length)) bledy.push(`przycisk po wyłączeniu: ${JSON.stringify(st)}`);
+    await przycisk.click();
+    await czekajNa('atom', 'visible');
+    if ((await warstwy()) !== wszystkie('visible')) bledy.push(`trzecie kliknięcie nie włącza warstw: ${await warstwy()}`);
+    if (pobran !== 1) bledy.push(`atom-planowane.json pobrany ${pobran}× po ponownym włączeniu (ma być 1×)`);
+
+    // Przejście do innego pytania (zastępuje dawny test wariantu B): punkty zostają, jest plakietka; powrót – bez plakietki.
+    if (telefon) await strona.locator('#panel-zamknij').click();
+    await otworzPytanie(strona, 'skad');
+    await strona.waitForTimeout(300);
+    if ((await widac('atom')) !== 'visible') bledy.push('po przejściu do „Skąd jest prąd?” punkty zniknęły');
+    if (!(await plakietka.isVisible())) bledy.push('po przejściu do „Skąd jest prąd?” brak plakietki');
+    if (telefon) await strona.locator('#panel-zamknij').click();
+    await otworzPytanie(strona, 'zmiany');
+    await strona.waitForTimeout(300);
+    if (await plakietka.isVisible()) bledy.push('po powrocie do „Co się zmieni?” plakietka nadal widoczna');
+    if ((await stanPrzycisku()).tekst !== slownik['atom.ukryj']) bledy.push('po powrocie do „Co się zmieni?” przycisk nie mówi „Ukryj…”');
+
+    // Zamknięcie panelu: punkty zostają, plakietka w rogu; ✕ wyłącza warstwę.
+    await strona.locator('#panel-zamknij').click();
+    await strona.waitForTimeout(300);
+    if ((await warstwy()) !== wszystkie('visible')) bledy.push(`po zamknięciu panelu warstwy: ${await warstwy()}`);
+    if (!(await plakietka.isVisible())) bledy.push('brak plakietki po zamknięciu panelu');
+    else {
+      const p = await plakietka.evaluate((e) => ({ tekst: e.textContent, wys: e.getBoundingClientRect().height }));
+      if (!p.tekst.startsWith(`${slownik['atom.plakietka']} ✕`)) bledy.push(`plakietka: „${p.tekst}”`);
+      if (telefon && p.wys < 44) bledy.push(`plakietka na telefonie ma ${p.wys} px wysokości (min. 44)`);
+      await plakietka.click();
+      await czekajNa('atom', 'none');
+      if ((await warstwy()) !== wszystkie('none')) bledy.push(`✕ na plakietce nie wyłącza warstw: ${await warstwy()}`);
+      if (await plakietka.isVisible()) bledy.push('plakietka nie znika po ✕');
+    }
+  } catch (blad) {
+    bledy.push(`przerwane: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
+}
+
 async function sprawdzMenu(przegladarka, sciezka, viewport) {
   const bledy = [];
   const odciete = new Set();
@@ -1647,6 +1777,12 @@ try {
     for (const b of bledy) console.log(`    ${b}`);
     if (bledy.length) czerwone++;
   }
+  for (const [sciezka, viewport] of ATOM_PRZEBIEGI) {
+    const { bledy } = await sprawdzAtom(przegladarka, sciezka, viewport);
+    console.log(`${bledy.length ? '✗' : '✓'} atom     ${sciezka} ${viewport.width}×${viewport.height}  (plik dopiero po kliknięciu, raz; przycisk fuksja i kontrast; włącza i wyłącza; inne pytanie i zamknięcie panelu – punkty zostają, plakietka ✕)`);
+    for (const b of bledy) console.log(`    ${b}`);
+    if (bledy.length) czerwone++;
+  }
   for (const sciezka of ['/', '/en/']) {
     for (const viewport of OPIS_WIDOKI) {
       const { bledy, zapas } = await sprawdzOpis(przegladarka, sciezka, viewport);
@@ -1662,7 +1798,7 @@ try {
 }
 
 const SPRAWDZEN =
-  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length) + 2 * MENU_WIDOKI.length + 2 * (KARTA_WIDOKI.length + 1) + 2;
+  STRONY.length * WIDOKI.length + 2 * OPIS_WIDOKI.length + 2 * (KALK_WIDOKI.length + 1) + 2 * KAL_WIDOKI.length + 2 * (BRAK_WIDOKI.length + 2 * STARE_WIDOKI.length) + 2 * MENU_WIDOKI.length + 2 * (KARTA_WIDOKI.length + 1) + 2 + ATOM_PRZEBIEGI.length;
 if (czerwone) {
   console.error(`\nPrzeglądarka: ${czerwone} z ${SPRAWDZEN} sprawdzeń z błędem.`);
   process.exit(1);

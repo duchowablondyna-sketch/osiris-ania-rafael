@@ -18,7 +18,12 @@ const wstawStopke = {
   },
 };
 
+// Etap A1: liczba planowanych elektrowni jądrowych w napisie przycisku („… (7)”) – z pliku danych przy budowaniu,
+// żeby strona nie musiała pobierać pliku przy starcie (pobiera go dopiero przycisk – src/atom.js).
+const LICZBA_ATOMU = JSON.parse(readFileSync(resolve(KATALOG, 'public/data/atom-planowane.json'), 'utf-8')).features.length;
+
 export default defineConfig({
+  define: { __ATOM_LICZBA__: JSON.stringify(LICZBA_ATOMU) },
   // Kolejność ma znaczenie: najpierw stopka, potem teksty PL/EN (stopka też może mieć znaczniki {{…}}).
   // Wersja angielska (/en/…) – scripts/jezyki.mjs.
   plugins: [wstawStopke, wtyczkaJezykow()],

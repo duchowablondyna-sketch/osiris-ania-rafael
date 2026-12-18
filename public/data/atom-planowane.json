@@ -1,0 +1,232 @@
+{
+  "type": "FeatureCollection",
+  "opis": "Planowane elektrownie jądrowe z decyzją zasadniczą (Etap A1, plan Ani 18.12.2026). Plan, nie pewność: tylko kroki formalne z datą i źródłem; bez dat uruchomienia i bez liczby bloków OSGE na lokalizację. Współrzędne przybliżone, skopiowane z public/data/zrodla-gem.geojson.",
+  "atrybucja_wspolrzednych": "Global Energy Monitor, Global Integrated Power Tracker, September 2026 release – CC BY 4.0",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          17.7881,
+          54.8036
+        ]
+      },
+      "properties": {
+        "id": "lubiatowo",
+        "nazwa_pl": "Lubiatowo-Kopalino (gm. Choczewo)",
+        "nazwa_en": "Lubiatowo-Kopalino (Choczewo commune)",
+        "inwestor": "Polskie Elektrownie Jądrowe",
+        "technologia": "AP1000 (Westinghouse)",
+        "moc": {
+          "bloki": 3,
+          "mwe": 3750,
+          "zrodlo_nazwa": "pej.pl",
+          "zrodlo_url": "https://pej.pl/dla-mediow/aktualnosc/polskie-elektrownie-jadrowe-zlozyly-wniosek-o-zezwolenie-na-budowe-elektrowni-jadrowej-na-pomorzu/",
+          "zrodlo_data": "2026-03-31"
+        },
+        "kroki": [
+          {
+            "data": "2023-07-11",
+            "rodzaj": "decyzja_zasadnicza",
+            "organ": "minister_klimatu_i_srodowiska",
+            "zrodlo_nazwa": "gov.pl/web/klimat",
+            "zrodlo_url": "https://www.gov.pl/web/klimat/pej-z-pozytywna-decyzja-zasadnicza-ws-budowy-pierwszej-elektrowni-jadrowej-w-polsce",
+            "zrodlo_data": "2023-07-12"
+          },
+          {
+            "data": "2026-03-31",
+            "rodzaj": "wniosek_o_zezwolenie_na_budowe",
+            "organ": "prezes_paa",
+            "zrodlo_nazwa": "pej.pl",
+            "zrodlo_url": "https://pej.pl/dla-mediow/aktualnosc/polskie-elektrownie-jadrowe-zlozyly-wniosek-o-zezwolenie-na-budowe-elektrowni-jadrowej-na-pomorzu/",
+            "zrodlo_data": "2026-03-31"
+          }
+        ],
+        "dokladnosc": "approximate",
+        "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
+        "poziom": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.05376,
+          52.67181
+        ]
+      },
+      "properties": {
+        "id": "wloclawek",
+        "nazwa_pl": "Włocławek",
+        "nazwa_en": "Włocławek",
+        "inwestor": "Orlen Synthos Green Energy (OSGE)",
+        "technologia": "BWRX-300 (GE-Hitachi)",
+        "kroki": [
+          {
+            "data": "2023-12-07",
+            "rodzaj": "decyzja_zasadnicza",
+            "organ": "minister_klimatu_i_srodowiska",
+            "zrodlo_nazwa": "osge.com",
+            "zrodlo_url": "https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/",
+            "zrodlo_data": "2023-12-07"
+          }
+        ],
+        "dokladnosc": "approximate",
+        "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
+        "poziom": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.33397,
+          50.02462
+        ]
+      },
+      "properties": {
+        "id": "stawy-monowskie",
+        "nazwa_pl": "Stawy Monowskie (k. Oświęcimia)",
+        "nazwa_en": "Stawy Monowskie (near Oświęcim)",
+        "inwestor": "Orlen Synthos Green Energy (OSGE)",
+        "technologia": "BWRX-300 (GE-Hitachi)",
+        "kroki": [
+          {
+            "data": "2023-12-07",
+            "rodzaj": "decyzja_zasadnicza",
+            "organ": "minister_klimatu_i_srodowiska",
+            "zrodlo_nazwa": "osge.com",
+            "zrodlo_url": "https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/",
+            "zrodlo_data": "2023-12-07"
+          }
+        ],
+        "dokladnosc": "approximate",
+        "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
+        "poziom": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.56103,
+          53.0674
+        ]
+      },
+      "properties": {
+        "id": "ostroleka",
+        "nazwa_pl": "Ostrołęka",
+        "nazwa_en": "Ostrołęka",
+        "inwestor": "Orlen Synthos Green Energy (OSGE)",
+        "technologia": "BWRX-300 (GE-Hitachi)",
+        "kroki": [
+          {
+            "data": "2023-12-07",
+            "rodzaj": "decyzja_zasadnicza",
+            "organ": "minister_klimatu_i_srodowiska",
+            "zrodlo_nazwa": "osge.com",
+            "zrodlo_url": "https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/",
+            "zrodlo_data": "2023-12-07"
+          }
+        ],
+        "dokladnosc": "approximate",
+        "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
+        "poziom": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.33693,
+          50.3869
+        ]
+      },
+      "properties": {
+        "id": "dabrowa-gornicza",
+        "nazwa_pl": "Dąbrowa Górnicza",
+        "nazwa_en": "Dąbrowa Górnicza",
+        "inwestor": "Orlen Synthos Green Energy (OSGE)",
+        "technologia": "BWRX-300 (GE-Hitachi)",
+        "kroki": [
+          {
+            "data": "2023-12-07",
+            "rodzaj": "decyzja_zasadnicza",
+            "organ": "minister_klimatu_i_srodowiska",
+            "zrodlo_nazwa": "osge.com",
+            "zrodlo_url": "https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/",
+            "zrodlo_data": "2023-12-07"
+          }
+        ],
+        "dokladnosc": "approximate",
+        "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
+        "poziom": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.03658,
+          50.06568
+        ]
+      },
+      "properties": {
+        "id": "nowa-huta",
+        "nazwa_pl": "Kraków (Nowa Huta)",
+        "nazwa_en": "Kraków (Nowa Huta)",
+        "inwestor": "Orlen Synthos Green Energy (OSGE)",
+        "technologia": "BWRX-300 (GE-Hitachi)",
+        "kroki": [
+          {
+            "data": "2023-12-07",
+            "rodzaj": "decyzja_zasadnicza",
+            "organ": "minister_klimatu_i_srodowiska",
+            "zrodlo_nazwa": "osge.com",
+            "zrodlo_url": "https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/",
+            "zrodlo_data": "2023-12-07"
+          }
+        ],
+        "dokladnosc": "approximate",
+        "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
+        "poziom": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.62544,
+          50.52435
+        ]
+      },
+      "properties": {
+        "id": "tarnobrzeg-stalowa-wola",
+        "nazwa_pl": "Tarnobrzeg–Stalowa Wola",
+        "nazwa_en": "Tarnobrzeg–Stalowa Wola",
+        "inwestor": "Orlen Synthos Green Energy (OSGE)",
+        "technologia": "BWRX-300 (GE-Hitachi)",
+        "kroki": [
+          {
+            "data": "2023-12-07",
+            "rodzaj": "decyzja_zasadnicza",
+            "organ": "minister_klimatu_i_srodowiska",
+            "zrodlo_nazwa": "osge.com",
+            "zrodlo_url": "https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/",
+            "zrodlo_data": "2023-12-07"
+          }
+        ],
+        "dokladnosc": "approximate",
+        "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
+        "poziom": 1
+      }
+    }
+  ]
+}

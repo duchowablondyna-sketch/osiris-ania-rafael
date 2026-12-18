@@ -119,7 +119,8 @@ function znaczekSzesciokat(przygaszony = false) {
 }
 
 // Podpis „lokalizacja przybliżona” jako obrazek (mapa nie ma serwera czcionek – nie dokładamy połączenia z zewnątrz).
-async function obrazekPodpisu(tekst) {
+// Także podpisy nazw planowanych elektrowni jądrowych (src/atom.js) – w ich kolorze.
+export async function obrazekPodpisu(tekst, kolor = KOLOR_MOCY) {
   const S = 2;
   const czcionka = `500 ${11 * S}px Inter, system-ui, sans-serif`;
   try {
@@ -142,7 +143,7 @@ async function obrazekPodpisu(tekst) {
   ctx.lineWidth = 4 * S;
   ctx.strokeStyle = 'rgba(5, 7, 13, 0.9)';
   ctx.strokeText(tekst, szer / 2, wys / 2);
-  ctx.fillStyle = KOLOR_MOCY;
+  ctx.fillStyle = kolor;
   ctx.fillText(tekst, szer / 2, wys / 2);
   return { obraz: ctx.getImageData(0, 0, szer, wys), pixelRatio: S };
 }
