@@ -1,12 +1,15 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-17T16:06:23.349Z",
+ "ostatni_przebieg": "2026-12-18T10:39:44.666Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-17T17:05:25",
    "ostatni_sukces": "2026-12-17T16:06:23.349Z",
-   "bledy_z_rzedu": 0,
-   "ostatni_blad": null,
+   "bledy_z_rzedu": 1,
+   "ostatni_blad": {
+    "czas": "2026-12-18T10:39:44.666Z",
+    "komunikat": "nie mogę odczytać: błąd połączenia (/sejm/term10/processes)"
+   },
    "widziane": {
     "223|2026-12-01T15:36:29": "2026-12-03",
     "316|2026-11-30T10:14:13": "2026-12-03",
@@ -372,8 +375,11 @@
   "eli": {
    "ostatnio_widziany": "2026-12-17T15:03:01",
    "ostatni_sukces": "2026-12-17T16:06:23.349Z",
-   "bledy_z_rzedu": 0,
-   "ostatni_blad": null,
+   "bledy_z_rzedu": 1,
+   "ostatni_blad": {
+    "czas": "2026-12-18T10:39:44.666Z",
+    "komunikat": "nie mogę odczytać: błąd połączenia (/eli/changes/acts)"
+   },
    "widziane": {
     "DU/2025/498|2026-11-26T10:13:30": "2026-12-03",
     "DU/2023/2468|2026-11-26T10:17:46": "2026-12-03",
@@ -1989,7 +1995,7 @@
   },
   "me-aktualnosci": {
    "ostatnio_widziany": "2026-12-17",
-   "ostatni_sukces": "2026-12-17T16:06:23.349Z",
+   "ostatni_sukces": "2026-12-18T10:39:44.666Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
