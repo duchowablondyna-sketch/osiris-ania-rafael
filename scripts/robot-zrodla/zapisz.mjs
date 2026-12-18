@@ -15,18 +15,21 @@ import { isDeepStrictEqual } from 'node:util';
 import { BLEDY_DO_ISSUE } from './robot.mjs';
 
 export const NAGLOWEK = {
-  naglowek: 'Dziennik robota źródeł SOURCE (wewnętrznie: OSIRIS) – sprawy energetyczne z Sejmu, ELI i Ministerstwa Energii',
+  naglowek: 'Dziennik robota źródeł SOURCE (wewnętrznie: OSIRIS) – sprawy energetyczne z Sejmu, ELI, Ministerstwa Energii, PEJ, OSGE i PAA',
   zrodla: [
     { id: 'sejm-api', nazwa: 'API Sejmu RP – procesy legislacyjne', licencja: 'nie podana' },
     { id: 'eli', nazwa: 'ELI – Dziennik Ustaw i Monitor Polski (API Sejmu)', licencja: 'nie podana' },
     { id: 'me-aktualnosci', nazwa: 'Ministerstwo Energii – aktualności (gov.pl)', licencja: 'teksty gov.pl: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)' },
+    { id: 'pej-aktualnosci', nazwa: 'Polskie Elektrownie Jądrowe – aktualności (pej.pl)', licencja: 'nie podana' },
+    { id: 'osge-aktualnosci', nazwa: 'Orlen Synthos Green Energy – aktualności (osge.com, RSS)', licencja: 'nie podana' },
+    { id: 'paa-aktualnosci', nazwa: 'Państwowa Agencja Atomistyki – aktualności (gov.pl)', licencja: 'teksty gov.pl: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)' },
   ],
   pola: {
     data: 'data zmiany w źródle (RRRR-MM-DD)',
     zrodlo: 'id karty w zrodla/katalog.json',
     tytul: 'tytuł ze źródła, bez zmian',
     link: 'adres wpisu (Sejm i ELI – adres w API)',
-    status: 'nowy – pierwszy raz widziany i ogłoszony/rozpoczęty w ostatnich 14 dniach (ME: każdy nowy adres); zmiana – zmiana czegoś starszego',
+    status: 'nowy – pierwszy raz widziany i ogłoszony/rozpoczęty w ostatnich 14 dniach (ME, PEJ, OSGE, PAA: każdy nowy adres); zmiana – zmiana czegoś starszego',
     filtr: 'dlaczego wpis jest w dzienniku (hasło ELI, wydawca, rdzeń w tytule, „pominięte: …”)',
   },
   karty: 'zrodla/katalog.json i ZRODLA.md na gałęzi main',
@@ -47,6 +50,11 @@ i nie jest stroną – nic stąd nie trafia na energysourcemap.com. Nie scalać 
 - API Sejmu RP (procesy legislacyjne) – licencja nie podana.
 - ELI – Dziennik Ustaw i Monitor Polski (API Sejmu) – licencja nie podana.
 - Ministerstwo Energii, aktualności (gov.pl) – teksty CC BY-SA 4.0.
+- Polskie Elektrownie Jądrowe, aktualności (pej.pl) – licencja nie podana.
+- Orlen Synthos Green Energy, aktualności (osge.com, RSS) – licencja nie podana.
+- Państwowa Agencja Atomistyki, aktualności (gov.pl) – teksty CC BY-SA 4.0.
+
+Z PEJ i OSGE (licencja nie podana) zapisujemy tylko datę, tytuł i link – jak z API Sejmu.
 
 Karty źródeł: \`zrodla/katalog.json\`, opis: \`ZRODLA.md\`, bezpieczeństwo: \`BEZPIECZENSTWO.md\` (main).
 `;

@@ -1,4 +1,5 @@
-// Robot źródeł – odczyt trzech źródeł (karty: zrodla/katalog.json → sejm-api, eli, me-aktualnosci).
+// Robot źródeł – odczyt sześciu źródeł (karty: zrodla/katalog.json → sejm-api, eli, me-aktualnosci,
+// pej-aktualnosci, osge-aktualnosci, paa-aktualnosci; trzy ostatnie od 18.12.2026).
 // Każda funkcja najpierw pobiera WSZYSTKIE strony i sprawdza ich budowę, dopiero potem oddaje wpisy.
 // Gdy coś się nie zgadza – rzuca BladZrodla („nie mogę odczytać: …”) i nic nie oddaje (robot nie zgaduje).
 // Wpis: { klucz (jedna zmiana – do pomijania powtórek), id (rzecz – do „nowy”/„zmiana”), data (RRRR-MM-DD),
@@ -7,14 +8,19 @@ import { BladZrodla } from './pobierz.mjs';
 
 export const KADENCJA_SEJMU = 10; // według dokumentacji API (2.12.2026); zmienić po wyborach
 const API = 'https://api.sejm.gov.pl';
-const ME = 'https://www.gov.pl';
-const ME_LISTA = `${ME}/web/energia/aktualnosci`;
+const GOV = 'https://www.gov.pl';
+const ME_LISTA = `${GOV}/web/energia/aktualnosci`;
+const PAA_LISTA = `${GOV}/web/paa/aktualnosci2`;
+const PEJ_API = 'https://pej.pl/wp-json/wp/v2/posts';
+const OSGE_RSS = 'https://osge.com/feed/';
 export const DNI_SWIEZOSCI = 14;
 const LIMIT_SEJM = 50; // domyślny limit z dokumentacji /processes
 const STRON_SEJM = 20;
 const LIMIT_ELI = 500; // maksimum z dokumentacji /changes/acts
 const STRON_ELI = 10;
-const STRON_ME = 3;
+const STRON_GOV = 3; // ME i PAA
+const STRON_PEJ = 3;
+const NA_STRONE_PEJ = 20;
 
 const DATA_CZAS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -118,8 +124,9 @@ export async function czytajEli({ pobierz, stan, teraz }) {
   };
 }
 
-// ── Ministerstwo Energii: strona HTML (RSS brak). Spis: div.art-prev > ul > li z span.date (DD.MM.RRRR),
-//    div.title > a[href]. Nowy wpis = adres, którego jeszcze nie było.
+// ── Listy wpisów (ME, PAA, PEJ, OSGE): nowy wpis = adres, którego jeszcze nie było (status „nowy”).
+//    Zmiany starszych wpisów nie są śledzone. Pierwszy przebieg: starsze niż 7 dni tylko zapamiętujemy.
+//    Kolejne strony (gdzie są) tylko wtedy, gdy cała strona jest nowa – najwyżej `stron`.
 const ENCJE = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 export const odkoduj = (s) => s
   .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (cale, e) => {
@@ -132,42 +139,20 @@ export const odkoduj = (s) => s
   .replace(/\s+/g, ' ')
   .trim();
 
-export function czytajListeMe(html) {
-  const start = html.indexOf('<div class="art-prev');
-  if (start === -1) throw new BladZrodla('na stronie nie ma spisu wpisów (div.art-prev) – zmienił się wygląd strony?');
-  const koniec = html.indexOf('</ul>', start);
-  if (koniec === -1) throw new BladZrodla('spis wpisów bez zakończenia listy – zmienił się wygląd strony?');
-  const elementy = html.slice(start, koniec).split(/<li[\s>]/).slice(1);
-  if (elementy.length === 0) throw new BladZrodla('spis wpisów jest pusty – zmienił się wygląd strony?');
-  return elementy.map((li, i) => {
-    const data = li.match(/<span class="date">\s*(\d{2})\.(\d{2})\.(\d{4})\s*<\/span>/);
-    const tytul = li.match(/<div class="title">\s*<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
-    if (!data || !tytul) throw new BladZrodla(`wpis ${i + 1}: brak daty DD.MM.RRRR albo tytułu z linkiem – zmienił się wygląd strony?`);
-    const href = odkoduj(tytul[1]);
-    const nazwa = odkoduj(tytul[2].replace(/<[^>]*>/g, ''));
-    if (!nazwa) throw new BladZrodla(`wpis ${i + 1}: pusty tytuł`);
-    let link;
-    try {
-      link = new URL(href, ME).href;
-    } catch {
-      throw new BladZrodla(`wpis ${i + 1}: niepoprawny link`);
-    }
-    return { data: `${data[3]}-${data[2]}-${data[1]}`, tytul: nazwa, link };
-  });
-}
+// Tytuł z HTML/XML do zwykłego tekstu: bez znaczników, encje odkodowane.
+const czystyTytul = (s) => odkoduj(s.replace(/<[^>]*>/g, ''));
 
-export async function czytajMe({ pobierz, stan, teraz }) {
+async function czytajListe({ id, stan, teraz, stron, strona }) {
   const widziane = stan.widziane ?? {};
   const pierwszy = !stan.ostatnio_widziany;
   const granica = dzien(dniWstecz(teraz, 7));
   const wszystkie = [];
-  for (let strona = 1; strona <= STRON_ME; strona++) {
-    const adres = strona === 1 ? ME_LISTA : `${ME_LISTA}?page=${strona}&size=10`;
-    const lista = czytajListeMe(await pobierz(adres, 'html'));
+  for (let n = 1; n <= stron; n++) {
+    const lista = await strona(n);
     wszystkie.push(...lista);
     const wszystkieNowe = lista.every((w) => !(w.link in widziane));
     const najstarszy = lista.reduce((m, w) => (w.data < m ? w.data : m), lista[0].data);
-    if (!wszystkieNowe || (pierwszy && najstarszy < granica)) break;
+    if (lista.koniec || !wszystkieNowe || (pierwszy && najstarszy < granica)) break;
   }
   return {
     od: pierwszy ? granica : stan.ostatnio_widziany,
@@ -181,13 +166,109 @@ export async function czytajMe({ pobierz, stan, teraz }) {
       tylkoZapamietaj: pierwszy && w.data < granica,
       tytul: w.tytul,
       link: w.link,
-      ocena: { zrodlo: 'me-aktualnosci', tytul: w.tytul },
+      ocena: { zrodlo: id, tytul: w.tytul },
     })),
   };
+}
+
+// ── gov.pl (Ministerstwo Energii, Państwowa Agencja Atomistyki): strona HTML (RSS brak).
+//    Spis: div.art-prev > ul > li z span.date (DD.MM.RRRR), div.title > a[href]. 10 wpisów na stronę.
+export function czytajListeGov(html) {
+  const start = html.indexOf('<div class="art-prev');
+  if (start === -1) throw new BladZrodla('na stronie nie ma spisu wpisów (div.art-prev) – zmienił się wygląd strony?');
+  const koniec = html.indexOf('</ul>', start);
+  if (koniec === -1) throw new BladZrodla('spis wpisów bez zakończenia listy – zmienił się wygląd strony?');
+  const elementy = html.slice(start, koniec).split(/<li[\s>]/).slice(1);
+  if (elementy.length === 0) throw new BladZrodla('spis wpisów jest pusty – zmienił się wygląd strony?');
+  return elementy.map((li, i) => {
+    const data = li.match(/<span class="date">\s*(\d{2})\.(\d{2})\.(\d{4})\s*<\/span>/);
+    const tytul = li.match(/<div class="title">\s*<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+    if (!data || !tytul) throw new BladZrodla(`wpis ${i + 1}: brak daty DD.MM.RRRR albo tytułu z linkiem – zmienił się wygląd strony?`);
+    const href = odkoduj(tytul[1]);
+    const nazwa = czystyTytul(tytul[2]);
+    if (!nazwa) throw new BladZrodla(`wpis ${i + 1}: pusty tytuł`);
+    let link;
+    try {
+      link = new URL(href, GOV).href;
+    } catch {
+      throw new BladZrodla(`wpis ${i + 1}: niepoprawny link`);
+    }
+    return { data: `${data[3]}-${data[2]}-${data[1]}`, tytul: nazwa, link };
+  });
+}
+
+const czytajGov = (id, adres) => async ({ pobierz, stan, teraz }) => czytajListe({
+  id, stan, teraz, stron: STRON_GOV,
+  strona: async (n) => czytajListeGov(await pobierz(n === 1 ? adres : `${adres}?page=${n}&size=10`, 'html')),
+});
+export const czytajMe = czytajGov('me-aktualnosci', ME_LISTA);
+export const czytajPaa = czytajGov('paa-aktualnosci', PAA_LISTA);
+
+// ── PEJ: API WordPressa (RSS brak – /feed/ przekierowuje na stronę główną, 18.12.2026). Tylko wpisy po polsku
+//    (lang=pl – bez niego API miesza wpisy angielskie) i tylko 4 pola (_fields – bez treści wpisów).
+//    Każdy link musi prowadzić do polskich aktualności – inaczej „nie mogę odczytać” (np. gdy lang=pl przestanie działać).
+export const PEJ_LINK = 'https://pej.pl/dla-mediow/aktualnosc/';
+export function czytajPostyPej(lista) {
+  if (!Array.isArray(lista)) throw new BladZrodla('odpowiedź API PEJ nie jest listą');
+  if (lista.length === 0) throw new BladZrodla('API PEJ oddało pustą listę wpisów');
+  return lista.map((p, i) => {
+    const tytul = typeof p?.title?.rendered === 'string' ? czystyTytul(p.title.rendered) : '';
+    if (!DATA_CZAS.test(p?.date ?? '') || !tytul || typeof p?.link !== 'string') {
+      throw new BladZrodla(`wpis ${i + 1}: brak daty, tytułu albo linku`);
+    }
+    if (!p.link.startsWith(PEJ_LINK)) throw new BladZrodla(`wpis ${i + 1}: link spoza polskich aktualności PEJ (${PEJ_LINK})`);
+    return { data: p.date.slice(0, 10), tytul, link: p.link };
+  });
+}
+
+export async function czytajPej({ pobierz, stan, teraz }) {
+  return czytajListe({
+    id: 'pej-aktualnosci', stan, teraz, stron: STRON_PEJ,
+    strona: async (n) => {
+      const lista = czytajPostyPej(await pobierz(`${PEJ_API}?lang=pl&per_page=${NA_STRONE_PEJ}&page=${n}&orderby=date&order=desc&_fields=date,link,title`, 'json'));
+      // Mniej niż pełna strona = ostatnia (bez pytania o stronę, której nie ma).
+      if (lista.length < NA_STRONE_PEJ) lista.koniec = true;
+      return lista;
+    },
+  });
+}
+
+// ── OSGE: RSS https://osge.com/feed/ (10 najnowszych wpisów). Z każdego <item> tylko title, link i pubDate –
+//    opis i treść wpisu (description, content:encoded) są usuwane przed odczytem. Data – dzień w Warszawie.
+export const OSGE_LINK = 'https://osge.com/';
+const tekstXml = (s) => czystyTytul(s.replace(/^\s*<!\[CDATA\[([\s\S]*)\]\]>\s*$/, '$1'));
+export function czytajRssOsge(xml) {
+  if (!/<rss[\s>]/.test(xml) || !xml.includes('<channel>')) throw new BladZrodla('to nie jest kanał RSS (brak <rss> i <channel>)');
+  const elementy = xml.split('<item>').slice(1);
+  if (elementy.length === 0) throw new BladZrodla('kanał RSS bez wpisów');
+  return elementy.map((it, i) => {
+    const bezTresci = it.split('</item>')[0]
+      .replace(/<description>[\s\S]*?<\/description>/g, '')
+      .replace(/<content:encoded>[\s\S]*?<\/content:encoded>/g, '');
+    const pole = (nazwa) => bezTresci.match(new RegExp(`<${nazwa}>([\\s\\S]*?)</${nazwa}>`))?.[1];
+    const tytul = tekstXml(pole('title') ?? '');
+    const link = tekstXml(pole('link') ?? '');
+    const kiedy = new Date(tekstXml(pole('pubDate') ?? ''));
+    if (!tytul || !link || Number.isNaN(kiedy.getTime())) throw new BladZrodla(`wpis ${i + 1}: brak tytułu, linku albo daty (pubDate)`);
+    if (!link.startsWith(OSGE_LINK) || link.startsWith(`${OSGE_LINK}en/`)) {
+      throw new BladZrodla(`wpis ${i + 1}: link spoza polskiej części osge.com`);
+    }
+    return { data: dzien(kiedy), tytul, link };
+  });
+}
+
+export async function czytajOsge({ pobierz, stan, teraz }) {
+  return czytajListe({
+    id: 'osge-aktualnosci', stan, teraz, stron: 1,
+    strona: async () => czytajRssOsge(await pobierz(OSGE_RSS, 'xml')),
+  });
 }
 
 export const ZRODLA = [
   { id: 'sejm-api', nazwa: 'API Sejmu – procesy legislacyjne', czytaj: czytajSejm },
   { id: 'eli', nazwa: 'ELI – Dziennik Ustaw i Monitor Polski', czytaj: czytajEli },
   { id: 'me-aktualnosci', nazwa: 'Ministerstwo Energii – aktualności', czytaj: czytajMe },
+  { id: 'pej-aktualnosci', nazwa: 'Polskie Elektrownie Jądrowe – aktualności', czytaj: czytajPej },
+  { id: 'osge-aktualnosci', nazwa: 'Orlen Synthos Green Energy – aktualności (RSS)', czytaj: czytajOsge },
+  { id: 'paa-aktualnosci', nazwa: 'Państwowa Agencja Atomistyki – aktualności', czytaj: czytajPaa },
 ];

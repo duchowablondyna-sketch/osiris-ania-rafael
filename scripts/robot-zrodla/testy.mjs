@@ -1,7 +1,10 @@
 // Robot źródeł – testy (bez sieci). Uruchom: node --test scripts/robot-zrodla/testy.mjs (także w npm run sprawdz
 // i w workflow przed każdym przebiegiem robota).
 // Próbki w proby/: eli-zmiany.json – prawdziwe akty z /eli/changes/acts (odczyt 2.12.2026, wybrane pola),
-// me-lista.html – fragment strony aktualności ME (odczyt 2.12.2026, 4 wpisy, bez obrazków).
+// me-lista.html – fragment strony aktualności ME (odczyt 2.12.2026, 4 wpisy, bez obrazków);
+// od 18.12.2026 (PEJ, OSGE, PAA – odczyt 18.12.2026): pej-posty.json – 6 wpisów z API PEJ (lang=pl; date, modified, link,
+// title), osge-feed.xml – nagłówek kanału RSS OSGE i 4 wpisy (treść wpisów usunięta), paa-lista.html – fragment listy
+// aktualności PAA (8 wpisów, bez obrazków i wstępów).
 // Tytuły „musi przejść / nie może przejść” – prawdziwe tytuły z tych odczytów; wyjątki są opisane przy nich.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,9 +12,9 @@ import { readFileSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ocen, HASLA_ELI, POMIJAJ } from './filtr.mjs';
+import { ocen, HASLA_ELI, POMIJAJ, CALE_ZRODLA } from './filtr.mjs';
 import { utworzPobieranie, BladZrodla, USER_AGENT, HOSTY } from './pobierz.mjs';
-import { czytajListeMe, czasWarszawa, odKiedy, odkoduj } from './zrodla.mjs';
+import { czytajListeGov, czytajPostyPej, czytajRssOsge, czasWarszawa, odKiedy, odkoduj } from './zrodla.mjs';
 import { przebieg, nowyStan, podsumowanie, bezpiecznie } from './robot.mjs';
 import { zapiszDziennik, doZgloszenia, NAGLOWEK, tytulIssue, trzebaZapisac, stanBezGodzin } from './zapisz.mjs';
 
@@ -20,6 +23,10 @@ const REPO = join(TU, '..', '..');
 const proba = (plik) => readFileSync(join(TU, 'proby', plik), 'utf-8');
 const ELI = JSON.parse(proba('eli-zmiany.json'));
 const ME_HTML = proba('me-lista.html');
+const PEJ_POSTY = JSON.parse(proba('pej-posty.json'));
+const OSGE_XML = proba('osge-feed.xml');
+const PAA_HTML = proba('paa-lista.html');
+const TERAZ_J = new Date('2026-12-18T04:23:00Z'); // dzień odczytu próbek PEJ, OSGE, PAA
 const TERAZ = new Date('2026-12-02T04:23:00Z');
 const akt = (id) => ELI.items.find((a) => a.ELI === id);
 const ocenAkt = (a) => ocen({ zrodlo: 'eli', tytul: a.title, hasla: [...(a.keywords ?? []), ...(a.keywordsNames ?? [])], wydawcy: a.releasedBy ?? [] });
@@ -86,7 +93,7 @@ test('filtr: 27 haseł ELI, a wzorce „pomijaj” = odczyt.pomijaj w zrodla/kat
 // ── Ministerstwo Energii: odczyt strony ──────────────────────────────────────────────────────────────
 
 test('ME: odczyt spisu z próbki – data, tytuł, pełny link', () => {
-  const lista = czytajListeMe(ME_HTML);
+  const lista = czytajListeGov(ME_HTML);
   assert.equal(lista.length, 4);
   assert.deepEqual(lista[0], {
     data: '2026-12-02',
@@ -97,11 +104,11 @@ test('ME: odczyt spisu z próbki – data, tytuł, pełny link', () => {
 });
 
 test('ME: zmieniony wygląd albo pusta strona → „nie mogę odczytać”, bez zgadywania', () => {
-  assert.throws(() => czytajListeMe(ME_HTML.replaceAll('class="date"', 'class="data-wpisu"')), BladZrodla);
-  assert.throws(() => czytajListeMe(ME_HTML.replaceAll('class="title"', 'class="naglowek"')), BladZrodla);
-  assert.throws(() => czytajListeMe(ME_HTML.replace('02.12.2026', '2 grudnia 2026')), BladZrodla);
-  assert.throws(() => czytajListeMe(ME_HTML.replace('art-prev', 'lista-wpisow')), /wygląd strony/);
-  assert.throws(() => czytajListeMe('<div class="art-prev"><ul></ul></div>'), /pusty/);
+  assert.throws(() => czytajListeGov(ME_HTML.replaceAll('class="date"', 'class="data-wpisu"')), BladZrodla);
+  assert.throws(() => czytajListeGov(ME_HTML.replaceAll('class="title"', 'class="naglowek"')), BladZrodla);
+  assert.throws(() => czytajListeGov(ME_HTML.replace('02.12.2026', '2 grudnia 2026')), BladZrodla);
+  assert.throws(() => czytajListeGov(ME_HTML.replace('art-prev', 'lista-wpisow')), /wygląd strony/);
+  assert.throws(() => czytajListeGov('<div class="art-prev"><ul></ul></div>'), /pusty/);
 });
 
 test('ME: encje HTML w tytule odkodowane do zwykłego tekstu', () => {
@@ -113,8 +120,14 @@ test('ME: encje HTML w tytule odkodowane do zwykłego tekstu', () => {
 const odpowiedz = (cialo, { status = 200, naglowki = {} } = {}) =>
   new Response(typeof cialo === 'string' ? cialo : JSON.stringify(cialo), { status, headers: naglowki });
 
-test('pobieranie: tylko api.sejm.gov.pl i www.gov.pl, https, także po przekierowaniu (bez łączenia z obcym)', async () => {
-  assert.deepEqual([...HOSTY].sort(), ['api.sejm.gov.pl', 'www.gov.pl']);
+test('pobieranie: tylko api.sejm.gov.pl, www.gov.pl, pej.pl i osge.com, https, także po przekierowaniu (bez łączenia z obcym)', async () => {
+  assert.deepEqual([...HOSTY].sort(), ['api.sejm.gov.pl', 'osge.com', 'pej.pl', 'www.gov.pl']);
+  // dokładnie te nazwy – bez „www.”, innych poddomen i podobnych nazw
+  const nic = utworzPobieranie({ przerwaMs: 0, fetch: async () => assert.fail('połączenie z hostem spoza listy') });
+  for (const zly of ['https://www.pej.pl/', 'https://www.osge.com/feed/', 'https://pej.pl.zly.example/', 'https://zlypej.pl/', 'https://api.pej.pl/']) {
+    await assert.rejects(nic(zly, 'json'), /host spoza listy/, zly);
+  }
+  await assert.rejects(nic('http://osge.com/feed/', 'xml'), /nie https/);
   const odwiedzone = [];
   const fetch = async (url) => {
     odwiedzone.push(url.hostname);
@@ -148,6 +161,107 @@ test('pobieranie: odpowiedź ponad limit (HTML 2 MB) → błąd', async () => {
   await assert.rejects(pobierz('https://www.gov.pl/web/energia/aktualnosci', 'html'), /większa niż 2 MB/);
 });
 
+test('pobieranie: RSS (xml) – nagłówek Accept dla RSS, tekst bez parsowania, limit 1 MB', async () => {
+  let opcje;
+  const pobierz = utworzPobieranie({ przerwaMs: 0, fetch: async (url, o) => { opcje = o; return odpowiedz(OSGE_XML); } });
+  assert.equal(await pobierz('https://osge.com/feed/', 'xml'), OSGE_XML);
+  assert.equal(opcje.headers.Accept, 'application/rss+xml, application/xml');
+  const duzy = utworzPobieranie({ przerwaMs: 0, fetch: async () => odpowiedz('x'.repeat(1024 * 1024 + 1)) });
+  await assert.rejects(duzy('https://osge.com/feed/', 'xml'), /większa niż 1 MB/);
+});
+
+// ── PEJ (API WordPressa), OSGE (RSS), PAA (lista gov.pl): odczyt z próbek ──────────────────────────────
+
+test('PEJ: odczyt z próbki API – data, tytuł, link do polskich aktualności', () => {
+  const lista = czytajPostyPej(PEJ_POSTY);
+  assert.equal(lista.length, 6);
+  assert.deepEqual(lista[2], {
+    data: '2026-12-03',
+    tytul: 'Droga Jackowo–Kurowo zamknięta do 8 grudnia',
+    link: 'https://pej.pl/dla-mediow/aktualnosc/droga-jackowo-kurowo-zamknieta-do-8-grudnia/',
+  });
+  for (const w of lista) assert.deepEqual(Object.keys(w), ['data', 'tytul', 'link']);
+});
+
+test('PEJ: encje i znaczniki w tytule → zwykły tekst', () => {
+  const posty = structuredClone(PEJ_POSTY);
+  posty[0].title.rendered = 'PEJ &#8211; <em>umowa</em> &amp; list';
+  assert.equal(czytajPostyPej(posty)[0].tytul, 'PEJ – umowa & list');
+});
+
+test('PEJ: wpis angielski, brak pola, nie lista, pusta lista → „nie mogę odczytać”, bez zgadywania', () => {
+  const zmien = (f) => { const p = structuredClone(PEJ_POSTY); f(p); return p; };
+  assert.throws(() => czytajPostyPej(zmien((p) => { p[1].link = 'https://pej.pl/en/press-center/news/x/'; })), /spoza polskich aktualności/);
+  assert.throws(() => czytajPostyPej(zmien((p) => { delete p[0].date; })), /wpis 1: brak daty/);
+  assert.throws(() => czytajPostyPej(zmien((p) => { p[3].title.rendered = '  '; })), /wpis 4/);
+  assert.throws(() => czytajPostyPej({ code: 'rest_no_route' }), /nie jest listą/);
+  assert.throws(() => czytajPostyPej([]), /pustą listę/);
+});
+
+test('OSGE: odczyt RSS z próbki – tylko tytuł, link i dzień (czas Warszawy)', () => {
+  const lista = czytajRssOsge(OSGE_XML);
+  assert.equal(lista.length, 4);
+  assert.deepEqual(lista[0], {
+    data: '2026-11-27',
+    tytul: 'OSGE i Miasto Łódź z porozumieniem w sprawie małych reaktorów modułowych',
+    link: 'https://osge.com/osge-i-miasto-lodz-z-porozumieniem-w-sprawie-malych-reaktorow-modulowych/',
+  });
+  assert.equal(lista[2].tytul, 'Odkryj świat SMR podczas Nocy Wieżowców 2026 w Warszawie'); // spacja na końcu usunięta
+  // 23:30 UTC 30 listopada = 1 grudnia w Warszawie
+  const pozno = OSGE_XML.replace('Fri, 27 Nov 2026 11:00:00 +0000', 'Mon, 30 Nov 2026 23:30:00 +0000');
+  assert.equal(czytajRssOsge(pozno)[0].data, '2026-12-01');
+});
+
+test('OSGE: treść wpisu (description, content:encoded) nie jest czytana – nawet gdy udaje tytuł i link', () => {
+  const pulapka = '<![CDATA[<title>PUŁAPKA</title><link>https://zly.example/</link><pubDate>Mon, 01 Jan 2024 00:00:00 +0000</pubDate>]]>';
+  const xml = OSGE_XML.replace('<content:encoded><![CDATA[(treść usunięta w próbce)]]>', `<content:encoded>${pulapka}`)
+    .replace('<description><![CDATA[(treść usunięta w próbce)]]>', `<description>${pulapka}`);
+  assert.deepEqual(czytajRssOsge(xml), czytajRssOsge(OSGE_XML));
+  // bez prawdziwego tytułu – błąd, a nie tytuł z treści
+  const bezTytulu = xml.replace('<title>OSGE i Miasto Łódź z porozumieniem w sprawie małych reaktorów modułowych</title>', '');
+  assert.throws(() => czytajRssOsge(bezTytulu), /wpis 1: brak tytułu/);
+});
+
+test('OSGE: link /en/ albo obcy, brak pubDate, nie RSS, bez wpisów → „nie mogę odczytać”', () => {
+  assert.throws(() => czytajRssOsge(OSGE_XML.replace('<link>https://osge.com/odkryj', '<link>https://osge.com/en/odkryj')), /wpis 3: link spoza polskiej części/);
+  assert.throws(() => czytajRssOsge(OSGE_XML.replace('<link>https://osge.com/odkryj', '<link>https://zly.example/odkryj')), /link spoza/);
+  assert.throws(() => czytajRssOsge(OSGE_XML.replace('<pubDate>Thu, 22 Oct 2026 07:46:32 +0000</pubDate>', '')), /wpis 2: .*pubDate/);
+  assert.throws(() => czytajRssOsge('<html><body>Strona</body></html>'), /to nie jest kanał RSS/);
+  assert.throws(() => czytajRssOsge(OSGE_XML.split('<item>')[0] + '</channel></rss>'), /bez wpisów/);
+});
+
+test('PAA: odczyt listy gov.pl z próbki – ten sam odczyt co ME', () => {
+  const lista = czytajListeGov(PAA_HTML);
+  assert.equal(lista.length, 8);
+  assert.deepEqual(lista[0], {
+    data: '2026-12-17',
+    tytul: 'Rozwój monitoringu radiacyjnego – kolejne stacje w sieci',
+    link: 'https://www.gov.pl/web/paa/rozwoj-monitoringu-radiacyjnego--kolejne-stacje-w-sieci',
+  });
+  assert.throws(() => czytajListeGov(PAA_HTML.replaceAll('class="date"', 'class="data-wpisu"')), BladZrodla);
+});
+
+test('filtr PEJ, OSGE, PAA: całe źródła; „pomijaj” wariant B (decyzja Ani 18.12.2026) – prawdziwe tytuły z 18.12.2026', () => {
+  assert.deepEqual(Object.keys(CALE_ZRODLA).sort(), ['me-aktualnosci', 'osge-aktualnosci', 'paa-aktualnosci', 'pej-aktualnosci']);
+  const o = (zrodlo, tytul) => ocen({ zrodlo, tytul });
+  for (const t of ['Droga Jackowo–Kurowo zamknięta do 8 grudnia', 'Tymczasowe zamknięcie drogi Jackowo-Kurowo w związku z modernizacją',
+    'Czasowe zamknięcie Drogi Pożarowej nr 7']) {
+    assert.deepEqual(o('pej-aktualnosci', t), { wynik: 'pominiete', filtr: 'pominięte: utrudnienia drogowe' }, t);
+  }
+  for (const t of ['9 grudnia możliwe utrudnienia w dostępie do mapy sytuacji radiacyjnej', '7 grudnia możliwe utrudnienia w dostępie do mapy sytuacji radiacyjnej']) {
+    assert.deepEqual(o('paa-aktualnosci', t), { wynik: 'pominiete', filtr: 'pominięte: przerwa w mapie sytuacji radiacyjnej' }, t);
+  }
+  // zostają – wariant B bez dodatkowych wzorców (także sprawy lokalne PEJ)
+  for (const t of ['Tymczasowe zamknięcie odcinka drogi Jackowo – droga pożarowa nr 7', 'Nowy, bezpieczniejszy przystanek autobusowy w Jackowie',
+    'PEJ podpisały z gminą Choczewo umowę na nową drogę ze Słajszewa na plażę', 'Decyzja środowiskowa dla MOLF wydana — kolejny etap przygotowań do budowy infrastruktury hydrotechnicznej']) {
+    assert.deepEqual(o('pej-aktualnosci', t), { wynik: 'tak', filtr: 'źródło: Polskie Elektrownie Jądrowe' }, t);
+  }
+  assert.deepEqual(o('osge-aktualnosci', 'OSGE i Miasto Łódź z porozumieniem w sprawie małych reaktorów modułowych'), { wynik: 'tak', filtr: 'źródło: Orlen Synthos Green Energy' });
+  assert.deepEqual(o('paa-aktualnosci', 'Prezes PAA zastępcą szefa międzynarodowej misji MAEA w Jordanii'), { wynik: 'tak', filtr: 'źródło: Państwowa Agencja Atomistyki' });
+  // zamknięcie drogi w innym źródle – bez pomijania (wzorce są osobne dla każdego źródła)
+  assert.equal(o('osge-aktualnosci', 'Czasowe zamknięcie drogi').wynik, 'tak');
+});
+
 // ── Przebieg: Sejm, ELI, ME razem (udawane odpowiedzi) ─────────────────────────────────────────────────
 
 // Sejm: przykłady testowe (nie z API) – numery T1, T2; strona 2 pusta = koniec.
@@ -156,10 +270,14 @@ const SEJM_STRONA_1 = [
   { number: 'T2', title: 'PRZYKŁAD TESTOWY: Poselski projekt ustawy o asystencji osobistej', changeDate: '2026-11-30T10:14:13', processStartDate: '2024-02-23' },
 ];
 
-function udawanySerwer({ sejm = [SEJM_STRONA_1, []], eli = ELI, me = ME_HTML, zepsute = [] } = {}) {
+function udawanySerwer({ sejm = [SEJM_STRONA_1, []], eli = ELI, me = ME_HTML, pej = [PEJ_POSTY], osge = OSGE_XML, paa = PAA_HTML, zepsute = [] } = {}) {
   const zapytania = [];
   const fetch = async (url) => {
     zapytania.push(url.pathname + url.search);
+    if (zepsute.some((p) => url.pathname.startsWith(p))) return odpowiedz('awaria', { status: 500 });
+    if (url.hostname === 'pej.pl' && url.pathname === '/wp-json/wp/v2/posts') return odpowiedz(pej[Number(url.searchParams.get('page')) - 1] ?? []);
+    if (url.hostname === 'osge.com' && url.pathname === '/feed/') return odpowiedz(osge);
+    if (url.pathname === '/web/paa/aktualnosci2') return odpowiedz(paa);
     if (zepsute.some((p) => url.pathname.startsWith(p))) return odpowiedz('awaria', { status: 500 });
     if (url.pathname.startsWith('/sejm/term10/processes')) {
       const offset = Number(url.searchParams.get('offset'));
@@ -172,10 +290,11 @@ function udawanySerwer({ sejm = [SEJM_STRONA_1, []], eli = ELI, me = ME_HTML, ze
   return { pobierz: utworzPobieranie({ fetch, przerwaMs: 0 }), zapytania };
 }
 
-test('przebieg: pierwszy raz – wpisy z 3 źródeł, status nowy/zmiana, filtr, stan', async () => {
+test('przebieg: pierwszy raz – wpisy z 6 źródeł (szczegóły Sejmu, ELI i ME), status nowy/zmiana, filtr, stan', async () => {
   const { pobierz, zapytania } = udawanySerwer();
   const w = await przebieg({ stan: null, teraz: TERAZ, pobierz });
-  assert.deepEqual(w.zrodla.map((r) => r.stan), ['ok', 'ok', 'ok']);
+  assert.deepEqual(w.zrodla.map((r) => r.id), ['sejm-api', 'eli', 'me-aktualnosci', 'pej-aktualnosci', 'osge-aktualnosci', 'paa-aktualnosci']);
+  assert.deepEqual(w.zrodla.map((r) => r.stan), ['ok', 'ok', 'ok', 'ok', 'ok', 'ok']);
   // Sejm: od 7 dni wstecz (czas Warszawy), strony aż do pustej listy
   assert.ok(zapytania[0].includes('modifiedSince=2026-11-25T05:23:00'), zapytania[0]);
   assert.ok(zapytania.some((z) => z.includes('/processes?') && z.includes('offset=50')), 'brak zapytania o 2. stronę Sejmu');
@@ -193,12 +312,74 @@ test('przebieg: pierwszy raz – wpisy z 3 źródeł, status nowy/zmiana, filtr,
   const me = w.wpisy.filter((x) => x.zrodlo === 'me-aktualnosci');
   assert.deepEqual(me.map((x) => [x.data, x.filtr]), [['2026-12-02', 'pominięte: ceny paliw'], ['2026-12-01', 'pominięte: ceny paliw']]);
   assert.equal(Object.keys(w.stan.zrodla['me-aktualnosci'].widziane).length, 4);
-  assert.ok(!zapytania.some((z) => z.includes('page=2')), 'pierwszy raz: strona 1 sięga dalej niż 7 dni – bez strony 2');
+  assert.ok(!zapytania.some((z) => z.startsWith('/web/energia/') && z.includes('page=2')), 'pierwszy raz: strona 1 ME sięga dalej niż 7 dni – bez strony 2');
   // Dziennik: tylko 6 pól, bez treści dokumentów
   for (const x of w.wpisy) assert.deepEqual(Object.keys(x), ['data', 'zrodlo', 'tytul', 'link', 'status', 'filtr']);
   // Stan: ostatnio widziana zmiana = najnowsza changeDate
   assert.equal(w.stan.zrodla['sejm-api'].ostatnio_widziany, '2026-12-01T15:00:00');
   assert.equal(w.stan.zrodla['me-aktualnosci'].ostatnio_widziany, '2026-12-02');
+});
+
+test('przebieg PEJ, OSGE, PAA: pierwszy raz (18.12.2026) – po jednym zapytaniu, lang=pl i 3 pola, starsze niż 7 dni tylko zapamiętane', async () => {
+  const { pobierz, zapytania } = udawanySerwer();
+  const w = await przebieg({ stan: null, teraz: TERAZ_J, pobierz });
+  assert.deepEqual(w.zrodla.slice(3).map((r) => [r.id, r.stan]), [['pej-aktualnosci', 'ok'], ['osge-aktualnosci', 'ok'], ['paa-aktualnosci', 'ok']]);
+  assert.deepEqual(zapytania.filter((z) => z.startsWith('/wp-json/')), ['/wp-json/wp/v2/posts?lang=pl&per_page=20&page=1&orderby=date&order=desc&_fields=date,link,title']);
+  assert.deepEqual(zapytania.filter((z) => z === '/feed/'), ['/feed/']);
+  assert.deepEqual(zapytania.filter((z) => z.startsWith('/web/paa/')), ['/web/paa/aktualnosci2']);
+  const zrodlo = (id) => w.wpisy.filter((x) => x.zrodlo === id).map((x) => [x.data, x.status, x.filtr]);
+  assert.deepEqual(zrodlo('pej-aktualnosci'), [['2026-12-15', 'nowy', 'źródło: Polskie Elektrownie Jądrowe']]);
+  assert.deepEqual(zrodlo('osge-aktualnosci'), []); // najnowszy wpis OSGE z 27.11 – tylko zapamiętany
+  assert.deepEqual(zrodlo('paa-aktualnosci'), [['2026-12-17', 'nowy', 'źródło: Państwowa Agencja Atomistyki'], ['2026-12-11', 'nowy', 'źródło: Państwowa Agencja Atomistyki']]);
+  assert.deepEqual(['pej-aktualnosci', 'osge-aktualnosci', 'paa-aktualnosci'].map((id) => Object.keys(w.stan.zrodla[id].widziane).length), [6, 4, 8]);
+  assert.equal(w.stan.zrodla['osge-aktualnosci'].ostatnio_widziany, '2026-11-27');
+  for (const x of w.wpisy) assert.deepEqual(Object.keys(x), ['data', 'zrodlo', 'tytul', 'link', 'status', 'filtr']);
+  // drugi raz te same dane → nic nowego
+  const drugi = await przebieg({ stan: w.stan, teraz: new Date('2026-12-18T09:53:00Z'), pobierz: udawanySerwer().pobierz });
+  assert.equal(drugi.wpisy.filter((x) => ['pej-aktualnosci', 'osge-aktualnosci', 'paa-aktualnosci'].includes(x.zrodlo)).length, 0);
+});
+
+test('przebieg PEJ i PAA, nie pierwszy raz: „pomijaj” (wariant B) – do dziennika jako „pominięte: …”; powtórzone adresy raz', async () => {
+  const stan = nowyStan();
+  for (const id of ['pej-aktualnosci', 'paa-aktualnosci']) stan.zrodla[id].ostatnio_widziany = '2026-11-20';
+  const { pobierz, zapytania } = udawanySerwer();
+  const w = await przebieg({ stan, teraz: TERAZ_J, pobierz });
+  const pominiete = w.wpisy.filter((x) => x.zrodlo.endsWith('-aktualnosci') && x.zrodlo !== 'me-aktualnosci' && x.filtr.startsWith('pominięte')).map((x) => [x.zrodlo, x.tytul]);
+  assert.deepEqual(pominiete, [
+    ['pej-aktualnosci', 'Droga Jackowo–Kurowo zamknięta do 8 grudnia'],
+    ['paa-aktualnosci', '9 grudnia możliwe utrudnienia w dostępie do mapy sytuacji radiacyjnej'],
+    ['paa-aktualnosci', '7 grudnia możliwe utrudnienia w dostępie do mapy sytuacji radiacyjnej'],
+  ]);
+  assert.equal(w.wpisy.filter((x) => x.zrodlo === 'pej-aktualnosci').length, 6);
+  // PEJ: 6 wpisów (mniej niż 20) – ostatnia strona, bez pytania o stronę 2
+  assert.equal(zapytania.filter((z) => z.startsWith('/wp-json/')).length, 1);
+  // PAA: cała strona nowa → strony 2 i 3 (w próbce te same wpisy – wpisane raz), nigdy 4
+  assert.deepEqual(zapytania.filter((z) => z.startsWith('/web/paa/')), ['/web/paa/aktualnosci2', '/web/paa/aktualnosci2?page=2&size=10', '/web/paa/aktualnosci2?page=3&size=10']);
+  assert.equal(w.wpisy.filter((x) => x.zrodlo === 'paa-aktualnosci').length, 8);
+});
+
+test('przebieg PEJ: pełne strony samych nowych wpisów → strony 2 i 3, nigdy 4', async () => {
+  const strona = (n) => Array.from({ length: 20 }, (_, i) => ({
+    date: '2026-12-17T10:00:00', link: `https://pej.pl/dla-mediow/aktualnosc/przyklad-testowy-${n}-${i}/`, title: { rendered: `PRZYKŁAD TESTOWY ${n}.${i}` },
+  }));
+  const stan = nowyStan();
+  stan.zrodla['pej-aktualnosci'].ostatnio_widziany = '2026-11-20';
+  const { pobierz, zapytania } = udawanySerwer({ pej: [strona(1), strona(2), strona(3), strona(4)] });
+  const w = await przebieg({ stan, teraz: TERAZ_J, pobierz });
+  assert.deepEqual(zapytania.filter((z) => z.startsWith('/wp-json/')).map((z) => new URLSearchParams(z.split('?')[1]).get('page')), ['1', '2', '3']);
+  assert.equal(w.wpisy.filter((x) => x.zrodlo === 'pej-aktualnosci').length, 60);
+});
+
+test('przebieg: PEJ oddaje wpis angielski, OSGE – awaria → tylko te źródła „nie mogę odczytać”, bez częściowych wpisów; reszta działa', async () => {
+  const pej = structuredClone(PEJ_POSTY);
+  pej[4].link = 'https://pej.pl/en/press-center/news/przyklad-testowy/';
+  const w = await przebieg({ stan: null, teraz: TERAZ_J, pobierz: udawanySerwer({ pej: [pej], zepsute: ['/feed/'] }).pobierz });
+  const stany = Object.fromEntries(w.zrodla.map((r) => [r.id, r.stan]));
+  assert.deepEqual(stany, { 'sejm-api': 'ok', eli: 'ok', 'me-aktualnosci': 'ok', 'pej-aktualnosci': 'blad', 'osge-aktualnosci': 'blad', 'paa-aktualnosci': 'ok' });
+  assert.match(w.stan.zrodla['pej-aktualnosci'].ostatni_blad.komunikat, /^nie mogę odczytać: wpis 5: link spoza polskich aktualności PEJ/);
+  assert.match(w.stan.zrodla['osge-aktualnosci'].ostatni_blad.komunikat, /^nie mogę odczytać: HTTP 500 \(\/feed\/\)/);
+  assert.equal(w.wpisy.filter((x) => ['pej-aktualnosci', 'osge-aktualnosci'].includes(x.zrodlo)).length, 0);
+  assert.deepEqual(w.stan.zrodla['pej-aktualnosci'].widziane, {});
 });
 
 test('przebieg: drugi raz te same dane → nic nowego (powtórki po kluczu zmiany)', async () => {
@@ -294,7 +475,9 @@ test('zapis: dziennik miesiąca z nagłówkiem (źródła i licencje), stan, REA
   const przed = readFileSync(DZIENNIK(dane), 'utf-8');
   const linie = przed.trim().split('\n').map((l) => JSON.parse(l));
   assert.deepEqual(linie[0], NAGLOWEK);
-  assert.deepEqual(NAGLOWEK.zrodla.map((z) => z.licencja), ['nie podana', 'nie podana', 'teksty gov.pl: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)']);
+  const GOV_CC = 'teksty gov.pl: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)';
+  assert.deepEqual(NAGLOWEK.zrodla.map((z) => [z.id, z.licencja]), [['sejm-api', 'nie podana'], ['eli', 'nie podana'], ['me-aktualnosci', GOV_CC],
+    ['pej-aktualnosci', 'nie podana'], ['osge-aktualnosci', 'nie podana'], ['paa-aktualnosci', GOV_CC]]);
   assert.equal(linie.length, 1 + w.wpisy.length);
   assert.ok(existsSync(join(dane, 'stan.json')) && existsSync(join(dane, 'README.md')));
   // Drugi zapis – inne wpisy (przykład testowy): dopisane na końcu, początek pliku bez zmian

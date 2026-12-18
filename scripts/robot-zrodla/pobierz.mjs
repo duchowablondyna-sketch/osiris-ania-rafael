@@ -2,14 +2,16 @@
 // - tylko https i tylko hosty z listy, sprawdzane PRZED każdym połączeniem, także po przekierowaniu
 //   (przekierowania prowadzimy sami – połączenie z obcym hostem w ogóle nie powstaje),
 // - jedno połączenie naraz, przerwa między zapytaniami, 30 s na zapytanie,
-// - limit rozmiaru odpowiedzi: JSON 5 MB, HTML 2 MB,
+// - limit rozmiaru odpowiedzi: JSON 5 MB, HTML 2 MB, XML (RSS) 1 MB,
 // - User-Agent z nazwą SOURCE i adresem strony (ADRES_SERWISU – jedno miejsce, scripts/jezyki.mjs).
 // Komunikaty błędów są nasze (kod HTTP, ścieżka) – nigdy treść odpowiedzi serwera.
+// Hosty (decyzje Ani): api.sejm.gov.pl i www.gov.pl (2.12.2026); pej.pl i osge.com (18.12.2026, PEJ i OSGE).
 import { ADRES_SERWISU } from '../jezyki.mjs';
 
-export const HOSTY = new Set(['api.sejm.gov.pl', 'www.gov.pl']);
+export const HOSTY = new Set(['api.sejm.gov.pl', 'www.gov.pl', 'pej.pl', 'osge.com']);
 export const USER_AGENT = `SOURCE-robot/0.1 (+${ADRES_SERWISU})`;
-export const LIMITY = { json: 5 * 1024 * 1024, html: 2 * 1024 * 1024 };
+export const LIMITY = { json: 5 * 1024 * 1024, html: 2 * 1024 * 1024, xml: 1024 * 1024 };
+const ACCEPT = { json: 'application/json', html: 'text/html', xml: 'application/rss+xml, application/xml' };
 const PRZEKIEROWANIA = new Set([301, 302, 303, 307, 308]);
 const MAKS_PRZEKIEROWAN = 3;
 
@@ -44,7 +46,7 @@ async function czytajZLimitem(odp, limit) {
 }
 
 /**
- * Tworzy funkcję pobierz(adres, rodzaj) – rodzaj 'json' albo 'html'.
+ * Tworzy funkcję pobierz(adres, rodzaj) – rodzaj 'json', 'html' albo 'xml' (RSS; oddaje tekst).
  * W testach podajemy własne fetch i przerwaMs: 0.
  */
 export function utworzPobieranie({ fetch = globalThis.fetch, przerwaMs = 1500, czasMs = 30_000 } = {}) {
@@ -64,7 +66,7 @@ export function utworzPobieranie({ fetch = globalThis.fetch, przerwaMs = 1500, c
       try {
         odp = await fetch(url, {
           redirect: 'manual',
-          headers: { 'User-Agent': USER_AGENT, Accept: rodzaj === 'json' ? 'application/json' : 'text/html' },
+          headers: { 'User-Agent': USER_AGENT, Accept: ACCEPT[rodzaj] },
           signal: AbortSignal.timeout(czasMs),
         });
       } catch (e) {
@@ -84,7 +86,7 @@ export function utworzPobieranie({ fetch = globalThis.fetch, przerwaMs = 1500, c
         throw new BladZrodla(`HTTP ${odp.status} (${url.pathname})`);
       }
       const tekst = await czytajZLimitem(odp, LIMITY[rodzaj]);
-      if (rodzaj === 'html') return tekst;
+      if (rodzaj !== 'json') return tekst;
       try {
         return JSON.parse(tekst);
       } catch {

@@ -1,6 +1,7 @@
 // Robot źródeł (automatyzacja krok 3, decyzje Ani 2.12.2026) – zwykły skrypt, bez AI.
-// Raz dziennie pyta po kolei: API Sejmu (procesy), ELI (zmiany w DU i MP), Ministerstwo Energii (aktualności),
-// filtruje sprawy energetyczne i przygotowuje wpisy do dziennika. Sam niczego nie wysyła: zapis na gałąź
+// Codziennie pyta po kolei: API Sejmu (procesy), ELI (zmiany w DU i MP), Ministerstwo Energii (aktualności),
+// a od 18.12.2026 także PEJ (API WordPressa), OSGE (RSS) i PAA (aktualności gov.pl); filtruje sprawy
+// energetyczne i przygotowuje wpisy do dziennika. Sam niczego nie wysyła: zapis na gałąź
 // robot-dane robi zadanie „Zapisz” w .github/workflows/robot-zrodla.yml (scripts/robot-zrodla/zapisz.mjs).
 //
 // Uruchom: node scripts/robot-zrodla/robot.mjs --stan <stan.json> --wyjscie <folder> [--proba] [--teraz ISO]
