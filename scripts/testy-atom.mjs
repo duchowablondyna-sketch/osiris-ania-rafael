@@ -86,7 +86,7 @@ test('każdy tekst dla widza po polsku i po angielsku (nazwy, rodzaje kroków, o
   }
 });
 
-test('współrzędne skopiowane z wyciągu GEM (ta sama lokalizacja), dokładność przybliżona, poziom 1–4', () => {
+test('współrzędne skopiowane z wyciągu GEM (ta sama lokalizacja), dokładność przybliżona, poziom 3 (Ania przeczytała źródła 18.12.2026)', () => {
   for (const f of geo.features) {
     const p = f.properties;
     assert.equal(f.geometry.type, 'Point', p.id);
@@ -96,7 +96,7 @@ test('współrzędne skopiowane z wyciągu GEM (ta sama lokalizacja), dokładno�
     assert.deepEqual([...wGem], [f.geometry.coordinates.join(',')], `${p.id}: współrzędne inne niż w GEM`);
     assert.equal(p.dokladnosc, 'approximate', p.id);
     assert.equal(p.wspolrzedne_zrodlo, 'GEM, wydanie 09.2026', p.id);
-    assert.ok(Number.isInteger(p.poziom) && p.poziom >= 1 && p.poziom <= 4, `${p.id}: poziom`);
+    assert.equal(p.poziom, 3, `${p.id}: poziom`);
   }
 });
 
