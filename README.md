@@ -13,5 +13,10 @@ i nie jest stroną – nic stąd nie trafia na energysourcemap.com. Nie scalać 
 - API Sejmu RP (procesy legislacyjne) – licencja nie podana.
 - ELI – Dziennik Ustaw i Monitor Polski (API Sejmu) – licencja nie podana.
 - Ministerstwo Energii, aktualności (gov.pl) – teksty CC BY-SA 4.0.
+- Polskie Elektrownie Jądrowe, aktualności (pej.pl) – licencja nie podana.
+- Orlen Synthos Green Energy, aktualności (osge.com, RSS) – licencja nie podana.
+- Państwowa Agencja Atomistyki, aktualności (gov.pl) – teksty CC BY-SA 4.0.
+
+Z PEJ i OSGE (licencja nie podana) zapisujemy tylko datę, tytuł i link – jak z API Sejmu.
 
 Karty źródeł: `zrodla/katalog.json`, opis: `ZRODLA.md`, bezpieczeństwo: `BEZPIECZENSTWO.md` (main).
