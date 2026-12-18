@@ -745,13 +745,13 @@ Dane: `public/data/atom-planowane.json` (GeoJSON, 7 punktów; plan Ani 18.12.202
 - Nie pokazujemy: Pątnów (oba wpisy GEM), KGHM, Katowice, Żarnowiec (decyzja Ani 18.12.2026).
 - Inwestor i technologia – według dokumentów z tabeli niżej, nie według GEM.
 
-**Dokumenty – poziom 1 – do potwierdzenia przez Anię przed scaleniem:**
+**Dokumenty – poziom 3 – Ania przeczytała źródła 18.12.2026 (wszystko zgodne):**
 
 | Dokument | Data | Adres | Punkty | Poziom |
 |---|---|---|---|---|
-| Ministerstwo Klimatu i Środowiska, komunikat o decyzji zasadniczej dla PEJ (gov.pl, decyzja z 11.07.2023) | 12.07.2023 | https://www.gov.pl/web/klimat/pej-z-pozytywna-decyzja-zasadnicza-ws-budowy-pierwszej-elektrowni-jadrowej-w-polsce | lubiatowo | 1 (odczyt Claude w czacie 18.12.2026 – według planu Ani) – do potwierdzenia przez Anię przed scaleniem |
-| Polskie Elektrownie Jądrowe, komunikat o wniosku do Prezesa PAA o zezwolenie na budowę (AP1000, 3 bloki, łącznie 3750 MWe) | 31.03.2026 | https://pej.pl/dla-mediow/aktualnosc/polskie-elektrownie-jadrowe-zlozyly-wniosek-o-zezwolenie-na-budowe-elektrowni-jadrowej-na-pomorzu/ | lubiatowo | 1 (jw.) – do potwierdzenia przez Anię przed scaleniem |
-| Orlen Synthos Green Energy, komunikat o 6 decyzjach zasadniczych dla spółek celowych OSGE (BWRX-300, łącznie 24 reaktory) | 7.12.2023 | https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/ | wloclawek, stawy-monowskie, ostroleka, dabrowa-gornicza, nowa-huta, tarnobrzeg-stalowa-wola | 1 (jw.) – do potwierdzenia przez Anię przed scaleniem |
+| Ministerstwo Klimatu i Środowiska, komunikat o decyzji zasadniczej dla PEJ (gov.pl, decyzja z 11.07.2023) | 12.07.2023 | https://www.gov.pl/web/klimat/pej-z-pozytywna-decyzja-zasadnicza-ws-budowy-pierwszej-elektrowni-jadrowej-w-polsce | lubiatowo | 3 – Ania przeczytała źródło 18.12.2026 (decyzja zasadnicza 11.07.2023, Minister Klimatu i Środowiska, wniosek PEJ, AP1000) |
+| Polskie Elektrownie Jądrowe, komunikat o wniosku do Prezesa PAA o zezwolenie na budowę (AP1000, 3 bloki, łącznie 3750 MWe) | 31.03.2026 | https://pej.pl/dla-mediow/aktualnosc/polskie-elektrownie-jadrowe-zlozyly-wniosek-o-zezwolenie-na-budowe-elektrowni-jadrowej-na-pomorzu/ | lubiatowo | 3 – Ania przeczytała źródło 18.12.2026 (wniosek do Prezesa PAA, gmina Choczewo, Lubiatowo-Kopalino, 3 jednostki AP1000, 3750 MWe) |
+| Orlen Synthos Green Energy, komunikat o 6 decyzjach zasadniczych dla spółek celowych OSGE (BWRX-300, łącznie 24 reaktory) | 7.12.2023 | https://osge.com/osge-z-szescioma-decyzjami-zasadniczymi/ | wloclawek, stawy-monowskie, ostroleka, dabrowa-gornicza, nowa-huta, tarnobrzeg-stalowa-wola | 3 – Ania przeczytała źródło 18.12.2026 (6 decyzji zasadniczych, łącznie 24 reaktory BWRX-300 (GE-Hitachi), spółki celowe OSGE, 6 lokalizacji) |
 
 **Współrzędne:** skopiowane z `public/data/zrodla-gem.geojson` (Global Energy Monitor, Global Integrated Power Tracker, September 2026 release, CC BY 4.0 – wpis wyżej), dokładność „approximate”; w okienku „lokalizacja przybliżona (współrzędne według GEM)”. Nazwa w GEM → punkt: Lubiatowo-Kopalino → lubiatowo, Włocławek → wloclawek, Stawy Monowskie → stawy-monowskie, Ostrołęka → ostroleka, Dąbrowa Górnicza → dabrowa-gornicza, Nowa Huta → nowa-huta, Tarnobrzeg Special Economic Zone → tarnobrzeg-stalowa-wola (zgodność pilnuje `scripts/testy-atom.mjs`).
 
