@@ -658,7 +658,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 
 ## Źródła dla robota (od 2.12.2026)
 
-Źródła, które sprawdza robot źródeł (krok 3 automatyzacji, `.github/workflows/robot-zrodla.yml`, codziennie w dwóch terminach: 04:23 i 09:53 UTC – drugi to zapas, bo GitHub pominął część zaplanowanych przebiegów (19–25.11.2026 i 3.12.2026)): w dzienniku na gałęzi `robot-dane` zapisuje tylko datę, źródło, tytuł, link, status i wynik filtra – bez treści dokumentów. Karty: `zrodla/katalog.json`.
+Źródła, które sprawdza robot źródeł (od 18.12.2026 także PEJ, OSGE i PAA; krok 3 automatyzacji, `.github/workflows/robot-zrodla.yml`, codziennie w dwóch terminach: 04:23 i 09:53 UTC – drugi to zapas, bo GitHub pominął część zaplanowanych przebiegów (19–25.11.2026 i 3.12.2026)): w dzienniku na gałęzi `robot-dane` zapisuje tylko datę, źródło, tytuł, link, status i wynik filtra – bez treści dokumentów. Karty: `zrodla/katalog.json`.
 
 ### API Sejmu RP: prace Sejmu (procesy legislacyjne, druki)
 <!-- zrodlo: sejm-api -->
@@ -695,6 +695,45 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Licencja:** stopka strony – teksty CC BY-SA 4.0, zdjęcia i filmy CC BY-NC-ND 4.0, o ile nie stwierdzono inaczej. Prawa autorskie gov.pl (https://www.gov.pl/web/gov/prawa-autorskie): „Korzystanie przez użytkowników z materiałów urzędowych opublikowanych w serwisie Gov.pl nie wymaga zgody Ministra Cyfryzacji.”
 - **robots.txt** (https://www.gov.pl/robots.txt, 2.12.2026): `User-Agent: *` / `Allow: /`.
 - **Data sprawdzenia:** 2.12.2026
+- **Poziom weryfikacji:** 1
+
+### Polskie Elektrownie Jądrowe: aktualności (pej.pl)
+<!-- zrodlo: pej-aktualnosci -->
+
+- **Co:** aktualności spółki Polskie Elektrownie Jądrowe (inwestor elektrowni jądrowej Lubiatowo-Kopalino) – w robocie od 18.12.2026 (decyzja Ani).
+- **Adres:** https://pej.pl/dla-mediow/aktualnosci/ · API: https://pej.pl/wp-json/wp/v2/posts
+- **Sposób odczytu:** API WordPressa (JSON): `?lang=pl&per_page=20&page=N&orderby=date&order=desc&_fields=date,link,title` – tylko wpisy po polsku (bez `lang=pl` API miesza wpisy angielskie: 11 na 100, 18.12.2026) i tylko data, tytuł i link, bez treści. Link każdego wpisu musi zaczynać się od `https://pej.pl/dla-mediow/aktualnosc/` – inaczej „nie mogę odczytać”. Nowy wpis = nowy adres; zmian starszych wpisów nie śledzimy. Ok. 10–17 wpisów miesięcznie (maj–listopad 2026), także sprawy lokalne gminy Choczewo.
+- **Pomijamy (wariant B, decyzja Ani 18.12.2026):** tytuły z „zamknięcie drogi” albo „zamknięta do” (wielkość liter bez znaczenia) – do dziennika jako „pominięte: utrudnienia drogowe”. Inne sprawy lokalne (np. przystanek, oświetlenie, plaże, „zamknięcie odcinka drogi”) – zostają.
+- **RSS:** brak – `/feed/`, `/dla-mediow/aktualnosci/feed/` i `?feed=rss2` przekierowują na stronę główną (18.12.2026). API wskazane w `<head>` strony (`link rel="https://api.w.org/"`).
+- **Licencja:** nie podana. Stopka: „© 2026 Polskie Elektrownie Jądrowe sp. z o.o.”; regulaminu serwisu nie znaleziono, polityka prywatności (https://pej.pl/polityka-prywatnosci/) nie mówi o ponownym wykorzystaniu treści. Zapisujemy tylko datę, tytuł i link – jak z API Sejmu (decyzja Ani 18.12.2026).
+- **robots.txt** (https://pej.pl/robots.txt, 18.12.2026): `User-agent: *`; `Disallow: /wp-admin/` (z wyjątkiem `admin-ajax.php`), `/download/`, `/*/download/` – aktualności i `/wp-json/` dozwolone.
+- **Data sprawdzenia:** 18.12.2026
+- **Poziom weryfikacji:** 1
+
+### Orlen Synthos Green Energy: aktualności (osge.com, RSS)
+<!-- zrodlo: osge-aktualnosci -->
+
+- **Co:** aktualności spółki Orlen Synthos Green Energy (projekty BWRX-300) – w robocie od 18.12.2026 (decyzja Ani: przez RSS).
+- **Adres:** https://osge.com/aktualnosci/ · RSS: https://osge.com/feed/
+- **Sposób odczytu:** RSS 2.0, 10 najnowszych wpisów, jedno zapytanie. Z każdego `<item>` tylko `title`, `link` i `pubDate` – opis i treść wpisu (`description`, `content:encoded`) robot usuwa przed odczytem i nigdzie nie zapisuje. Data = dzień w Warszawie. Link musi być na `https://osge.com/` i nie w `/en/` – inaczej „nie mogę odczytać”. Nowy wpis = nowy adres. Ok. 1–3 wpisy miesięcznie (czerwiec–listopad 2026) – 10 wpisów w kanale to zapas na miesiące.
+- **Pomijamy:** nic.
+- **RSS:** wskazany w `<head>` strony (`link rel="alternate" type="application/rss+xml"`); kanał ma pełną treść wpisów (ok. 116 KB, 18.12.2026). Jest też API WordPressa (miesza wpisy angielskie; filtra `lang=pl` dla OSGE nie sprawdzano) – nieużywane.
+- **Licencja:** nie podana. Stopka: „All rights reserved.”; regulaminu nie znaleziono, polityka prywatności (https://osge.com/polityka-prywatnosci/) nie mówi o ponownym wykorzystaniu treści. Zapisujemy tylko datę, tytuł i link (decyzja Ani 18.12.2026).
+- **robots.txt** (https://osge.com/robots.txt, 18.12.2026): `User-agent: *` / `Disallow:` (puste – wszystko dozwolone).
+- **Data sprawdzenia:** 18.12.2026
+- **Poziom weryfikacji:** 1
+
+### Państwowa Agencja Atomistyki: aktualności (gov.pl)
+<!-- zrodlo: paa-aktualnosci -->
+
+- **Co:** aktualności i komunikaty Państwowej Agencji Atomistyki (dozór jądrowy) – w robocie od 18.12.2026.
+- **Adres:** https://www.gov.pl/web/paa/aktualnosci2 (strona główna: https://www.gov.pl/web/paa; osobnej podstrony z komunikatami nie znaleziono – komunikaty, np. z 4.12.2026 o Sarowie, są na tej liście).
+- **Sposób odczytu:** strona HTML w tym samym układzie co aktualności Ministerstwa Energii – ten sam odczyt (`czytajListeGov`): data DD.MM.RRRR, tytuł z linkiem; 10 wpisów na stronę, kolejne strony `?page=N&size=10`. Ok. 9–11 wpisów miesięcznie (październik–grudzień 2026).
+- **Pomijamy (wariant B, decyzja Ani 18.12.2026):** tytuły z „utrudnienia w dostępie do mapy sytuacji radiacyjnej” – do dziennika jako „pominięte: przerwa w mapie sytuacji radiacyjnej”.
+- **RSS:** brak (jak u ME).
+- **Licencja:** stopka strony PAA (18.12.2026): „Treści tekstowe publikowane w serwisie (z wyłączeniem treści audiowizualnych), są udostępniane na licencji typu Creative Commons: uznanie autorstwa - na tych samych warunkach 4.0 (CC BY-SA 4.0).” Prawa autorskie gov.pl – jak we wpisie Ministerstwa Energii (strona przeczytana 2.12.2026, 18.12.2026 – nie ponownie).
+- **robots.txt** (https://www.gov.pl/robots.txt, 18.12.2026 – przekierowuje na https://www.gov.pl/static/code/robots.txt): `User-Agent: *` / `Allow: /`.
+- **Data sprawdzenia:** 18.12.2026
 - **Poziom weryfikacji:** 1
 
 ## Kalendarz energetyki (od 3.12.2026)

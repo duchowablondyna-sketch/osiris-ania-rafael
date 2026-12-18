@@ -1,7 +1,7 @@
 {
   "opis": "Katalog źródeł OSIRIS – jedna karta na źródło. Na razie tylko opisuje (skrypty z niego nie czytają). Pełna wiedza o źródle: ZRODLA.md (znacznik <!-- zrodlo: id --> pod nagłówkiem wpisu). Zgodność pilnuje test scripts/testy-katalog.mjs.",
   "wersja": 1,
-  "stan_na": "2026-12-02",
+  "stan_na": "2026-12-18",
   "slowniki": {
     "rodzaj": ["api", "rss", "strona", "plik", "kafelki", "wlasne"],
     "odczyt.kiedy": ["budowanie", "robot", "recznie", "zapas"],
@@ -617,6 +617,104 @@
       "uzywane_w": ["robot"],
       "zrodla_md": "me-aktualnosci",
       "uwagi": "RSS nie znaleziono; <head> strony niesprawdzony. API – brak linku. Cytat z gov.pl/web/gov/prawa-autorskie; licencje CC – ze stopki strony."
+    },
+    {
+      "id": "pej-aktualnosci",
+      "nazwa": "Polskie Elektrownie Jądrowe – aktualności (pej.pl)",
+      "wydawca": "Polskie Elektrownie Jądrowe sp. z o.o.",
+      "adresy": {
+        "strona": "https://pej.pl/dla-mediow/aktualnosci/",
+        "api": "https://pej.pl/wp-json/wp/v2/posts"
+      },
+      "rodzaj": "api",
+      "odczyt": {
+        "format": "json",
+        "sposob": "API WordPressa /wp-json/wp/v2/posts?lang=pl&per_page=20&page=N&orderby=date&order=desc&_fields=date,link,title – tylko wpisy po polsku (bez lang=pl API miesza wpisy angielskie) i tylko 3 pola, bez treści; link musi zaczynać się od https://pej.pl/dla-mediow/aktualnosc/; nowy wpis = nowy adres; kolejne strony tylko gdy cała strona nowa (najwyżej 3)",
+        "kiedy": "robot",
+        "skrypt": "scripts/robot-zrodla/robot.mjs",
+        "wynik": ["gałąź robot-dane: dziennik/RRRR-MM.jsonl","gałąź robot-dane: stan.json"],
+        "pomijaj": ["zamknięcie drogi", "zamknięta do"]
+      },
+      "licencja": {
+        "status": "nie podana",
+        "nazwa": null,
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": "https://pej.pl/robots.txt", "sprawdzono": "2026-12-18", "wniosek": "User-agent: * – zablokowane tylko /wp-admin/ (poza admin-ajax.php), /download/ i /*/download/; aktualności i /wp-json/ dozwolone" },
+      "czestotliwosc": "codziennie, 04:23 i 09:53 UTC (.github/workflows/robot-zrodla.yml)",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-12-18",
+      "uzywane_w": ["robot"],
+      "zrodla_md": "pej-aktualnosci",
+      "uwagi": "RSS brak: /feed/, /dla-mediow/aktualnosci/feed/ i ?feed=rss2 przekierowują na stronę główną (18.12.2026). API wskazane w <head> strony (link rel=https://api.w.org/). Stopka: „© 2026 Polskie Elektrownie Jądrowe sp. z o.o.”; regulaminu brak, polityka prywatności bez zasad ponownego wykorzystania. Zapisujemy tylko datę, tytuł i link (decyzja Ani 18.12.2026). Lista „pomijaj” – wariant B (decyzja Ani 18.12.2026)."
+    },
+    {
+      "id": "osge-aktualnosci",
+      "nazwa": "Orlen Synthos Green Energy – aktualności (osge.com, RSS)",
+      "wydawca": "Orlen Synthos Green Energy sp. z o.o.",
+      "adresy": {
+        "strona": "https://osge.com/aktualnosci/",
+        "rss": "https://osge.com/feed/"
+      },
+      "rodzaj": "rss",
+      "odczyt": {
+        "format": "xml",
+        "sposob": "RSS 2.0, 10 najnowszych wpisów; z każdego <item> tylko title, link i pubDate (opis i treść wpisu usuwane przed odczytem); data = dzień w Warszawie; link musi być na osge.com, nie /en/; nowy wpis = nowy adres; jedno zapytanie",
+        "kiedy": "robot",
+        "skrypt": "scripts/robot-zrodla/robot.mjs",
+        "wynik": ["gałąź robot-dane: dziennik/RRRR-MM.jsonl","gałąź robot-dane: stan.json"],
+        "pomijaj": []
+      },
+      "licencja": {
+        "status": "nie podana",
+        "nazwa": null,
+        "url": null,
+        "cytat": null
+      },
+      "warunki_url": null,
+      "robots": { "url": "https://osge.com/robots.txt", "sprawdzono": "2026-12-18", "wniosek": "User-agent: * / Disallow: (puste – wszystko dozwolone)" },
+      "czestotliwosc": "codziennie, 04:23 i 09:53 UTC (.github/workflows/robot-zrodla.yml)",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-12-18",
+      "uzywane_w": ["robot"],
+      "zrodla_md": "osge-aktualnosci",
+      "uwagi": "RSS wskazany w <head> strony (link rel=alternate type=application/rss+xml). Kanał ma pełną treść wpisów (ok. 116 KB, 18.12.2026) – robot jej nie zapisuje. Stopka: „All rights reserved.”; regulaminu brak, polityka prywatności bez zasad ponownego wykorzystania. Zapisujemy tylko datę, tytuł i link (decyzja Ani 18.12.2026). Ok. 1–3 wpisy miesięcznie – 10 wpisów w kanale to zapas na miesiące."
+    },
+    {
+      "id": "paa-aktualnosci",
+      "nazwa": "Państwowa Agencja Atomistyki – aktualności (gov.pl)",
+      "wydawca": "Państwowa Agencja Atomistyki",
+      "adresy": {
+        "strona": "https://www.gov.pl/web/paa/aktualnosci2"
+      },
+      "rodzaj": "strona",
+      "odczyt": {
+        "format": "html",
+        "sposob": "spis wpisów jak u Ministerstwa Energii (data DD.MM.RRRR, tytuł z linkiem, krótki opis), 10 na stronę, kolejne strony ?page=N&size=10; ten sam odczyt (czytajListeGov)",
+        "kiedy": "robot",
+        "skrypt": "scripts/robot-zrodla/robot.mjs",
+        "wynik": ["gałąź robot-dane: dziennik/RRRR-MM.jsonl","gałąź robot-dane: stan.json"],
+        "pomijaj": ["utrudnienia w dostępie do mapy sytuacji radiacyjnej"]
+      },
+      "licencja": {
+        "status": "podana",
+        "nazwa": "teksty: CC BY-SA 4.0; materiały audiowizualne – osobna licencja (stopka strony)",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "cytat": "Treści tekstowe publikowane w serwisie (z wyłączeniem treści audiowizualnych), są udostępniane na licencji typu Creative Commons: uznanie autorstwa - na tych samych warunkach 4.0 (CC BY-SA 4.0)."
+      },
+      "warunki_url": "https://www.gov.pl/web/gov/prawa-autorskie",
+      "robots": { "url": "https://www.gov.pl/robots.txt", "sprawdzono": "2026-12-18", "wniosek": "User-Agent: * / Allow: / (plik przekierowuje na /static/code/robots.txt)" },
+      "czestotliwosc": "codziennie, 04:23 i 09:53 UTC (.github/workflows/robot-zrodla.yml)",
+      "ostatnio_widziany": null,
+      "poziom_weryfikacji": 1,
+      "data_sprawdzenia": "2026-12-18",
+      "uzywane_w": ["robot"],
+      "zrodla_md": "paa-aktualnosci",
+      "uwagi": "Strona główna https://www.gov.pl/web/paa; lista aktualności pod /web/paa/aktualnosci2 (osobnej podstrony z komunikatami nie znaleziono – komunikaty są na tej liście). RSS brak. Cytat licencji ze stopki strony PAA (18.12.2026); strony gov.pl/web/gov/prawa-autorskie tego dnia nie czytano ponownie (karta me-aktualnosci, 2.12.2026). Lista „pomijaj” – wariant B (decyzja Ani 18.12.2026)."
     }
   ]
 }
