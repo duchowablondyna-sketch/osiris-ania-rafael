@@ -1,10 +1,10 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-18T15:57:41.955Z",
+ "ostatni_przebieg": "2026-12-19T10:09:55.999Z",
  "zrodla": {
   "sejm-api": {
-   "ostatnio_widziany": "2026-12-18T16:54:26",
-   "ostatni_sukces": "2026-12-18T15:57:41.955Z",
+   "ostatnio_widziany": "2026-12-18T19:03:22",
+   "ostatni_sukces": "2026-12-19T10:09:55.999Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -239,7 +239,32 @@
     "3521|2026-12-18T15:56:43": "2026-12-18",
     "3525|2026-12-18T16:08:46": "2026-12-18",
     "3526|2026-12-18T16:20:30": "2026-12-18",
-    "18270-z|2026-12-18T08:31:33": "2026-12-18"
+    "18270-z|2026-12-18T08:31:33": "2026-12-18",
+    "2080|2026-12-18T17:47:36": "2026-12-19",
+    "2415|2026-12-18T17:44:38": "2026-12-19",
+    "2599|2026-12-18T17:28:24": "2026-12-19",
+    "2621|2026-12-18T17:30:11": "2026-12-19",
+    "2697|2026-12-18T17:21:17": "2026-12-19",
+    "2995|2026-12-18T17:39:23": "2026-12-19",
+    "3004|2026-12-18T17:33:28": "2026-12-19",
+    "3008|2026-12-18T17:07:41": "2026-12-19",
+    "3035|2026-12-18T17:41:35": "2026-12-19",
+    "3085|2026-12-18T17:31:53": "2026-12-19",
+    "3204|2026-12-18T17:36:08": "2026-12-19",
+    "3235|2026-12-18T17:26:34": "2026-12-19",
+    "3297|2026-12-18T17:03:49": "2026-12-19",
+    "3298|2026-12-18T17:02:13": "2026-12-19",
+    "3315|2026-12-18T17:25:20": "2026-12-19",
+    "3334|2026-12-18T18:23:03": "2026-12-19",
+    "3355|2026-12-18T17:43:19": "2026-12-19",
+    "3371|2026-12-18T17:05:46": "2026-12-19",
+    "3395|2026-12-18T17:24:06": "2026-12-19",
+    "3397|2026-12-18T19:03:22": "2026-12-19",
+    "3400|2026-12-18T17:11:20": "2026-12-19",
+    "3407|2026-12-18T17:46:12": "2026-12-19",
+    "3456|2026-12-18T18:19:56": "2026-12-19",
+    "3457|2026-12-18T18:17:58": "2026-12-19",
+    "3458|2026-12-18T18:16:25": "2026-12-19"
    },
    "znane": {
     "223": "2026-12-03",
@@ -341,6 +366,7 @@
     "3307": "2026-12-03",
     "3308": "2026-12-04",
     "3309": "2026-12-04",
+    "3315": "2026-12-19",
     "3319": "2026-12-03",
     "3332": "2026-12-04",
     "3333": "2026-12-04",
@@ -358,6 +384,8 @@
     "3371": "2026-12-16",
     "3385": "2026-12-03",
     "3388": "2026-12-03",
+    "3395": "2026-12-19",
+    "3397": "2026-12-19",
     "3400": "2026-12-17",
     "3407": "2026-12-03",
     "3409": "2026-12-03",
@@ -407,7 +435,7 @@
   },
   "eli": {
    "ostatnio_widziany": "2026-12-18T12:29:55",
-   "ostatni_sukces": "2026-12-18T15:57:41.955Z",
+   "ostatni_sukces": "2026-12-19T10:09:55.999Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2154,7 +2182,7 @@
   },
   "me-aktualnosci": {
    "ostatnio_widziany": "2026-12-18",
-   "ostatni_sukces": "2026-12-18T15:57:41.955Z",
+   "ostatni_sukces": "2026-12-19T10:09:55.999Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2186,7 +2214,8 @@
     "https://www.gov.pl/web/energia/pge-baltica-i-ocean-winds-lacza-sily-przy-projekcie-morskiej-farmy-wiatrowej-baltica-9-o-mocy-13-gw": "2026-12-17",
     "https://www.gov.pl/web/energia/300-mln-zl-pozyczki-z-bgk-dla-pse-na-smiglowce-ochrone-sieci-przesylowej-i-lacznosc": "2026-12-18",
     "https://www.gov.pl/web/energia/baltica-3-przyspiesza---pge-baltica-i-skyborn-renewables-wspolnie-zrealizuja-jeden-z-flagowych-projektow-morskiej-energetyki-wiatrowej-w-polsce2": "2026-12-18",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-19-21-grudnia-2026-r": "2026-12-18"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-19-21-grudnia-2026-r": "2026-12-18",
+    "https://www.gov.pl/web/energia/sprawniej-i-szybciej-do-polskiego-atomu-parlament-przyjal-projekt-zmian": "2026-12-19"
    },
    "znane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
@@ -2217,12 +2246,13 @@
     "https://www.gov.pl/web/energia/pge-baltica-i-ocean-winds-lacza-sily-przy-projekcie-morskiej-farmy-wiatrowej-baltica-9-o-mocy-13-gw": "2026-12-17",
     "https://www.gov.pl/web/energia/300-mln-zl-pozyczki-z-bgk-dla-pse-na-smiglowce-ochrone-sieci-przesylowej-i-lacznosc": "2026-12-18",
     "https://www.gov.pl/web/energia/baltica-3-przyspiesza---pge-baltica-i-skyborn-renewables-wspolnie-zrealizuja-jeden-z-flagowych-projektow-morskiej-energetyki-wiatrowej-w-polsce2": "2026-12-18",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-19-21-grudnia-2026-r": "2026-12-18"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-19-21-grudnia-2026-r": "2026-12-18",
+    "https://www.gov.pl/web/energia/sprawniej-i-szybciej-do-polskiego-atomu-parlament-przyjal-projekt-zmian": "2026-12-19"
    }
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-15",
-   "ostatni_sukces": "2026-12-18T15:57:41.955Z",
+   "ostatni_sukces": "2026-12-19T10:09:55.999Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2272,7 +2302,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2026-12-18T15:57:41.955Z",
+   "ostatni_sukces": "2026-12-19T10:09:55.999Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2302,7 +2332,7 @@
   },
   "paa-aktualnosci": {
    "ostatnio_widziany": "2026-12-18",
-   "ostatni_sukces": "2026-12-18T15:57:41.955Z",
+   "ostatni_sukces": "2026-12-19T10:09:55.999Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
