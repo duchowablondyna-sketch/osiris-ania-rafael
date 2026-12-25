@@ -1,10 +1,10 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-24T16:52:24.392Z",
+ "ostatni_przebieg": "2026-12-25T11:39:12.419Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-23T10:55:50",
-   "ostatni_sukces": "2026-12-24T16:52:24.392Z",
+   "ostatni_sukces": "2026-12-25T11:39:12.419Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -466,7 +466,7 @@
   },
   "eli": {
    "ostatnio_widziany": "2027-12-22T00:00:00",
-   "ostatni_sukces": "2026-12-24T16:52:24.392Z",
+   "ostatni_sukces": "2026-12-25T11:39:12.419Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2445,9 +2445,9 @@
   "me-aktualnosci": {
    "ostatnio_widziany": "2026-12-22",
    "ostatni_sukces": "2026-12-23T11:38:48.020Z",
-   "bledy_z_rzedu": 3,
+   "bledy_z_rzedu": 4,
    "ostatni_blad": {
-    "czas": "2026-12-24T16:52:24.392Z",
+    "czas": "2026-12-25T11:39:12.419Z",
     "komunikat": "nie mogę odczytać: błąd połączenia (/web/energia/aktualnosci)"
    },
    "widziane": {
@@ -2527,7 +2527,7 @@
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-15",
-   "ostatni_sukces": "2026-12-24T16:52:24.392Z",
+   "ostatni_sukces": "2026-12-25T11:39:12.419Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2577,7 +2577,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2026-12-24T16:52:24.392Z",
+   "ostatni_sukces": "2026-12-25T11:39:12.419Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2608,9 +2608,9 @@
   "paa-aktualnosci": {
    "ostatnio_widziany": "2026-12-18",
    "ostatni_sukces": "2026-12-23T11:38:48.020Z",
-   "bledy_z_rzedu": 3,
+   "bledy_z_rzedu": 4,
    "ostatni_blad": {
-    "czas": "2026-12-24T16:52:24.392Z",
+    "czas": "2026-12-25T11:39:12.419Z",
     "komunikat": "nie mogę odczytać: błąd połączenia (/web/paa/aktualnosci2)"
    },
    "widziane": {
