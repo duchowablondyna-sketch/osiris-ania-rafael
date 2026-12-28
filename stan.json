@@ -1,10 +1,10 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-27T16:40:39.554Z",
+ "ostatni_przebieg": "2026-12-28T13:24:50.616Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-23T10:55:50",
-   "ostatni_sukces": "2026-12-27T16:40:39.554Z",
+   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -466,7 +466,7 @@
   },
   "eli": {
    "ostatnio_widziany": "2027-12-22T00:00:00",
-   "ostatni_sukces": "2026-12-27T16:40:39.554Z",
+   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2443,13 +2443,10 @@
    }
   },
   "me-aktualnosci": {
-   "ostatnio_widziany": "2026-12-22",
-   "ostatni_sukces": "2026-12-23T11:38:48.020Z",
-   "bledy_z_rzedu": 9,
-   "ostatni_blad": {
-    "czas": "2026-12-27T16:40:39.554Z",
-    "komunikat": "nie mogę odczytać: błąd połączenia (/web/energia/aktualnosci)"
-   },
+   "ostatnio_widziany": "2026-12-23",
+   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
+   "bledy_z_rzedu": 0,
+   "ostatni_blad": null,
    "widziane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-2-grudnia-2026-r": "2026-12-03",
@@ -2485,7 +2482,9 @@
     "https://www.gov.pl/web/energia/bez-podwyzek-cen-gazu-w-2027-r-skuteczna-ochrona-milionow-polskich-rodzin": "2026-12-22",
     "https://www.gov.pl/web/energia/wieksze-bezpieczenstwo-paliwowe-polski-nowe-zasady-utrzymywania-zapasow-interwencyjnych": "2026-12-22",
     "https://www.gov.pl/web/energia/wieksza-ochrona-pracownikow-prywatnych-kopaln-rzad-przyjal-projekt-nowelizacji-ustawy-gorniczej": "2026-12-22",
-    "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-23-grudnia-2026-r": "2026-12-22"
+    "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-23-grudnia-2026-r": "2026-12-22",
+    "https://www.gov.pl/web/energia/8-mld-zl-na-budowe-pierwszej-elektrowni-jadrowej-ogromne-wzmocnienie-finansowe-inwestycji": "2026-12-28",
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-24-28-grudnia-2026-r": "2026-12-28"
    },
    "znane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
@@ -2522,12 +2521,14 @@
     "https://www.gov.pl/web/energia/bez-podwyzek-cen-gazu-w-2027-r-skuteczna-ochrona-milionow-polskich-rodzin": "2026-12-22",
     "https://www.gov.pl/web/energia/wieksze-bezpieczenstwo-paliwowe-polski-nowe-zasady-utrzymywania-zapasow-interwencyjnych": "2026-12-22",
     "https://www.gov.pl/web/energia/wieksza-ochrona-pracownikow-prywatnych-kopaln-rzad-przyjal-projekt-nowelizacji-ustawy-gorniczej": "2026-12-22",
-    "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-23-grudnia-2026-r": "2026-12-22"
+    "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-23-grudnia-2026-r": "2026-12-22",
+    "https://www.gov.pl/web/energia/8-mld-zl-na-budowe-pierwszej-elektrowni-jadrowej-ogromne-wzmocnienie-finansowe-inwestycji": "2026-12-28",
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-24-28-grudnia-2026-r": "2026-12-28"
    }
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-15",
-   "ostatni_sukces": "2026-12-27T16:40:39.554Z",
+   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2577,7 +2578,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2026-12-27T16:40:39.554Z",
+   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2606,13 +2607,10 @@
    }
   },
   "paa-aktualnosci": {
-   "ostatnio_widziany": "2026-12-18",
-   "ostatni_sukces": "2026-12-23T11:38:48.020Z",
-   "bledy_z_rzedu": 9,
-   "ostatni_blad": {
-    "czas": "2026-12-27T16:40:39.554Z",
-    "komunikat": "nie mogę odczytać: błąd połączenia (/web/paa/aktualnosci2)"
-   },
+   "ostatnio_widziany": "2026-12-23",
+   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
+   "bledy_z_rzedu": 0,
+   "ostatni_blad": null,
    "widziane": {
     "https://www.gov.pl/web/paa/promieniowanie-jonizujace-w-praktyce-nowy-podcast-ekspertow-paa": "2026-12-18",
     "https://www.gov.pl/web/paa/28-grudnia-dniem-wolnym-od-pracy": "2026-12-18",
@@ -2623,7 +2621,8 @@
     "https://www.gov.pl/web/paa/9-grudnia-mozliwe-utrudnienia-w-dostepie-do-mapy-sytuacji-radiacyjnej2": "2026-12-18",
     "https://www.gov.pl/web/paa/7-grudnia-mozliwe-utrudnienia-w-dostepie-do-mapy-sytuacji-radiacyjnej": "2026-12-18",
     "https://www.gov.pl/web/paa/delegacja-paa-na-posiedzeniu-ensreg-": "2026-12-18",
-    "https://www.gov.pl/web/paa/komunikat-panstwowej-agencji-atomistyki-w-sprawie-osrodka-jadrowego-w-sarowie": "2026-12-18"
+    "https://www.gov.pl/web/paa/komunikat-panstwowej-agencji-atomistyki-w-sprawie-osrodka-jadrowego-w-sarowie": "2026-12-18",
+    "https://www.gov.pl/web/paa/wesolych-swiat-bozego-narodzenia-zyczy-paa": "2026-12-28"
    },
    "znane": {
     "https://www.gov.pl/web/paa/promieniowanie-jonizujace-w-praktyce-nowy-podcast-ekspertow-paa": "2026-12-18",
@@ -2635,7 +2634,8 @@
     "https://www.gov.pl/web/paa/9-grudnia-mozliwe-utrudnienia-w-dostepie-do-mapy-sytuacji-radiacyjnej2": "2026-12-18",
     "https://www.gov.pl/web/paa/7-grudnia-mozliwe-utrudnienia-w-dostepie-do-mapy-sytuacji-radiacyjnej": "2026-12-18",
     "https://www.gov.pl/web/paa/delegacja-paa-na-posiedzeniu-ensreg-": "2026-12-18",
-    "https://www.gov.pl/web/paa/komunikat-panstwowej-agencji-atomistyki-w-sprawie-osrodka-jadrowego-w-sarowie": "2026-12-18"
+    "https://www.gov.pl/web/paa/komunikat-panstwowej-agencji-atomistyki-w-sprawie-osrodka-jadrowego-w-sarowie": "2026-12-18",
+    "https://www.gov.pl/web/paa/wesolych-swiat-bozego-narodzenia-zyczy-paa": "2026-12-28"
    }
   }
  }
