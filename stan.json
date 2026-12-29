@@ -1,12 +1,15 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-28T13:24:50.616Z",
+ "ostatni_przebieg": "2026-12-29T12:48:10.211Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-23T10:55:50",
    "ostatni_sukces": "2026-12-28T13:24:50.616Z",
-   "bledy_z_rzedu": 0,
-   "ostatni_blad": null,
+   "bledy_z_rzedu": 1,
+   "ostatni_blad": {
+    "czas": "2026-12-29T12:48:10.211Z",
+    "komunikat": "nie mogę odczytać: błąd połączenia (/sejm/term10/processes)"
+   },
    "widziane": {
     "223|2026-12-01T15:36:29": "2026-12-03",
     "316|2026-11-30T10:14:13": "2026-12-03",
@@ -467,8 +470,11 @@
   "eli": {
    "ostatnio_widziany": "2027-12-22T00:00:00",
    "ostatni_sukces": "2026-12-28T13:24:50.616Z",
-   "bledy_z_rzedu": 0,
-   "ostatni_blad": null,
+   "bledy_z_rzedu": 1,
+   "ostatni_blad": {
+    "czas": "2026-12-29T12:48:10.211Z",
+    "komunikat": "nie mogę odczytać: błąd połączenia (/eli/changes/acts)"
+   },
    "widziane": {
     "DU/2025/498|2026-11-26T10:13:30": "2026-12-03",
     "DU/2023/2468|2026-11-26T10:17:46": "2026-12-03",
@@ -2443,8 +2449,8 @@
    }
   },
   "me-aktualnosci": {
-   "ostatnio_widziany": "2026-12-23",
-   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
+   "ostatnio_widziany": "2026-12-28",
+   "ostatni_sukces": "2026-12-29T12:48:10.211Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2484,7 +2490,8 @@
     "https://www.gov.pl/web/energia/wieksza-ochrona-pracownikow-prywatnych-kopaln-rzad-przyjal-projekt-nowelizacji-ustawy-gorniczej": "2026-12-22",
     "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-23-grudnia-2026-r": "2026-12-22",
     "https://www.gov.pl/web/energia/8-mld-zl-na-budowe-pierwszej-elektrowni-jadrowej-ogromne-wzmocnienie-finansowe-inwestycji": "2026-12-28",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-24-28-grudnia-2026-r": "2026-12-28"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-24-28-grudnia-2026-r": "2026-12-28",
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-29-grudnia-2026-r2": "2026-12-29"
    },
    "znane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
@@ -2523,12 +2530,13 @@
     "https://www.gov.pl/web/energia/wieksza-ochrona-pracownikow-prywatnych-kopaln-rzad-przyjal-projekt-nowelizacji-ustawy-gorniczej": "2026-12-22",
     "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-23-grudnia-2026-r": "2026-12-22",
     "https://www.gov.pl/web/energia/8-mld-zl-na-budowe-pierwszej-elektrowni-jadrowej-ogromne-wzmocnienie-finansowe-inwestycji": "2026-12-28",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-24-28-grudnia-2026-r": "2026-12-28"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-w-dniach-24-28-grudnia-2026-r": "2026-12-28",
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-29-grudnia-2026-r2": "2026-12-29"
    }
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-15",
-   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
+   "ostatni_sukces": "2026-12-29T12:48:10.211Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2578,7 +2586,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
+   "ostatni_sukces": "2026-12-29T12:48:10.211Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2608,7 +2616,7 @@
   },
   "paa-aktualnosci": {
    "ostatnio_widziany": "2026-12-23",
-   "ostatni_sukces": "2026-12-28T13:24:50.616Z",
+   "ostatni_sukces": "2026-12-29T12:48:10.211Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
