@@ -1,10 +1,10 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-30T11:59:57.233Z",
+ "ostatni_przebieg": "2026-12-30T17:20:12.380Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-29T10:13:40",
-   "ostatni_sukces": "2026-12-30T11:59:57.233Z",
+   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -474,7 +474,7 @@
   },
   "eli": {
    "ostatnio_widziany": "2027-12-22T00:00:00",
-   "ostatni_sukces": "2026-12-30T11:59:57.233Z",
+   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2452,7 +2452,7 @@
   },
   "me-aktualnosci": {
    "ostatnio_widziany": "2026-12-30",
-   "ostatni_sukces": "2026-12-30T11:59:57.233Z",
+   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2496,7 +2496,8 @@
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-29-grudnia-2026-r2": "2026-12-29",
     "https://www.gov.pl/web/energia/program-ceny-paliwa-nizej-zostanie-przedluzony-to-nizsze-ceny-paliw-i-ochrona-budzetow-polskich-rodzin": "2026-12-29",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-30-grudnia-2026-r": "2026-12-29",
-    "https://www.gov.pl/web/energia/czas-zrozumiec-atom--kampania-ktora-zobaczyly-miliony-polakow": "2026-12-30"
+    "https://www.gov.pl/web/energia/czas-zrozumiec-atom--kampania-ktora-zobaczyly-miliony-polakow": "2026-12-30",
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-31-grudnia-2026-r": "2026-12-30"
    },
    "znane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
@@ -2539,12 +2540,13 @@
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-29-grudnia-2026-r2": "2026-12-29",
     "https://www.gov.pl/web/energia/program-ceny-paliwa-nizej-zostanie-przedluzony-to-nizsze-ceny-paliw-i-ochrona-budzetow-polskich-rodzin": "2026-12-29",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-30-grudnia-2026-r": "2026-12-29",
-    "https://www.gov.pl/web/energia/czas-zrozumiec-atom--kampania-ktora-zobaczyly-miliony-polakow": "2026-12-30"
+    "https://www.gov.pl/web/energia/czas-zrozumiec-atom--kampania-ktora-zobaczyly-miliony-polakow": "2026-12-30",
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-31-grudnia-2026-r": "2026-12-30"
    }
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-29",
-   "ostatni_sukces": "2026-12-30T11:59:57.233Z",
+   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2596,7 +2598,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2026-12-30T11:59:57.233Z",
+   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2626,7 +2628,7 @@
   },
   "paa-aktualnosci": {
    "ostatnio_widziany": "2026-12-23",
-   "ostatni_sukces": "2026-12-30T11:59:57.233Z",
+   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
