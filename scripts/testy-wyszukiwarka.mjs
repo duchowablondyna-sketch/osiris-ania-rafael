@@ -244,8 +244,8 @@ test('Karta lokalizacji: temat i treść maila z filtra (PL i EN)', () => {
   assert.equal(en['gdzie.karta_temat']('30 MW'), 'Site card – 30 MW');
   assert.match(pl['gdzie.karta_tresc']('30 MW'), /Kartę lokalizacji \(30 MW\)/);
   assert.match(en['gdzie.karta_tresc'](''), /a site card\./);
-  const kod = plik('src/gdzie-narzedzia.js');
-  assert.match(kod, /\['kontakt', 'energysourcemap\.com'\]\.join\('@'\)/, 'adres SOURCE w linku');
+  const kod = plik('src/formularz-karty.js');
+  assert.match(kod, /\['kontakt', 'energysourcemap\.com'\]\.join\('@'\)/, 'adres SOURCE w zapasowym linku');
   assert.match(kod, /encodeURIComponent\(t\('gdzie\.karta_temat'/, 'temat zakodowany w adresie mailto');
 });
 

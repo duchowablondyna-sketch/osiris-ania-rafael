@@ -1881,8 +1881,127 @@ button.panel-moce__nazwa:hover {
 }
 
 .gdzie__zamow {
+  padding: 0;
+  font: inherit;
   color: var(--zloto);
   white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Formularz „Zamów Kartę lokalizacji” w dużej karcie (30.12.2026): pola z podpisami nad polem, dwie kolumny
+   na komputerze, jedna na telefonie; pułapka na roboty poza ekranem; status pod przyciskiem. */
+.zamow__wstep {
+  margin: 0 0 12px;
+  color: var(--tekst);
+}
+
+.zamow__pulapka {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.zamow__siatka {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.zamow__pole {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.zamow__pole--szerokie {
+  margin-top: 12px;
+}
+
+.zamow__opc {
+  display: inline;
+  font-size: 0.6875rem;
+}
+
+.zamow input[type='text'],
+.zamow input[type='email'],
+.zamow input[type='tel'],
+.zamow select,
+.zamow textarea {
+  min-height: 40px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--tekst);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 6px;
+}
+
+.zamow textarea {
+  resize: vertical;
+}
+
+.zamow__zgoda {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 14px;
+  font-size: 0.75rem;
+  color: var(--tekst);
+}
+
+.zamow__dane {
+  margin: 8px 0 0;
+  font-size: 0.6875rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.zamow__wyslij {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 22px;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: #0b0d12;
+  background: var(--zloto);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.zamow__wyslij:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.zamow__status {
+  min-height: 1.2em;
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+}
+
+.zamow__status--ok {
+  color: #4ade80;
+}
+
+.zamow__status--blad {
+  color: #f5a524;
+}
+
+.zamow__status a {
+  color: var(--zloto);
+}
+
+@media (max-width: 640px) {
+  .zamow__siatka {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
