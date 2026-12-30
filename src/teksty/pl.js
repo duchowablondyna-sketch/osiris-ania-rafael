@@ -925,6 +925,7 @@ export default {
   'karta.kal_ilosc.zl_kwh_netto': JEDNOSTKI.pl.zl_kwh_netto,
   'karta.kal_ilosc.mln_zl': JEDNOSTKI.pl.mln_zl,
   'karta.kal_warunek_ke': 'po decyzji KE',
+  'karta.kal_minal': 'termin minął',
   'karta.kal_omowienie': 'omówienie ustawy, nie sama ustawa',
   'karta.kal_status.zapowiedz': 'dokument: zapowiedź',
   'karta.kal_status.projekt': 'dokument: projekt',

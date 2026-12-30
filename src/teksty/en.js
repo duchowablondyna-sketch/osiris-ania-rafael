@@ -883,6 +883,7 @@ export default {
   'karta.kal_ilosc.zl_kwh_netto': JEDNOSTKI.en.zl_kwh_netto,
   'karta.kal_ilosc.mln_zl': JEDNOSTKI.en.mln_zl,
   'karta.kal_warunek_ke': 'subject to EC decision',
+  'karta.kal_minal': 'deadline passed',
   'karta.kal_omowienie': 'summary of the act, not the act itself',
   'karta.kal_status.zapowiedz': 'document: announced',
   'karta.kal_status.projekt': 'document: draft',

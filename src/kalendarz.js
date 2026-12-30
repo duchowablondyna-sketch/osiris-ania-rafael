@@ -6,7 +6,7 @@
 import { t, tn, JEZYK, formatDoby, formatMiesiaca, tekstPl } from './jezyk.js';
 // Zapis terminów i wielkości – wspólny ze słownikami i serwerem MCP (M2c): src/kalendarz-format.js, język strony parametrem.
 import { formatTerminu, iloscTerminu } from './kalendarz-format.js';
-import { kluczTerminu, porownajTerminy, najblizszyTermin, pierwszeZdanie, dzisWarszawa } from './kalendarz-licz.js';
+import { kluczTerminu, porownajTerminy, najblizszyTermin, pierwszeZdanie, dzisWarszawa, minal } from './kalendarz-licz.js';
 // Etap A1: przycisk „Pokaż na mapie: planowane elektrownie jądrowe” pod najbliższym terminem (src/atom.js).
 import { przyciskAtomu } from './atom.js';
 
@@ -53,6 +53,14 @@ const tytulDokumentu = (d) => (JEZYK === 'en' ? `${d} ${t('wspolne.po_polsku')}`
 // ── Części wpisu ─────────────────────────────────────────────────────────────
 
 let okienkaGetter = () => null;
+
+// Dzień, według którego oznaczamy terminy, które minęły (czas polski) – ustawiany przy wczytaniu kalendarza.
+let dzisKalendarza = dzisWarszawa();
+
+// Dopisek „termin minął” (plan rozwoju 9.4, decyzja Ani 30.12.2026): przy każdym terminie, którego cały okres skończył się
+// przed dniem dzisKalendarza (ta sama reguła co „Najbliższy termin” – src/kalendarz-licz.js). Tekst wpisu się nie zmienia:
+// nadal mówi, co podaje dokument.
+const dopisekMinal = (x) => (minal(x, dzisKalendarza) ? element('span', 'kal-minal', t('karta.kal_minal')) : null);
 
 // „✓ sprawdzone na oryginale” – przy źródle z poziomem 3 (człowiek porównał z oryginałem). Objaśnienie we wzorze C.
 function znaczekSprawdzone() {
@@ -146,6 +154,8 @@ function karta(w) {
     if (x.wielkosc) opis.append(' · ', element('span', 'liczby', iloscTerminu(x.wielkosc, JEZYK)));
     li.append(opis);
     if (x.warunek === 'decyzja_KE') li.append(element('span', 'kal-warunek', t('karta.kal_warunek_ke')));
+    const minelo = dopisekMinal(x);
+    if (minelo) li.append(minelo);
     terminy.append(li);
   }
   art.append(terminy);
@@ -162,7 +172,10 @@ function odnosnik(w, x, rokWpisu) {
   b.append(element('span', 'kal-termin__data liczby', zapisTerminu(x)), ' ');
   const opis = element('span', null, `${t(`karta.kal_tytul.${w.id}`)} – ${t(`karta.kal_t.${w.id}.${x.id}`)}`);
   if (x.wielkosc) opis.append(` · ${iloscTerminu(x.wielkosc, JEZYK)}`);
-  b.append(opis, ' ', element('span', 'kal-odnosnik__zob', t('karta.kal_zob', rokWpisu)));
+  b.append(opis);
+  const minelo = dopisekMinal(x);
+  if (minelo) b.append(minelo);
+  b.append(' ', element('span', 'kal-odnosnik__zob', t('karta.kal_zob', rokWpisu)));
   b.addEventListener('click', () => przejdzDo(w.id));
   return b;
 }
@@ -278,8 +291,9 @@ export async function pokazKalendarz(kontener, panel, okienka) {
   }
   // Na stronę tylko wpisy z poziomem weryfikacji ≥ 1 (pilnuje też scripts/testy-kalendarz.mjs).
   const wpisy = dane.wpisy.filter((w) => w.poziom_weryfikacji >= 1);
+  dzisKalendarza = dzisWarszawa();
   const wstep = element('div', 'kal-wstep');
   wstep.append(element('p', 'kal-wstep__tekst', t('karta.kal_wstep', data(dane.stan_na))), element('p', 'kal-wstep__podpis', t('slownik.objasnienie')));
   kontener.replaceChildren(wstep, ramkaPrzesuniec(wpisy), osCzasu(wpisy));
-  panel.replaceChildren(...najblizszy(wpisy, dzisWarszawa()));
+  panel.replaceChildren(...najblizszy(wpisy, dzisKalendarza));
 }

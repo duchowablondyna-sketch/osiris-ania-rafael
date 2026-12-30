@@ -2816,6 +2816,16 @@ button.panel-moce__nazwa:hover {
   border-radius: 4px;
 }
 
+.kal-minal {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  font-size: 0.625rem;
+  color: var(--tekst-pomocniczy);
+  border: 1px solid var(--szklo-ramka);
+  border-radius: 4px;
+}
+
 .karta__tresc .kal-wpis__zdanie {
   margin-top: 6px;
   color: var(--tekst);
