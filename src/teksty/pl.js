@@ -328,7 +328,6 @@ export default {
   'karta.prog_bloki_20': 'na mapie · bloki od 20 MW (GEM)',
   'karta.prog_30': 'na mapie · od 30 MW (GEM)',
   'karta.skad_uwaga': 'Rozmiar znaczka elektrowni = moc zainstalowana, nie bieżąca produkcja. Opis wszystkich znaczków: „Co oznaczają znaczki” wyżej.',
-  'karta.klodka': 'Karta lokalizacji – wkrótce',
 
   // ── GDZIE: wolna moc dla odbiorców (PSE) ──
   'moce.tytul': 'Wolna moc dla odbiorców · PSE 220/400 kV',
@@ -507,6 +506,11 @@ export default {
   'gdzie.filtr_nazwa': (tekst) => `„${tekst}”`,
   'gdzie.dokladne': (nazwa, grup) => `Stacja o nazwie „${nazwa}” jest w ${grup} – mogą to być różne miejsca o tej samej nazwie.`,
   'gdzie.nie_sumujemy': 'Moc nie jest sumowana między operatorami ani grupami.',
+  'gdzie.karta_opis': 'Karta lokalizacji – 2 strony faktów o wybranym miejscu, ze źródłami i datami.',
+  'gdzie.karta_zamow': 'Zamów →',
+  'gdzie.karta_temat': (co) => (co ? `Karta lokalizacji – ${co}` : 'Karta lokalizacji'),
+  'gdzie.karta_tresc': (co) =>
+    `Dzień dobry,\n\nproszę o Kartę lokalizacji${co ? ` (${co})` : ''}.\n\nMiejsce lub region: \nPotrzebna moc (MW): \nOd kiedy (rok): \nImię, nazwisko i firma: \n`,
   // ── Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW potrzebujesz?”
   // (bez zwijania, zmiana decyzji 3.12.2026). Kod: src/kalkulator-rce.js, obliczenia: src/kalkulator-rce-licz.js, dane: public/data/rce-historia.json.
   // Zastrzeżenia – objaśnienie SOURCE, nie cytat PSE.
