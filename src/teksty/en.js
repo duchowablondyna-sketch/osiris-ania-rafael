@@ -345,7 +345,6 @@ export default {
   'karta.prog_bloki_20': 'on the map · units of 20 MW and above (GEM)',
   'karta.prog_30': 'on the map · 30 MW and above (GEM)',
   'karta.skad_uwaga': 'Marker size = installed capacity, not current generation. All markers are explained under “What the markers mean” above.',
-  'karta.klodka': 'Site card – coming soon',
 
   // ── WHERE TO CONNECT ──
   'moce.tytul': 'Available connection capacity for large consumers · PSE 220/400 kV',
@@ -502,6 +501,11 @@ export default {
   'gdzie.filtr_nazwa': (tekst) => `“${tekst}”`,
   'gdzie.dokladne': (nazwa, grup) => `A substation named “${nazwa}” is in ${grup} – these may be different places with the same name.`,
   'gdzie.nie_sumujemy': 'Capacity is not added up across operators or groups.',
+  'gdzie.karta_opis': 'Site card – 2 pages of facts about your chosen location, with sources and dates.',
+  'gdzie.karta_zamow': 'Order →',
+  'gdzie.karta_temat': (co) => (co ? `Site card – ${co}` : 'Site card'),
+  'gdzie.karta_tresc': (co) =>
+    `Hello,\n\nI would like a site card${co ? ` (${co})` : ''}.\n\nLocation or region: \nCapacity needed (MW): \nFrom (year): \nName and company: \n`,
   // ── Energy cost calculator at RCE (E2, PR 2) – see pl.js. Disclaimers are a SOURCE explanation, not a PSE quote.
   'kalk.tytul': 'What would the energy cost at the RCE price?',
   'kalk.mw_etykieta': 'Average power draw (MW)',

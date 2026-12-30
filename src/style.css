@@ -1454,14 +1454,6 @@ button.karta__procent:disabled {
   color: var(--tekst);
 }
 
-.karta__klodka {
-  color: var(--tekst-pomocniczy);
-}
-
-.karta__klodka svg {
-  vertical-align: -1px;
-}
-
 .karta__wstep {
   color: var(--tekst);
 }
@@ -1878,6 +1870,27 @@ button.panel-moce__nazwa:hover {
   margin: 4px 0 0;
   font-size: 0.6875rem;
   color: var(--tekst-pomocniczy);
+}
+
+/* Karta lokalizacji – zamówienie mailem (tracer bullet, 30.12.2026). Link złoty jak inne rzeczy, które się otwierają;
+   pole dotyku min. 44 px na telefonie (zasada z CLAUDE.md). */
+.panel-moce .gdzie__karta {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: var(--tekst);
+}
+
+.gdzie__zamow {
+  color: var(--zloto);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .gdzie__zamow {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
 }
 
 @media (max-width: 640px) {

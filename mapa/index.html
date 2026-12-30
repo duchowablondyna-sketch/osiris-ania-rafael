@@ -115,7 +115,6 @@
           <p class="zrodlo"><span class="zrodlo__etykieta">{{wspolne.zrodlo}}</span> <span id="karta-zrodlo">PSE · {{wspolne.wczytywanie}}</span></p>
           <div class="karta__stopka">
             <button type="button" class="panel__wiemy" data-karta="skad" aria-haspopup="dialog">{{panel.wiemy}}</button>
-            <span class="karta__klodka"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor" /><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg> {{karta.klodka}}</span>
           </div>
         </div>
 
@@ -222,6 +221,9 @@
               <p class="gdzie__naglowek" id="gdzie-naglowek"></p>
               <ul class="gdzie__podsumowanie" id="gdzie-podsumowanie" aria-label="{{gdzie.lista_aria}}"></ul>
               <p class="gdzie__nie-sumujemy">{{gdzie.nie_sumujemy}}</p>
+              <!-- Karta lokalizacji (tracer bullet, decyzje Ani 30.12.2026): pod wynikami wyszukiwarki – link do maila
+                   na adres kontaktowy SOURCE z tematem z filtra (src/gdzie-narzedzia.js); bez ceny; bez formularza na stronie. -->
+              <p class="gdzie__karta"><span>{{gdzie.karta_opis}}</span> <a class="gdzie__zamow" id="gdzie-zamow" href="#">{{gdzie.karta_zamow}}</a></p>
             </div>
             <div class="szukaj-mw__brak" id="szukaj-mw-brak" hidden>
               <p id="szukaj-mw-brak-zdanie"></p>

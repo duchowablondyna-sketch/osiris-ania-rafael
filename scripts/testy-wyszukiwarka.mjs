@@ -220,3 +220,38 @@ test('podsumowanie MW (2031, każda stacja i grupa osobno): 50 / 150 / 300 MW u 
   assert.deepEqual(ile(150), [21, 3, 12]);
   assert.deepEqual(ile(300), [16, 0, 0]);
 });
+
+// ── Karta lokalizacji – zamówienie mailem (tracer bullet, decyzje Ani 30.12.2026) ──
+// Link „Zamów →” pod wynikami wyszukiwarki (src/gdzie-narzedzia.js), kłódka „wkrótce” usunięta, w „O nas” adres SOURCE.
+const plik = (p) => readFileSync(resolve(KATALOG, p), 'utf-8');
+const zEncji = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+
+test('Karta lokalizacji: link „Zamów” pod wynikami wyszukiwarki, kłódki „wkrótce” już nie ma', () => {
+  const mapa = plik('mapa/index.html');
+  const wynik = mapa.slice(mapa.indexOf('id="gdzie-wynik"'), mapa.indexOf('</div>', mapa.indexOf('id="gdzie-wynik"')));
+  assert.match(wynik, /id="gdzie-zamow"/, 'link w bloku wyników (widoczny tylko przy działającym filtrze)');
+  assert.doesNotMatch(mapa, /klodka/, 'kłódka usunięta z panelu SKĄD');
+  for (const [jezyk, d] of [['pl', pl], ['en', en]]) {
+    assert.equal(d['karta.klodka'], undefined, `${jezyk}: klucz kłódki usunięty`);
+    for (const k of ['gdzie.karta_opis', 'gdzie.karta_zamow']) assert.equal(typeof d[k], 'string', `${jezyk}: ${k}`);
+    assert.doesNotMatch(d['gdzie.karta_opis'] + d['gdzie.karta_zamow'], /zł|PLN|€|\$|bezpłat|free|cena|price/i, `${jezyk}: bez ceny`);
+  }
+});
+
+test('Karta lokalizacji: temat i treść maila z filtra (PL i EN)', () => {
+  assert.equal(pl['gdzie.karta_temat']('30 MW · Włocławek'), 'Karta lokalizacji – 30 MW · Włocławek');
+  assert.equal(pl['gdzie.karta_temat'](''), 'Karta lokalizacji');
+  assert.equal(en['gdzie.karta_temat']('30 MW'), 'Site card – 30 MW');
+  assert.match(pl['gdzie.karta_tresc']('30 MW'), /Kartę lokalizacji \(30 MW\)/);
+  assert.match(en['gdzie.karta_tresc'](''), /a site card\./);
+  const kod = plik('src/gdzie-narzedzia.js');
+  assert.match(kod, /\['kontakt', 'energysourcemap\.com'\]\.join\('@'\)/, 'adres SOURCE w linku');
+  assert.match(kod, /encodeURIComponent\(t\('gdzie\.karta_temat'/, 'temat zakodowany w adresie mailto');
+});
+
+test('O nas: adres kontaktowy SOURCE (encje), bez adresu ze strony modelki', () => {
+  const onas = zEncji(plik('o-nas/index.html'));
+  assert.match(onas, /href="mailto:kontakt@energysourcemap\.com">kontakt@energysourcemap\.com</);
+  assert.doesNotMatch(onas, /annkolodziejczyk\.com/);
+  assert.doesNotMatch(plik('o-nas/index.html'), /kontakt@energysourcemap/, 'w pliku tylko encje, nie zwykły tekst');
+});
