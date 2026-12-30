@@ -221,9 +221,9 @@
               <p class="gdzie__naglowek" id="gdzie-naglowek"></p>
               <ul class="gdzie__podsumowanie" id="gdzie-podsumowanie" aria-label="{{gdzie.lista_aria}}"></ul>
               <p class="gdzie__nie-sumujemy">{{gdzie.nie_sumujemy}}</p>
-              <!-- Karta lokalizacji (tracer bullet, decyzje Ani 30.12.2026): pod wynikami wyszukiwarki – link do maila
-                   na adres kontaktowy SOURCE z tematem z filtra (src/gdzie-narzedzia.js); bez ceny; bez formularza na stronie. -->
-              <p class="gdzie__karta"><span>{{gdzie.karta_opis}}</span> <a class="gdzie__zamow" id="gdzie-zamow" href="#">{{gdzie.karta_zamow}}</a></p>
+              <!-- Karta lokalizacji (decyzje Ani 30.12.2026): pod wynikami wyszukiwarki – „Zamów →” otwiera dużą kartę „zamow”
+                   z formularzem; moc i miejsce wpisane z filtra (src/gdzie-narzedzia.js, src/formularz-karty.js); bez ceny. -->
+              <p class="gdzie__karta"><span>{{gdzie.karta_opis}}</span> <button type="button" class="gdzie__zamow" id="gdzie-zamow" aria-haspopup="dialog">{{gdzie.karta_zamow}}</button></p>
             </div>
             <div class="szukaj-mw__brak" id="szukaj-mw-brak" hidden>
               <p id="szukaj-mw-brak-zdanie"></p>
@@ -487,6 +487,36 @@
              termin ma źródło przy wpisie; „Źródła” karty mówią to jednym zdaniem (src/karta-duza.js). -->
         <div class="karta-duza__sekcja" id="karta-duza-zmiany" data-karta="zmiany" hidden>
           <div class="kalendarz" id="karta-kalendarz"><p>{{wspolne.wczytywanie}}</p></div>
+        </div>
+        <!-- Zamów Kartę lokalizacji (decyzje Ani 30.12.2026, droga B): formularz wysyła zgłoszenie na /api/karta (ta sama
+             domena, Worker cloudflare/formularz/) – listonosz przesyła je mailem do zespołu SOURCE i niczego nie zapisuje.
+             Pole „strona_www” to pułapka na roboty (ludzie go nie widzą). Logika: src/formularz-karty.js. -->
+        <div class="karta-duza__sekcja" id="karta-duza-zamow" data-karta="zamow" hidden>
+          <p class="zamow__wstep">{{zamow.wstep}}</p>
+          <form class="zamow" id="zamow-form" novalidate>
+            <div class="zamow__pulapka" aria-hidden="true"><label>Strona WWW <input type="text" name="strona_www" tabindex="-1" autocomplete="off"></label></div>
+            <div class="zamow__siatka">
+              <label class="zamow__pole">{{zamow.imie}}<input type="text" name="imie" maxlength="200" autocomplete="name" required></label>
+              <label class="zamow__pole">{{zamow.email}}<input type="email" name="email" maxlength="200" autocomplete="email" required></label>
+              <label class="zamow__pole">{{zamow.telefon}} <span class="zamow__opc">{{zamow.opcjonalnie}}</span><input type="tel" name="telefon" maxlength="50" autocomplete="tel"></label>
+              <label class="zamow__pole">{{zamow.rodzaj}}<select name="rodzaj">
+                <option value="">{{zamow.rodzaj_wybierz}}</option>
+                <option value="zaklad">{{zamow.rodzaj_zaklad}}</option>
+                <option value="centrum">{{zamow.rodzaj_centrum}}</option>
+                <option value="magazyn">{{zamow.rodzaj_magazyn}}</option>
+                <option value="zrodlo">{{zamow.rodzaj_zrodlo}}</option>
+                <option value="inne">{{zamow.rodzaj_inne}}</option>
+              </select></label>
+              <label class="zamow__pole">{{zamow.mw}}<input type="text" name="mw" maxlength="20" inputmode="decimal"></label>
+              <label class="zamow__pole">{{zamow.miejsce}}<input type="text" name="miejsce" maxlength="200"></label>
+              <label class="zamow__pole">{{zamow.rok}}<input type="text" name="rok" maxlength="10" inputmode="numeric"></label>
+            </div>
+            <label class="zamow__pole zamow__pole--szerokie">{{zamow.uwagi}} <span class="zamow__opc">{{zamow.opcjonalnie}}</span><textarea name="uwagi" rows="4" maxlength="3000"></textarea></label>
+            <label class="zamow__zgoda"><input type="checkbox" name="zgoda" required> <span>{{zamow.zgoda}}</span></label>
+            <p class="zamow__dane">{{zamow.dane}}</p>
+            <button type="submit" class="zamow__wyslij">{{zamow.wyslij}}</button>
+            <p class="zamow__status" id="zamow-status" role="status" aria-live="polite"></p>
+          </form>
         </div>
         <section class="karta-duza__zrodla" aria-labelledby="karta-duza-zrodla-tytul">
           <h3 class="karta-duza__podtytul" id="karta-duza-zrodla-tytul">{{karta_duza.zrodla}}</h3>

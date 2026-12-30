@@ -55,7 +55,7 @@ export function otwartaKarta() {
 }
 
 // Karty bez wpisu w stopce – w „Źródłach” jedno zdanie (D6.2b: kalendarz ma źródło przy każdym terminie).
-const ZDANIE_ZRODEL = { zmiany: 'karta_duza.zrodla_kalendarz' };
+const ZDANIE_ZRODEL = { zmiany: 'karta_duza.zrodla_kalendarz', zamow: 'karta_duza.zrodla_zamow' };
 
 // Kopia wpisów stopki dla karty: każdy wpis osobnym akapitem, bez id (daty są już wpisane).
 function kopiaZrodel(nazwa) {

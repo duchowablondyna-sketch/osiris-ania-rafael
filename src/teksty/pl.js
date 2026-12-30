@@ -314,6 +314,8 @@ export default {
   'karta_duza.tytul.wiatr': 'Skąd jest prąd? · Wiatr i słońce teraz',
   'karta_duza.tytul.zmiany': 'Co się zmieni? · Kalendarz',
   'karta_duza.tytul.siec': 'Gdzie się podłączyć? · Wolna moc dla odbiorców',
+  'karta_duza.tytul.zamow': 'Gdzie się podłączyć? · Zamów Kartę lokalizacji',
+  'karta_duza.zrodla_zamow': 'Dane z formularza trafiają mailem tylko do zespołu SOURCE. Strona ich nie zapisuje.',
   'karta_duza.zrodla_kalendarz': 'Źródło każdego terminu podajemy przy wpisie.',
   'karta_duza.metoda_rce': 'Jak liczymy średnie ceny',
 
@@ -511,6 +513,28 @@ export default {
   'gdzie.karta_temat': (co) => (co ? `Karta lokalizacji – ${co}` : 'Karta lokalizacji'),
   'gdzie.karta_tresc': (co) =>
     `Dzień dobry,\n\nproszę o Kartę lokalizacji${co ? ` (${co})` : ''}.\n\nMiejsce lub region: \nPotrzebna moc (MW): \nOd kiedy (rok): \nImię, nazwisko i firma: \n`,
+  'zamow.wstep': 'Karta lokalizacji to 2 strony faktów o wybranym miejscu: wolna moc przy stacjach, linie, źródła prądu w okolicy, ceny – zawsze ze źródłem i datą. Napisz, czego szukasz, a odezwiemy się mailem.',
+  'zamow.imie': 'Imię i nazwisko / firma',
+  'zamow.email': 'E-mail',
+  'zamow.telefon': 'Telefon',
+  'zamow.opcjonalnie': '(opcjonalnie)',
+  'zamow.rodzaj': 'Rodzaj inwestycji',
+  'zamow.rodzaj_wybierz': 'Wybierz…',
+  'zamow.rodzaj_zaklad': 'zakład, produkcja',
+  'zamow.rodzaj_centrum': 'centrum danych',
+  'zamow.rodzaj_magazyn': 'magazyn energii',
+  'zamow.rodzaj_zrodlo': 'źródło energii',
+  'zamow.rodzaj_inne': 'inne',
+  'zamow.mw': 'Potrzebna moc (MW)',
+  'zamow.miejsce': 'Miejsce lub region',
+  'zamow.rok': 'Od kiedy (rok)',
+  'zamow.uwagi': 'Uwagi',
+  'zamow.zgoda': 'Wyrażam zgodę na przetwarzanie moich danych przez zespół SOURCE (Anna Kołodziejczyk, Rafael Knuth) w celu odpowiedzi na to zapytanie.',
+  'zamow.dane': 'Dane trafiają mailem tylko do zespołu SOURCE i służą wyłącznie do odpowiedzi. Strona ich nie zapisuje. Usuniemy je na Twoją prośbę.',
+  'zamow.wyslij': 'Wyślij zapytanie',
+  'zamow.wysylanie': 'Wysyłanie…',
+  'zamow.ok': 'Dziękujemy! Zapytanie zostało wysłane – odezwiemy się mailem.',
+  'zamow.blad': 'Nie udało się wysłać. Spróbuj ponownie albo napisz na',
   // ── Kalkulator kosztu energii po RCE (E2, PR 2; decyzje Ani 3.12.2026): zawsze otwarta ramka pod „Ile MW potrzebujesz?”
   // (bez zwijania, zmiana decyzji 3.12.2026). Kod: src/kalkulator-rce.js, obliczenia: src/kalkulator-rce-licz.js, dane: public/data/rce-historia.json.
   // Zastrzeżenia – objaśnienie SOURCE, nie cytat PSE.

@@ -14,15 +14,8 @@
 import { t, tn } from './jezyk.js';
 import { czytajMw, doPorownania, wierszOperatora } from './wyszukiwarka-mocy.js';
 import { otworzKarte } from './karta-duza.js';
-
-// Karta lokalizacji – zamówienie mailem (tracer bullet, decyzje Ani 30.12.2026): link „Zamów →” pod podsumowaniem
-// otwiera program pocztowy z adresem kontaktowym SOURCE, tematem z filtra („30 MW · Włocławek”) i krótkim
-// szablonem. Nic nie wysyłamy ze strony i niczego nie zapisujemy. Adres składany z części (jak encje w „O nas”).
-const ADRES_KONTAKT = ['kontakt', 'energysourcemap.com'].join('@');
-export function linkZamowienia(mwTekst, nazwa) {
-  const co = [mwTekst, nazwa].filter(Boolean).join(' · ').replace(/\u00a0/g, ' '); // „30 MW · Włocławek” (MW już w formatMw)
-  return `mailto:${ADRES_KONTAKT}?subject=${encodeURIComponent(t('gdzie.karta_temat', co))}&body=${encodeURIComponent(t('gdzie.karta_tresc', co))}`;
-}
+// Karta lokalizacji – formularz w dużej karcie „zamow” (decyzje Ani 30.12.2026); moc i miejsce z filtra.
+import { otworzZamowienie, podlaczFormularz } from './formularz-karty.js';
 
 export function narzedziaGdzie({ formatMw }) {
   const el = (id) => document.getElementById(id);
@@ -35,6 +28,9 @@ export function narzedziaGdzie({ formatMw }) {
   const lista = el('gdzie-podsumowanie');
   const filtrKarty = el('karta-siec-filtr');
   const zamow = el('gdzie-zamow');
+  let doZamowienia = { mw: '', miejsce: '' };
+  podlaczFormularz();
+  zamow?.addEventListener('click', () => otworzZamowienie(zamow, doZamowienia));
   const operatorzy = [];
 
   // Jedna pozycja podsumowania: tekst ze słownika; z wynikiem – przycisk otwierający kartę „siec” przy sekcji
@@ -108,7 +104,8 @@ export function narzedziaGdzie({ formatMw }) {
         ? t('gdzie.naglowek_mw', rok, formatMw(mw.mw))
         : t('gdzie.naglowek_nazwa', nazwa);
     lista.replaceChildren(...wyniki.map(({ op, w }) => pozycja(op, w, { mw: dzialaMw, nazwa: dzialaNazwa })));
-    if (zamow) zamow.href = linkZamowienia(dzialaMw ? formatMw(mw.mw) : '', dzialaNazwa ? nazwa : '');
+    // „Zamów →”: moc (sama liczba, bez „MW”) i nazwa z filtra trafiają do formularza.
+    doZamowienia = { mw: dzialaMw ? String(mw.mw) : '', miejsce: dzialaNazwa ? nazwa : '' };
   }
 
   poleMw.addEventListener('input', odswiez);
