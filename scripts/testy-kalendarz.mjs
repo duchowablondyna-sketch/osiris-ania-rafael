@@ -239,3 +239,23 @@ test('D6.2b: pierwsze zdanie każdego wpisu (PL i EN) – początek tekstu, koń
   assert.equal(pierwszeZdanie('Ustawa wchodzi w życie 1 stycznia 2027 r. Wsparcie jest.'), 'Ustawa wchodzi w życie 1 stycznia 2027 r.');
   assert.equal(pierwszeZdanie('Program z 2020 r. podawał 2022.'), 'Program z 2020 r. podawał 2022.');
 });
+
+// ── Dopisek „termin minął” (decyzja Ani 30.12.2026, plan rozwoju 9.4) – src/kalendarz.js, ta sama reguła minal() ──
+test('Termin minął: umowa EPC (do końca 2026 r.) – trwa do 31.12.2026, minęła od 1.01.2027; Rybnik 2026–2027 trwa cały 2027', () => {
+  const termin = (wpis, id) => W.find((w) => w.id === wpis).terminy.find((x) => x.id === id);
+  const epc = termin('ej1-umowa-epc', 'umowa-epc');
+  assert.ok(!minal(epc, '2026-12-31'), '31.12.2026 – termin EPC jeszcze trwa');
+  assert.ok(minal(epc, '2027-01-01'), '1.01.2027 – termin EPC minął');
+  const rybnik = termin('rybnik-bloki-5-8', 'wylaczenie');
+  assert.ok(!minal(rybnik, '2027-12-31'), 'Rybnik (2026–2027) – bez dopisku przez cały 2027 r.');
+});
+
+test('Termin minął: napis w obu słownikach i dopisek w kodzie karty', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const pl = await readFile(new URL('../src/teksty/pl.js', import.meta.url), 'utf8');
+  const en = await readFile(new URL('../src/teksty/en.js', import.meta.url), 'utf8');
+  const kod = await readFile(new URL('../src/kalendarz.js', import.meta.url), 'utf8');
+  assert.match(pl, /'karta\.kal_minal': 'termin minął'/);
+  assert.match(en, /'karta\.kal_minal': 'deadline passed'/);
+  assert.match(kod, /minal\(x, dzisKalendarza\)/, 'dopisek liczony tą samą regułą co „Najbliższy termin”');
+});
