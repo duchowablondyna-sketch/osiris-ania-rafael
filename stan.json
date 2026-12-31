@@ -1,10 +1,10 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-31T12:29:50.992Z",
+ "ostatni_przebieg": "2026-12-31T17:32:42.363Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-31T10:31:22",
-   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
+   "ostatni_sukces": "2026-12-31T17:32:42.363Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -482,7 +482,7 @@
   },
   "eli": {
    "ostatnio_widziany": "2027-12-22T00:00:00",
-   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
+   "ostatni_sukces": "2026-12-31T17:32:42.363Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2461,8 +2461,11 @@
   "me-aktualnosci": {
    "ostatnio_widziany": "2026-12-31",
    "ostatni_sukces": "2026-12-31T12:29:50.992Z",
-   "bledy_z_rzedu": 0,
-   "ostatni_blad": null,
+   "bledy_z_rzedu": 1,
+   "ostatni_blad": {
+    "czas": "2026-12-31T17:32:42.363Z",
+    "komunikat": "nie mogę odczytać: błąd połączenia (/web/energia/aktualnosci)"
+   },
    "widziane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-2-grudnia-2026-r": "2026-12-03",
@@ -2556,7 +2559,7 @@
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-29",
-   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
+   "ostatni_sukces": "2026-12-31T17:32:42.363Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2608,7 +2611,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
+   "ostatni_sukces": "2026-12-31T17:32:42.363Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2639,8 +2642,11 @@
   "paa-aktualnosci": {
    "ostatnio_widziany": "2026-12-23",
    "ostatni_sukces": "2026-12-31T12:29:50.992Z",
-   "bledy_z_rzedu": 0,
-   "ostatni_blad": null,
+   "bledy_z_rzedu": 1,
+   "ostatni_blad": {
+    "czas": "2026-12-31T17:32:42.363Z",
+    "komunikat": "nie mogę odczytać: błąd połączenia (/web/paa/aktualnosci2)"
+   },
    "widziane": {
     "https://www.gov.pl/web/paa/promieniowanie-jonizujace-w-praktyce-nowy-podcast-ekspertow-paa": "2026-12-18",
     "https://www.gov.pl/web/paa/28-grudnia-dniem-wolnym-od-pracy": "2026-12-18",
