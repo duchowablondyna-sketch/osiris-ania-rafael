@@ -1,10 +1,10 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2026-12-30T17:20:12.380Z",
+ "ostatni_przebieg": "2026-12-31T12:29:50.992Z",
  "zrodla": {
   "sejm-api": {
-   "ostatnio_widziany": "2026-12-29T10:13:40",
-   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
+   "ostatnio_widziany": "2026-12-31T10:31:22",
+   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -292,7 +292,11 @@
     "827|2026-12-29T09:16:04": "2026-12-29",
     "2823|2026-12-29T09:20:04": "2026-12-29",
     "3527|2026-12-29T10:13:16": "2026-12-29",
-    "3528|2026-12-29T10:13:40": "2026-12-29"
+    "3528|2026-12-29T10:13:40": "2026-12-29",
+    "3529|2026-12-31T10:16:11": "2026-12-31",
+    "3530|2026-12-31T10:31:22": "2026-12-31",
+    "3531|2026-12-31T10:17:53": "2026-12-31",
+    "3532|2026-12-31T10:26:10": "2026-12-31"
    },
    "znane": {
     "223": "2026-12-03",
@@ -467,6 +471,10 @@
     "3526": "2026-12-18",
     "3527": "2026-12-29",
     "3528": "2026-12-29",
+    "3529": "2026-12-31",
+    "3530": "2026-12-31",
+    "3531": "2026-12-31",
+    "3532": "2026-12-31",
     "18208-z": "2026-12-04",
     "18216-z": "2026-12-04",
     "18270-z": "2026-12-18"
@@ -474,7 +482,7 @@
   },
   "eli": {
    "ostatnio_widziany": "2027-12-22T00:00:00",
-   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
+   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2451,8 +2459,8 @@
    }
   },
   "me-aktualnosci": {
-   "ostatnio_widziany": "2026-12-30",
-   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
+   "ostatnio_widziany": "2026-12-31",
+   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2497,7 +2505,8 @@
     "https://www.gov.pl/web/energia/program-ceny-paliwa-nizej-zostanie-przedluzony-to-nizsze-ceny-paliw-i-ochrona-budzetow-polskich-rodzin": "2026-12-29",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-30-grudnia-2026-r": "2026-12-29",
     "https://www.gov.pl/web/energia/czas-zrozumiec-atom--kampania-ktora-zobaczyly-miliony-polakow": "2026-12-30",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-31-grudnia-2026-r": "2026-12-30"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-31-grudnia-2026-r": "2026-12-30",
+    "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-w-dniach-1-4-stycznia-2027-r": "2026-12-31"
    },
    "znane": {
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-3-grudnia-2026-r": "2026-12-03",
@@ -2541,12 +2550,13 @@
     "https://www.gov.pl/web/energia/program-ceny-paliwa-nizej-zostanie-przedluzony-to-nizsze-ceny-paliw-i-ochrona-budzetow-polskich-rodzin": "2026-12-29",
     "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-30-grudnia-2026-r": "2026-12-29",
     "https://www.gov.pl/web/energia/czas-zrozumiec-atom--kampania-ktora-zobaczyly-miliony-polakow": "2026-12-30",
-    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-31-grudnia-2026-r": "2026-12-30"
+    "https://www.gov.pl/web/energia/maksymalna-cena-detaliczna-paliw-obowiazujaca-31-grudnia-2026-r": "2026-12-30",
+    "https://www.gov.pl/web/energia/minister-energii-podal-maksymalne-ceny-detaliczne-paliw-obowiazujace-w-dniach-1-4-stycznia-2027-r": "2026-12-31"
    }
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-29",
-   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
+   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2598,7 +2608,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
+   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -2628,7 +2638,7 @@
   },
   "paa-aktualnosci": {
    "ostatnio_widziany": "2026-12-23",
-   "ostatni_sukces": "2026-12-30T17:20:12.380Z",
+   "ostatni_sukces": "2026-12-31T12:29:50.992Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
