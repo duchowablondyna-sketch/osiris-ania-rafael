@@ -165,3 +165,18 @@ body.o-nas {
 .o-nas__prawa p {
   margin: 0;
 }
+
+/* Polityka prywatności (1.01.2027) – ta sama strona tekstowa co „O nas”: data wersji pod tytułem i zwykłe listy. */
+.o-nas__wersja {
+  color: var(--tekst-pomocniczy);
+  font-size: 1rem;
+}
+
+.o-nas__lista {
+  margin: 0 0 14px;
+  padding-left: 1.2em;
+}
+
+.o-nas__lista li {
+  margin: 0 0 6px;
+}

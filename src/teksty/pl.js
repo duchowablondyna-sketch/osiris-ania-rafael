@@ -888,6 +888,74 @@ export default {
   'onas.strona_glowna': 'Strona główna',
   'onas.mapa': 'Mapa',
   'onas.zrodla_info': 'Źródła i licencje wszystkich danych – w stopce mapy.',
+  // ── Strona „Polityka prywatności” (/polityka-prywatnosci/; decyzje Ani 1.01.2027: administratorzy – Anna Kołodziejczyk
+  // i Rafael Knuth; maile 12 miesięcy od ostatniego kontaktu). Prosty język; tylko to, co strona naprawdę robi
+  // (inwentaryzacja 1.01.2027: brak ciasteczek i analityki, localStorage – wielkość tekstu, sessionStorage – otwarte okna,
+  // kafelki NASA GIBS, formularz przez Worker source-formularz). Tekst do przeczytania przez prawnika przed sprzedażą. ──
+  'prywatnosc.meta.tytul': 'Polityka prywatności · SOURCE – energia w Polsce',
+  'prywatnosc.meta.opis': 'Jakie dane zbiera SOURCE, po co i jak długo je trzymamy. Bez ciasteczek i bez analityki.',
+  'prywatnosc.tytul': 'Polityka prywatności',
+  'prywatnosc.wersja': 'Wersja z 1 stycznia 2027\u00a0r.',
+  'prywatnosc.wstep':
+    'Piszemy prosto, co dzieje się z Twoimi danymi na stronie energysourcemap.com. Zbieramy tylko to, co sam nam wyślesz.',
+  'prywatnosc.kto_tytul': 'Kto odpowiada za Twoje dane',
+  'prywatnosc.kto':
+    'Administratorami danych są twórcy SOURCE: Anna Kołodziejczyk i Rafael Knuth. We wszystkich sprawach danych pisz na adres',
+  'prywatnosc.formularz_tytul': 'Formularz „Zamów Kartę lokalizacji”',
+  'prywatnosc.formularz_dane':
+    '<strong>Jakie dane:</strong> imię i nazwisko lub nazwa firmy, e-mail, telefon (jeśli go podasz), rodzaj inwestycji, potrzebna moc, ' +
+    'miejsce lub region, rok, uwagi oraz język strony, z której wysyłasz zapytanie.',
+  'prywatnosc.formularz_cel':
+    '<strong>Po co i na jakiej podstawie:</strong> żeby odpowiedzieć na Twoje zapytanie i przygotować Kartę lokalizacji. ' +
+    'Podstawą jest Twoja zgoda, którą zaznaczasz w formularzu (art. 6 ust. 1 lit. a RODO). Podanie danych jest dobrowolne, ' +
+    'ale bez imienia lub nazwy firmy, adresu e-mail i zgody nie możemy odpowiedzieć.',
+  'prywatnosc.formularz_droga':
+    '<strong>Jak to działa:</strong> strona nie zapisuje danych z formularza w żadnej bazie. Formularz wysyła je jednym mailem ' +
+    'do zespołu SOURCE – przez serwer Cloudflare – a mail trafia do naszej skrzynki Gmail.',
+  'prywatnosc.formularz_czas':
+    '<strong>Jak długo:</strong> 12\u00a0miesięcy od ostatniego kontaktu z Tobą. Wcześniej usuniemy dane, gdy wycofasz zgodę ' +
+    'albo poprosisz o ich usunięcie. Jeśli zaczniemy współpracę, zasady przechowywania ustalimy w umowie.',
+  'prywatnosc.poczta_tytul': 'Maile na kontakt@energysourcemap.com',
+  'prywatnosc.poczta':
+    'Gdy piszesz do nas maila, dostajemy Twój adres i treść wiadomości. Trzymamy je po to, żeby odpowiedzieć i prowadzić rozmowę ' +
+    '(nasz prawnie uzasadniony interes – art. 6 ust. 1 lit. f RODO), przez 12\u00a0miesięcy od ostatniego kontaktu.',
+  'prywatnosc.komu_tytul': 'Komu przekazujemy dane',
+  'prywatnosc.komu':
+    'Nie sprzedajemy danych i nie używamy ich do reklam. Korzystamy z usług dwóch firm, które technicznie przesyłają lub przechowują dane:',
+  'prywatnosc.komu_cloudflare':
+    '<strong>Cloudflare</strong> – utrzymuje stronę, przesyła dane z formularza i maile wysłane na adres kontakt@energysourcemap.com;',
+  'prywatnosc.komu_google': '<strong>Google</strong> – skrzynka Gmail, do której trafiają zapytania i maile.',
+  'prywatnosc.komu_usa':
+    'Te firmy mogą przetwarzać dane także poza Europejskim Obszarem Gospodarczym, w tym w USA. Przekazanie zabezpieczają ' +
+    'mechanizmy przewidziane w RODO, na przykład standardowe klauzule umowne albo program EU-US Data Privacy Framework.',
+  'prywatnosc.strona_tytul': 'Odwiedziny strony',
+  'prywatnosc.strona_bez':
+    'Strona nie używa ciasteczek (cookies), narzędzi analitycznych ani reklam. Nie śledzimy, co robisz na stronie.',
+  'prywatnosc.strona_serwer':
+    'Żeby strona mogła się wyświetlić, serwery Cloudflare technicznie widzą adres IP Twojego urządzenia i rodzaj przeglądarki. ' +
+    'Nie robimy z tego statystyk ani profili. Czcionki są na naszym serwerze.',
+  'prywatnosc.strona_nasa':
+    'Zdjęcia satelitarne na mapie przeglądarka pobiera bezpośrednio z serwera NASA (gibs.earthdata.nasa.gov), więc NASA widzi adres IP urządzenia.',
+  'prywatnosc.strona_pamiec':
+    'Strona zapisuje w pamięci Twojej przeglądarki tylko dwie rzeczy: wybraną wielkość tekstu w dużych kartach i to, które okno ' +
+    'na mapie było otwarte (do zamknięcia karty przeglądarki). Te informacje nie wychodzą z Twojego urządzenia; możesz je usunąć ' +
+    'w ustawieniach przeglądarki.',
+  'prywatnosc.prawa_tytul': 'Twoje prawa',
+  'prywatnosc.prawa': 'Wystarczy mail na adres podany wyżej. Masz prawo:',
+  'prywatnosc.prawa_dostep': 'dowiedzieć się, jakie Twoje dane mamy, dostać ich kopię i poprawić je;',
+  'prywatnosc.prawa_usuniecie': 'zażądać usunięcia danych albo ograniczenia ich przetwarzania oraz przeniesienia ich do kogoś innego;',
+  'prywatnosc.prawa_zgoda':
+    'w każdej chwili wycofać zgodę – to nie zmienia tego, że wcześniejsze przetwarzanie było zgodne z prawem;',
+  'prywatnosc.prawa_sprzeciw': 'sprzeciwić się przetwarzaniu danych z maili, które do nas wysłałeś;',
+  'prywatnosc.prawa_skarga':
+    'złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (<a href="https://uodo.gov.pl" target="_blank" rel="noopener noreferrer">uodo.gov.pl<span class="tylko-czytnik"> (otwiera się w nowej karcie)</span></a>).',
+  'prywatnosc.profilowanie': 'Nie podejmujemy decyzji automatycznie i nie profilujemy.',
+  'prywatnosc.zmiany_tytul': 'Zmiany',
+  'prywatnosc.zmiany': 'Gdy zmienimy tę politykę, nowa wersja pojawi się na tej stronie z nową datą.',
+  'onas.prywatnosc': 'Polityka prywatności',
+  'zamow.polityka': 'Polityka prywatności',
+  'stopka.prywatnosc': 'Polityka prywatności: jakie dane zbiera SOURCE i jak długo je trzymamy – ',
+  'stopka.prywatnosc_link': 'przeczytaj',
   'stopka.o_nas': 'O nas',
   // Prawa autorskie (decyzja Ani 25.11.2026): komputer – w wierszu stopki obok „O nas”; telefon – na górze rozwiniętej
   // sekcji „Źródła i licencje”; zawsze na dole strony „O nas”. Jeden tekst dla wszystkich trzech miejsc.

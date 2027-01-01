@@ -513,7 +513,7 @@
             </div>
             <label class="zamow__pole zamow__pole--szerokie">{{zamow.uwagi}} <span class="zamow__opc">{{zamow.opcjonalnie}}</span><textarea name="uwagi" rows="4" maxlength="3000"></textarea></label>
             <label class="zamow__zgoda"><input type="checkbox" name="zgoda" required> <span>{{zamow.zgoda}}</span></label>
-            <p class="zamow__dane">{{zamow.dane}}</p>
+            <p class="zamow__dane">{{zamow.dane}} <a href="{{@adres:prywatnosc}}">{{zamow.polityka}}</a></p>
             <button type="submit" class="zamow__wyslij">{{zamow.wyslij}}</button>
             <p class="zamow__status" id="zamow-status" role="status" aria-live="polite"></p>
           </form>
