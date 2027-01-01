@@ -23,8 +23,8 @@ const GEM = {
   'nowa-huta': 'Nowa Huta nuclear power plant',
   'tarnobrzeg-stalowa-wola': 'Tarnobrzeg Special Economic Zone nuclear power plant',
 };
-const POLA = ['id', 'nazwa_pl', 'nazwa_en', 'inwestor', 'technologia', 'moc', 'kroki', 'dokladnosc', 'wspolrzedne_zrodlo', 'poziom'];
-const WYMAGANE = POLA.filter((p) => p !== 'moc');
+const POLA = ['id', 'nazwa_pl', 'nazwa_en', 'inwestor', 'technologia', 'moc', 'kroki', 'licznik', 'dokladnosc', 'wspolrzedne_zrodlo', 'poziom'];
+const WYMAGANE = POLA.filter((p) => p !== 'moc' && p !== 'licznik');
 const POLA_KROKU = ['data', 'rodzaj', 'organ', 'zrodlo_nazwa', 'zrodlo_url', 'zrodlo_data'];
 const POLA_MOCY = ['bloki', 'mwe', 'zrodlo_nazwa', 'zrodlo_url', 'zrodlo_data'];
 // Klucze słowników, których używa src/atom.js (stałe; składane – rodzaj i organ kroku – sprawdzane niżej z danych).
@@ -120,4 +120,58 @@ test('organ decyzji zasadniczej: wszędzie Minister Klimatu i Środowiska (decyz
   assert.equal(pl['atom.organ.minister_klimatu_i_srodowiska'], 'Minister Klimatu i Środowiska');
   assert.equal(en['atom.organ.minister_klimatu_i_srodowiska'], 'Minister of Climate and Environment');
   assert.ok(!Object.keys(pl).some((k) => k.startsWith('atom.organ.ministerstwo')));
+});
+
+// ── Licznik postępu budowy (plan 9.4 / W1; decyzje Ani 1.01.2027: tylko Lubiatowo-Kopalino, blok 1, w okienku punktu) ──
+// Źródła przeczytane przez Anię 1.01.2027 (poziom 3): komunikat PAA z 02.12.2026 (termin uzupełnienia wniosku 27.02.2027),
+// strona PAA „Licencjonowanie obiektów jądrowych”, Prawo atomowe (Dz.U. 2026 poz. 1) art. 4 ust. 1 pkt 2.
+import { KROKI_BUDOWY } from '../src/atom-kroki.js';
+
+test('licznik budowy: tylko przy Lubiatowie, blok 1, 7 kroków; dziś 0 potwierdzonych; fakt PAA ze źródłem', () => {
+  for (const p of punkty) assert.equal('licznik' in p, p.id === 'lubiatowo', `${p.id}: licznik tylko przy Lubiatowie`);
+  const l = punkty.find((p) => p.id === 'lubiatowo').licznik;
+  assert.deepEqual(Object.keys(l).sort(), ['blok', 'postepowanie', 'potwierdzone', 'stan_na'].sort());
+  assert.equal(l.blok, 1);
+  assert.ok(prawdziwaData(l.stan_na));
+  assert.equal(KROKI_BUDOWY.length, 7);
+  assert.deepEqual(KROKI_BUDOWY, ['zezwolenie_budowa', 'pierwszy_beton', 'zezwolenie_rozruch', 'zaladunek_paliwa', 'krytycznosc', 'energia_do_sieci', 'praca_komercyjna']);
+  // Stan na 1.01.2027: żaden krok nie jest potwierdzony dokumentem.
+  assert.deepEqual(l.potwierdzone, []);
+  const p = l.postepowanie;
+  assert.deepEqual(
+    { data: p.data, rodzaj: p.rodzaj, termin: p.termin, organ: p.organ, zrodlo_data: p.zrodlo_data },
+    { data: '2026-11-27', rodzaj: 'termin_uzupelnienia_wniosku', termin: '2027-02-27', organ: 'prezes_paa', zrodlo_data: '2026-12-02' },
+  );
+  assert.match(p.zrodlo_url, /^https:\/\/www\.gov\.pl\/web\/paa\/termin-uzupelnienia-wniosku-[\w-]+lubiatowo-kopalino[\w-]*$/);
+});
+
+test('licznik budowy: potwierdzony krok – tylko z listy, po kolei, z datą i dokumentem (gdy się pojawi)', () => {
+  const l = punkty.find((p) => p.id === 'lubiatowo').licznik;
+  let poprzedni = -1;
+  for (const k of l.potwierdzone) {
+    assert.deepEqual(Object.keys(k).sort(), ['data', 'krok', 'zrodlo_data', 'zrodlo_nazwa', 'zrodlo_url'].sort(), JSON.stringify(k));
+    const i = KROKI_BUDOWY.indexOf(k.krok);
+    assert.ok(i > poprzedni, `krok poza kolejnością albo spoza listy: ${k.krok}`);
+    poprzedni = i;
+    assert.ok(prawdziwaData(k.data) && prawdziwaData(k.zrodlo_data), k.krok);
+    assert.match(k.zrodlo_url, /^https:\/\/\S+$/);
+  }
+});
+
+test('licznik budowy: teksty PL/EN – 7 nazw kroków, wynik „n z 7”, zastrzeżenie „nie procent”, fakt PAA z terminem', () => {
+  for (const k of KROKI_BUDOWY) assert.ok(`atom.krok_budowy.${k}` in pl && `atom.krok_budowy.${k}` in en, k);
+  for (const k of ['atom.licznik_tytul', 'atom.licznik_wynik', 'atom.licznik_zastrzezenie', 'atom.licznik_jakie', 'atom.licznik_terminy', 'atom.postepowanie.termin_uzupelnienia_wniosku']) {
+    assert.ok(k in pl && k in en, k);
+  }
+  assert.equal(pl['atom.licznik_wynik'](0, 7), '0 z 7 kroków potwierdzonych dokumentem');
+  assert.equal(en['atom.licznik_wynik'](0, 7), '0 of 7 steps confirmed by a document');
+  assert.equal(pl['atom.licznik_tytul'](1), 'Postęp budowy – blok 1');
+  assert.match(pl['atom.licznik_zastrzezenie'], /nie jest procent budowy ani szansa/);
+  assert.match(en['atom.licznik_zastrzezenie'], /not a percentage of construction or a chance/);
+  assert.match(pl['atom.postepowanie.termin_uzupelnienia_wniosku']('27.02.2027'), /termin uzupełnienia wniosku o zezwolenie na budowę: 27\.02\.2027$/);
+  // Fakty, nie ocena: bez „opóźni”, „zagroż”, „delay”, „risk”.
+  for (const k of Object.keys(pl).filter((x) => x.startsWith('atom.licznik') || x.startsWith('atom.krok_budowy') || x.startsWith('atom.postepowanie'))) {
+    const tekst = (w) => (typeof w === 'function' ? w('X', 'Y') : w);
+    assert.ok(!/opóźni|zagroż|delay|risk/i.test(`${tekst(pl[k])} ${tekst(en[k])}`), k);
+  }
 });

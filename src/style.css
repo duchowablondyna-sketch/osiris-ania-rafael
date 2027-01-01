@@ -4094,3 +4094,51 @@ button.panel-moce__nazwa:hover {
     width: 100%;
   }
 }
+
+/* Licznik postępu budowy w okienku Lubiatowa (plan 9.4 / W1, decyzje Ani 1.01.2027): 7 kropek – pełna = krok
+   potwierdzony dokumentem, pusta obwódka = jeszcze nie. Kolor punktu atomu (fuksja), bez ruchu. */
+.okienko-atom__licznik {
+  margin-top: 8px;
+}
+
+.okienko-atom__licznik-wiersz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.okienko-atom__kropki {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.okienko-atom__kropka {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--kolor-atom);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.okienko-atom__kropka--jest {
+  background: var(--kolor-atom);
+}
+
+.okienko-atom__licznik-wynik {
+  font-weight: 600;
+}
+
+.okienko-atom__licznik-kroki summary {
+  cursor: pointer;
+  color: var(--zloto);
+  font-size: 0.75rem;
+}
+
+.okienko-atom__licznik-kroki ol {
+  margin: 4px 0 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--tekst-pomocniczy);
+}

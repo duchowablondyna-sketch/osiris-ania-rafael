@@ -43,6 +43,20 @@
             "zrodlo_data": "2026-03-31"
           }
         ],
+        "licznik": {
+          "blok": 1,
+          "stan_na": "2027-01-01",
+          "potwierdzone": [],
+          "postepowanie": {
+            "data": "2026-11-27",
+            "rodzaj": "termin_uzupelnienia_wniosku",
+            "termin": "2027-02-27",
+            "organ": "prezes_paa",
+            "zrodlo_nazwa": "gov.pl/web/paa",
+            "zrodlo_url": "https://www.gov.pl/web/paa/termin-uzupelnienia-wniosku-o-wydanie-zezwolenia-na-budowe-elektrowni-jadrowej-w-lokalizacji-lubiatowo-kopalino-przedluzony-na-wniosek-spolki-polskie-elektrownie-jadrowe",
+            "zrodlo_data": "2026-12-02"
+          }
+        },
         "dokladnosc": "approximate",
         "wspolrzedne_zrodlo": "GEM, wydanie 09.2026",
         "poziom": 3
