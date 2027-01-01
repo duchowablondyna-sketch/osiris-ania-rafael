@@ -17,6 +17,8 @@ const zrodlaMd = readFileSync(resolve(REPO, 'ZRODLA.md'), 'utf-8');
 const WYJATKI_HOSTOW = {
   'creativecommons.org': 'link do tekstu licencji CC BY 4.0 zapisany w danych GEM (scripts/wyciag-gem.py) – skrypt się z nim nie łączy',
   'schemas.openxmlformats.org': 'nazwa przestrzeni nazw XML formatu XLSX (scripts/wyciag-gem.py) – to nie adres do pobrania',
+  'www.sitemaps.org': 'nazwa przestrzeni nazw XML pliku sitemap.xml (scripts/jezyki.mjs, SEO 1.01.2027) – to nie adres do pobrania',
+  'www.w3.org': 'nazwa przestrzeni nazw xhtml (hreflang) w sitemap.xml (scripts/jezyki.mjs, SEO 1.01.2027) – to nie adres do pobrania',
 };
 
 const POLA = ['id', 'nazwa', 'wydawca', 'adresy', 'rodzaj', 'odczyt', 'licencja', 'warunki_url', 'robots',
