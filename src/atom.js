@@ -14,6 +14,7 @@ import { t, tn, liczba, formatDoby, formatMiesiaca, JEZYK } from './jezyk.js';
 import { naZmianePanelu, otwartyPanel } from './panele.js';
 import { obrazekPodpisu } from './moce.js';
 import { WYGLAD_ATOMU } from './atom-wyglad.js';
+import { KROKI_BUDOWY } from './atom-kroki.js';
 
 export const PLIK_ATOMU = 'data/atom-planowane.json';
 const DANE_GEM = '2026-09'; // współrzędne: wyciąg GEM, wydanie 09.2026
@@ -78,6 +79,43 @@ function linia(el, tekst, klasa) {
   return s;
 }
 
+// ── Licznik postępu budowy (plan rozwoju 9.4, W1; decyzje Ani 1.01.2027: tylko Lubiatowo-Kopalino, blok 1, w tym okienku) ──
+// Lista 7 kroków i zasady – src/atom-kroki.js (liczy się tylko krok potwierdzony dokumentem, jak pieczątka w książeczce).
+
+const ZNAK_JEST = '\u25CF'; // ● krok potwierdzony
+const ZNAK_BRAK = '\u25CB'; // ○ jeszcze nie
+
+export function licznikBudowy(l) {
+  const potwierdzone = new Set(l.potwierdzone.map((k) => k.krok));
+  const el = element('div', 'okienko-atom__licznik');
+  el.append(element('span', 'okienko-gem__sekcja', t('atom.licznik_tytul', l.blok)));
+  const wiersz = element('div', 'okienko-atom__licznik-wiersz');
+  const kropki = element('span', 'okienko-atom__kropki');
+  kropki.setAttribute('aria-hidden', 'true');
+  for (const k of KROKI_BUDOWY) kropki.append(element('span', `okienko-atom__kropka${potwierdzone.has(k) ? ' okienko-atom__kropka--jest' : ''}`));
+  wiersz.append(kropki, element('span', 'okienko-atom__licznik-wynik', t('atom.licznik_wynik', potwierdzone.size, KROKI_BUDOWY.length)));
+  el.append(wiersz);
+  const p = l.postepowanie;
+  const fakt = linia(el, `${data(p.data)} – ${t(`atom.postepowanie.${p.rodzaj}`, data(p.termin))} · `);
+  fakt.append(linkZrodla(p));
+  linia(el, t('atom.licznik_zastrzezenie'), 'okienko-gem__podpis');
+  // Nazwy kroków – po rozwinięciu (warstwa 3), żeby okienko zostało krótkie; działa z klawiatury i na dotyk.
+  const wiecej = element('details', 'okienko-atom__licznik-kroki');
+  wiecej.append(element('summary', null, t('atom.licznik_jakie')));
+  const lista = element('ol', null);
+  for (const k of KROKI_BUDOWY) {
+    const jest = l.potwierdzone.find((x) => x.krok === k);
+    const znak = jest ? ZNAK_JEST : ZNAK_BRAK;
+    const li = element('li', null, `${znak} ${t(`atom.krok_budowy.${k}`)}`);
+    if (jest) li.append(` – ${data(jest.data)} · `, linkZrodla(jest));
+    lista.append(li);
+  }
+  wiecej.append(lista);
+  el.append(wiecej);
+  linia(el, t('atom.licznik_terminy'), 'okienko-gem__podpis');
+  return el;
+}
+
 export function trescOkienkaAtomu(p) {
   const el = element('div', 'okienko-gem okienko-atom');
   el.append(element('strong', null, JEZYK === 'en' ? p.nazwa_en : p.nazwa_pl));
@@ -100,6 +138,7 @@ export function trescOkienkaAtomu(p) {
     lista.append(li);
   }
   el.append(lista);
+  if (p.licznik) el.append(licznikBudowy(p.licznik));
   const dol = linijkaZrodla('GEM', 'dane', formatMiesiaca(DANE_GEM));
   dol.prepend(`${t('atom.lokalizacja')} · `);
   dol.classList.add('okienko-gem__dol');
