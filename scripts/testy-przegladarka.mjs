@@ -23,7 +23,7 @@ import en from '../src/teksty/en.js';
 const KATALOG = resolve(import.meta.dirname, '..');
 const PORT = 4173;
 const BAZA = `http://127.0.0.1:${PORT}`;
-const STRONY = ['/', '/mapa/', '/en/', '/en/map/', '/o-nas/', '/en/about/'];
+const STRONY = ['/', '/mapa/', '/en/', '/en/map/', '/o-nas/', '/en/about/', '/polityka-prywatnosci/', '/en/privacy/'];
 const MAPY = new Set(['/mapa/', '/en/map/']);
 // Mapa: płótno MapLibre i 4 pytania menu (D6.1; na telefonie – przyciski przy lewej krawędzi).
 const PYTANIA = ['skad', 'cena', 'siec', 'zmiany'];
@@ -32,7 +32,8 @@ const NA_MAPIE = ['canvas.maplibregl-canvas', ...PYTANIA.map((p) => `.menu-pytan
 const otworzPytanie = (strona, pytanie) => strona.locator(`.menu-pytan [data-pytanie="${pytanie}"]`).click();
 // Prawa autorskie (25.11.2026) muszą być widoczne: „O nas” – na dole; inne strony – w wierszu stopki (komputer)
 // albo na górze rozwiniętej sekcji „Źródła i licencje” (telefon).
-const O_NAS = new Set(['/o-nas/', '/en/about/']);
+// Polityka prywatności ma ten sam układ co „O nas” (prawa autorskie na dole, klasa .o-nas__prawa).
+const O_NAS = new Set(['/o-nas/', '/en/about/', '/polityka-prywatnosci/', '/en/privacy/']);
 const prawaAutorskie = (widok, sciezka) =>
   O_NAS.has(sciezka) ? '.o-nas__prawa' : widok.nazwa === 'telefon' ? '.stopka__prawa--zrodla' : '.stopka__prawa--wiersz';
 const BEZ_PSE = new Set(

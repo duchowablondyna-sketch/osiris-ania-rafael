@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { wtyczkaJezykow } from './scripts/jezyki.mjs';
 
-// Trzy strony: strona tytułowa (/), mapa (/mapa/) i „O nas” (/o-nas/).
+// Cztery strony: strona tytułowa (/), mapa (/mapa/), „O nas” (/o-nas/) i „Polityka prywatności” (/polityka-prywatnosci/).
 // Wspólna stopka „Źródła i licencje” jest w jednym pliku (src/czesci/stopka.html) i trafia do obu stron
 // w miejsce znacznika <!-- STOPKA --> – bez kopiowania tej samej treści w dwóch miejscach.
 const KATALOG = import.meta.dirname;
@@ -33,6 +33,7 @@ export default defineConfig({
         tytulowa: resolve(KATALOG, 'index.html'),
         mapa: resolve(KATALOG, 'mapa/index.html'),
         onas: resolve(KATALOG, 'o-nas/index.html'),
+        prywatnosc: resolve(KATALOG, 'polityka-prywatnosci/index.html'),
       },
     },
   },

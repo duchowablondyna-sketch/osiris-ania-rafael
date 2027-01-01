@@ -30,6 +30,8 @@ export const STRONY = {
   tytulowa: { plik: 'index.html', pl: '/', en: '/en/', przelacznik: 'tekst' },
   mapa: { plik: 'mapa/index.html', pl: '/mapa/', en: '/en/map/', przelacznik: 'pigulka' },
   onas: { plik: 'o-nas/index.html', pl: '/o-nas/', en: '/en/about/', przelacznik: 'tekst' },
+  // Polityka prywatności (1.01.2027) – wygląd jak „O nas”, bez skryptu (test: scripts/testy-prywatnosc.mjs).
+  prywatnosc: { plik: 'polityka-prywatnosci/index.html', pl: '/polityka-prywatnosci/', en: '/en/privacy/', przelacznik: 'tekst' },
 };
 
 // Daty z plików danych (S1): te same pola, z których biorą je sekcje na mapie i linijka „stan na” w panelu GDZIE (D6.2c).

@@ -851,6 +851,71 @@ export default {
   'onas.strona_glowna': 'Home',
   'onas.mapa': 'Map',
   'onas.zrodla_info': 'Sources and licences for all data – in the map footer.',
+  // ── Privacy policy page (/en/privacy/) – same keys as pl.js (Ania's decisions 1.01.2027). ──
+  'prywatnosc.meta.tytul': 'Privacy policy · SOURCE – energy in Poland',
+  'prywatnosc.meta.opis': 'What data SOURCE collects, why, and how long we keep it. No cookies and no analytics.',
+  'prywatnosc.tytul': 'Privacy policy',
+  'prywatnosc.wersja': 'Version of 1 January 2027',
+  'prywatnosc.wstep':
+    'A plain-language account of what happens to your data on energysourcemap.com. We only collect what you send us yourself.',
+  'prywatnosc.kto_tytul': 'Who is responsible for your data',
+  'prywatnosc.kto':
+    'The data controllers are the creators of SOURCE: Anna Kołodziejczyk and Rafael Knuth. For anything about your data, write to',
+  'prywatnosc.formularz_tytul': 'The “Order a site card” form',
+  'prywatnosc.formularz_dane':
+    '<strong>What data:</strong> your name or company name, e-mail, phone number (if you give it), type of investment, capacity needed, ' +
+    'place or region, year, notes, and the language of the page you send the request from.',
+  'prywatnosc.formularz_cel':
+    '<strong>Why and on what basis:</strong> to answer your request and prepare a site card. ' +
+    'The basis is your consent, which you tick in the form (Article 6(1)(a) GDPR). Giving the data is voluntary, ' +
+    'but without a name or company name, an e-mail address and consent we cannot reply.',
+  'prywatnosc.formularz_droga':
+    '<strong>How it works:</strong> the website does not store form data in any database. The form sends it as a single e-mail ' +
+    'to the SOURCE team – via a Cloudflare server – and the e-mail goes to our Gmail inbox.',
+  'prywatnosc.formularz_czas':
+    '<strong>How long:</strong> 12\u00a0months from our last contact with you. We will delete the data sooner if you withdraw consent ' +
+    'or ask us to delete it. If we start working together, the retention rules will be set out in the contract.',
+  'prywatnosc.poczta_tytul': 'E-mails to kontakt@energysourcemap.com',
+  'prywatnosc.poczta':
+    'When you e-mail us, we receive your address and the message. We keep them to reply and continue the conversation ' +
+    '(our legitimate interest – Article 6(1)(f) GDPR), for 12\u00a0months from our last contact.',
+  'prywatnosc.komu_tytul': 'Who we share data with',
+  'prywatnosc.komu':
+    'We do not sell data or use it for advertising. We use the services of two companies that technically transmit or store data:',
+  'prywatnosc.komu_cloudflare':
+    '<strong>Cloudflare</strong> – hosts the website and transmits form data and e-mails sent to kontakt@energysourcemap.com;',
+  'prywatnosc.komu_google': '<strong>Google</strong> – the Gmail inbox where requests and e-mails arrive.',
+  'prywatnosc.komu_usa':
+    'These companies may also process data outside the European Economic Area, including in the USA. Such transfers are protected ' +
+    'by mechanisms provided for in the GDPR, for example standard contractual clauses or the EU-US Data Privacy Framework.',
+  'prywatnosc.strona_tytul': 'Visiting the website',
+  'prywatnosc.strona_bez':
+    'The website does not use cookies, analytics tools or advertising. We do not track what you do on the website.',
+  'prywatnosc.strona_serwer':
+    'For the website to load, Cloudflare servers technically see your device’s IP address and browser type. ' +
+    'We do not turn this into statistics or profiles. Fonts are served from our own server.',
+  'prywatnosc.strona_nasa':
+    'Your browser downloads the satellite images on the map directly from a NASA server (gibs.earthdata.nasa.gov), so NASA sees your device’s IP address.',
+  'prywatnosc.strona_pamiec':
+    'The website saves only two things in your browser’s storage: the text size you chose in the large cards and which window ' +
+    'on the map was open (until you close the browser tab). This information never leaves your device; you can delete it ' +
+    'in your browser settings.',
+  'prywatnosc.prawa_tytul': 'Your rights',
+  'prywatnosc.prawa': 'Just e-mail the address above. You have the right to:',
+  'prywatnosc.prawa_dostep': 'find out what data we hold about you, get a copy and correct it;',
+  'prywatnosc.prawa_usuniecie': 'ask for your data to be deleted, for its processing to be restricted, or for it to be transferred to someone else;',
+  'prywatnosc.prawa_zgoda':
+    'withdraw your consent at any time – this does not affect the lawfulness of processing before the withdrawal;',
+  'prywatnosc.prawa_sprzeciw': 'object to the processing of data from e-mails you sent us;',
+  'prywatnosc.prawa_skarga':
+    'lodge a complaint with the President of the Polish Personal Data Protection Office (<a href="https://uodo.gov.pl" target="_blank" rel="noopener noreferrer">uodo.gov.pl<span class="tylko-czytnik"> (opens in a new tab)</span></a>).',
+  'prywatnosc.profilowanie': 'We do not make automated decisions and do not carry out profiling.',
+  'prywatnosc.zmiany_tytul': 'Changes',
+  'prywatnosc.zmiany': 'If we change this policy, the new version will appear on this page with a new date.',
+  'onas.prywatnosc': 'Privacy policy',
+  'zamow.polityka': 'Privacy policy',
+  'stopka.prywatnosc': 'Privacy policy: what data SOURCE collects and how long we keep it – ',
+  'stopka.prywatnosc_link': 'read',
   'stopka.o_nas': 'About',
   'stopka.prawa': '© 2026 Anna Kołodziejczyk, Rafael Knuth. All rights reserved.',
 
