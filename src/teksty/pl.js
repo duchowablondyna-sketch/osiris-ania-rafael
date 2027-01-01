@@ -315,7 +315,8 @@ export default {
   'karta_duza.tytul.zmiany': 'Co się zmieni? · Kalendarz',
   'karta_duza.tytul.siec': 'Gdzie się podłączyć? · Wolna moc dla odbiorców',
   'karta_duza.tytul.zamow': 'Gdzie się podłączyć? · Zamów Kartę lokalizacji',
-  'karta_duza.zrodla_zamow': 'Dane z formularza trafiają mailem tylko do zespołu SOURCE. Strona ich nie zapisuje.',
+  // 1.01.2027: zdanie o danych z formularza stoi już pod zgodą (zamow.dane) – tu o źródłach Karty (jedno zdanie na jeden fakt).
+  'karta_duza.zrodla_zamow': 'Kartę lokalizacji przygotowujemy z tych samych publicznych źródeł co mapę – lista i licencje są w stopce „Źródła i licencje”.',
   'karta_duza.zrodla_kalendarz': 'Źródło każdego terminu podajemy przy wpisie.',
   'karta_duza.metoda_rce': 'Jak liczymy średnie ceny',
 

@@ -332,7 +332,7 @@ export default {
   'karta_duza.tytul.zmiany': "What's changing? · Calendar",
   'karta_duza.tytul.siec': 'Where can I connect? · Available connection capacity',
   'karta_duza.tytul.zamow': 'Where to connect? · Order a site card',
-  'karta_duza.zrodla_zamow': 'Form data goes by e-mail to the SOURCE team only. The website does not store it.',
+  'karta_duza.zrodla_zamow': 'We prepare the site card from the same public sources as the map – the list and licences are in the “Sources and licences” footer.',
   'karta_duza.zrodla_kalendarz': 'The source of each deadline is given with the entry.',
   'karta_duza.metoda_rce': 'How average prices are calculated',
 
