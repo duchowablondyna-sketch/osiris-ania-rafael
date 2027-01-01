@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { utworzPobieranie, BladZrodla } from './pobierz.mjs';
-import { ZRODLA, dzien } from './zrodla.mjs';
+import { ZRODLA, dzien, czasWarszawa, dniWstecz, zPrzyszlosci, DNI_SWIEZOSCI } from './zrodla.mjs';
 import { ocen } from './filtr.mjs';
 
 export const PAMIEC_DNI = 30; // tyle dni pamiętamy widziane zmiany i adresy
@@ -50,6 +50,14 @@ export async function przebieg({ stan: poprzedni, teraz, pobierz }) {
     raport.push(r);
     let odczyt;
     try {
+      // Bezpiecznik (1.01.2027): data z przyszłości w pamięci → cofamy o DNI_SWIEZOSCI i nadrabiamy; „widziane” chroni przed
+      // podwójnymi wpisami. Zapis w raporcie przebiegu (i w logu Actions), żeby było widać, że to się stało.
+      if (zPrzyszlosci(s.ostatnio_widziany, teraz)) {
+        const cofniete = czasWarszawa(dniWstecz(teraz, DNI_SWIEZOSCI)).slice(0, s.ostatnio_widziany.length);
+        console.warn(`${z.id}: data „ostatnio widziany” z przyszłości (${s.ostatnio_widziany}) – cofam do ${cofniete} i nadrabiam`);
+        r.cofnieto = { z: s.ostatnio_widziany, do: cofniete };
+        s.ostatnio_widziany = cofniete;
+      }
       odczyt = await z.czytaj({ pobierz, stan: s, teraz });
     } catch (e) {
       // Nie przesuwamy „ostatnio widziany” ani pamięci – następny przebieg spróbuje od tego samego miejsca.
