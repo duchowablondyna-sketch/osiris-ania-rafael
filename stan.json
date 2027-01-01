@@ -1,10 +1,10 @@
 {
  "wersja": 1,
- "ostatni_przebieg": "2027-01-01T12:57:38.855Z",
+ "ostatni_przebieg": "2027-01-01T17:46:30.442Z",
  "zrodla": {
   "sejm-api": {
    "ostatnio_widziany": "2026-12-31T10:31:22",
-   "ostatni_sukces": "2027-01-01T12:57:38.855Z",
+   "ostatni_sukces": "2027-01-01T17:46:30.442Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -482,7 +482,7 @@
   },
   "eli": {
    "ostatnio_widziany": "2026-12-31T12:53:02",
-   "ostatni_sukces": "2027-01-01T12:57:38.855Z",
+   "ostatni_sukces": "2027-01-01T17:46:30.442Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -3021,9 +3021,9 @@
   "me-aktualnosci": {
    "ostatnio_widziany": "2026-12-31",
    "ostatni_sukces": "2026-12-31T12:29:50.992Z",
-   "bledy_z_rzedu": 2,
+   "bledy_z_rzedu": 3,
    "ostatni_blad": {
-    "czas": "2027-01-01T12:57:38.855Z",
+    "czas": "2027-01-01T17:46:30.442Z",
     "komunikat": "nie mogę odczytać: błąd połączenia (/web/energia/aktualnosci)"
    },
    "widziane": {
@@ -3119,12 +3119,9 @@
   },
   "pej-aktualnosci": {
    "ostatnio_widziany": "2026-12-29",
-   "ostatni_sukces": "2026-12-31T17:32:42.363Z",
-   "bledy_z_rzedu": 1,
-   "ostatni_blad": {
-    "czas": "2027-01-01T12:57:38.855Z",
-    "komunikat": "nie mogę odczytać: HTTP 500 (/wp-json/wp/v2/posts)"
-   },
+   "ostatni_sukces": "2027-01-01T17:46:30.442Z",
+   "bledy_z_rzedu": 0,
+   "ostatni_blad": null,
    "widziane": {
     "https://pej.pl/dla-mediow/aktualnosc/z-inicjatywy-pej-najwieksi-inwestorzy-na-pomorzu-lacza-sily-wspolny-plan-dzialan-na-2027-rok/": "2026-12-18",
     "https://pej.pl/dla-mediow/aktualnosc/nowy-bezpieczniejszy-przystanek-autobusowy-w-jackowie/": "2026-12-18",
@@ -3174,7 +3171,7 @@
   },
   "osge-aktualnosci": {
    "ostatnio_widziany": "2026-11-27",
-   "ostatni_sukces": "2027-01-01T12:57:38.855Z",
+   "ostatni_sukces": "2027-01-01T17:46:30.442Z",
    "bledy_z_rzedu": 0,
    "ostatni_blad": null,
    "widziane": {
@@ -3205,9 +3202,9 @@
   "paa-aktualnosci": {
    "ostatnio_widziany": "2026-12-23",
    "ostatni_sukces": "2026-12-31T12:29:50.992Z",
-   "bledy_z_rzedu": 2,
+   "bledy_z_rzedu": 3,
    "ostatni_blad": {
-    "czas": "2027-01-01T12:57:38.855Z",
+    "czas": "2027-01-01T17:46:30.442Z",
     "komunikat": "nie mogę odczytać: błąd połączenia (/web/paa/aktualnosci2)"
    },
    "widziane": {
