@@ -82,3 +82,25 @@ test('Formularz na mapie: karta „zamow”, pułapka, zgoda, teksty PL i EN, wy
   }
   assert.match(plik('src/formularz-karty.js'), /fetch\('\/api\/karta'/);
 });
+
+// Test Ani na iPhonie (1.01.2027): Safari przybliżał stronę po dotknięciu pola (czcionka 14 px), link do polityki miał
+// domyślny kolor przeglądarki, a zdanie o danych stało dwa razy (pod zgodą i w „Źródłach” karty).
+test('telefon: pola formularza mają co najmniej 16 px (bez przybliżania w Safari); komputer bez zmian', () => {
+  const css = readFileSync(resolve(import.meta.dirname, '..', 'src/style.css'), 'utf-8');
+  const telefon = [...css.matchAll(/@media \(max-width: 640px\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
+  const blok = telefon.match(/\.zamow input\[type='text'\],[\s\S]*?\.zamow textarea \{([^}]*)\}/);
+  assert.ok(blok, 'brak reguły pól formularza w bloku telefonu');
+  const px = Number(blok[1].match(/font-size:\s*(\d+)px/)?.[1]);
+  assert.ok(px >= 16, `czcionka pól na telefonie: ${px}px`);
+  assert.match(css, /\.zamow textarea \{\n  border[\s\S]*?font-size: 0\.875rem|\.zamow select,\n\.zamow textarea \{[\s\S]*?font-size: 0\.875rem/, 'komputer: 0.875rem jak dotąd');
+});
+test('link „Polityka prywatności” pod zgodą jest złoty; w „Źródłach” karty inne zdanie niż pod zgodą', () => {
+  const css = readFileSync(resolve(import.meta.dirname, '..', 'src/style.css'), 'utf-8');
+  assert.match(css, /\.zamow__dane a \{\n  color: var\(--zloto\);/);
+  for (const s of [pl, en]) {
+    assert.notEqual(s['karta_duza.zrodla_zamow'], s['zamow.dane']);
+    assert.ok(!s['zamow.dane'].includes(s['karta_duza.zrodla_zamow'].split(/[.–]/)[0]), 'to samo zdanie w dwóch miejscach');
+  }
+  assert.match(pl['karta_duza.zrodla_zamow'], /„Źródła i licencje”/);
+  assert.match(en['karta_duza.zrodla_zamow'], /“Sources and licences”/);
+});

@@ -1893,7 +1893,8 @@ button.panel-moce__nazwa:hover {
 /* Formularz „Zamów Kartę lokalizacji” w dużej karcie (30.12.2026): pola z podpisami nad polem, dwie kolumny
    na komputerze, jedna na telefonie; pułapka na roboty poza ekranem; status pod przyciskiem. */
 .zamow__wstep {
-  margin: 0 0 12px;
+  /* 1.01.2027: 20 px – przy powiększonym tekście karty akapit dotykał podpisu pierwszego pola. */
+  margin: 0 0 20px;
   color: var(--tekst);
 }
 
@@ -1998,9 +1999,28 @@ button.panel-moce__nazwa:hover {
   color: var(--zloto);
 }
 
+/* Link „Polityka prywatności” pod zgodą – złoty jak inne linki (1.01.2027; wcześniej domyślny kolor przeglądarki). */
+.zamow__dane a {
+  color: var(--zloto);
+}
+
+.zamow__dane a:hover {
+  color: var(--tekst);
+}
+
 @media (max-width: 640px) {
   .zamow__siatka {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Safari na iPhonie przybliża stronę po dotknięciu pola z czcionką mniejszą niż 16 px (test Ani 1.01.2027).
+     Tylko telefon – komputer bez zmian. */
+  .zamow input[type='text'],
+  .zamow input[type='email'],
+  .zamow input[type='tel'],
+  .zamow select,
+  .zamow textarea {
+    font-size: 16px;
   }
 }
 
