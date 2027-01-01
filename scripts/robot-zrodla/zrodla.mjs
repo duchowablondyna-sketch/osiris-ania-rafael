@@ -36,7 +36,7 @@ export function czasWarszawa(data) {
   return `${cz.year}-${cz.month}-${cz.day}T${cz.hour}:${cz.minute}:${cz.second}`;
 }
 export const dzien = (data) => czasWarszawa(data).slice(0, 10);
-const dniWstecz = (teraz, dni) => new Date(teraz.getTime() - dni * 86_400_000);
+export const dniWstecz = (teraz, dni) => new Date(teraz.getTime() - dni * 86_400_000);
 
 // Od kiedy pytać: ostatnio widziana zmiana minus 1 dzień zapasu (rekordy pojawiają się z opóźnieniem;
 // powtórki odrzuca klucz zmiany). Pierwszy przebieg: ostatnie 7 dni.
@@ -47,7 +47,13 @@ export function odKiedy(ostatnioWidziany, teraz) {
 }
 
 const tekst = (v) => typeof v === 'string' && v.trim() !== '';
-const najnowszy = (lista, poprzedni) => lista.reduce((m, x) => (x > m ? x : m), poprzedni ?? '');
+// Granica „z przyszłości” (1.01.2027): 22.12.2026 ELI podało changeDate z grudnia 2027 (błąd po ich stronie) – robot zapamiętał
+// tę datę i pytał o zmiany od 21.12.2027, więc przez 10 dni nie widział nowych aktów, bez żadnego błędu. Daty późniejsze
+// niż jutro (czas Warszawy) nie mogą być „ostatnio widziane”. Format jak w danych: sam dzień albo dzień i godzina.
+export const granicaPrzyszlosci = (teraz) => czasWarszawa(new Date(teraz.getTime() + 86_400_000));
+export const zPrzyszlosci = (data, teraz) => typeof data === 'string' && data > granicaPrzyszlosci(teraz);
+const najnowszy = (lista, poprzedni, teraz) =>
+  lista.filter((x) => !zPrzyszlosci(x, teraz)).reduce((m, x) => (x > m ? x : m), zPrzyszlosci(poprzedni, teraz) ? '' : (poprzedni ?? ''));
 
 // ── API Sejmu: /processes – sortowanie nie działa według changeDate (próba 2.12.2026), więc:
 //    modifiedSince + kolejne strony (offset) aż do pustej listy (decyzja Ani 2.12.2026).
@@ -70,7 +76,7 @@ export async function czytajSejm({ pobierz, stan, teraz }) {
   }
   return {
     od,
-    ostatnio_widziany: najnowszy(wszystkie.map((p) => p.changeDate.slice(0, 19)), stan.ostatnio_widziany),
+    ostatnio_widziany: najnowszy(wszystkie.map((p) => p.changeDate.slice(0, 19)), stan.ostatnio_widziany, teraz),
     wpisy: wszystkie.map((p) => ({
       klucz: `${p.number}|${p.changeDate}`,
       id: String(p.number),
@@ -104,7 +110,7 @@ export async function czytajEli({ pobierz, stan, teraz }) {
   }
   return {
     od,
-    ostatnio_widziany: najnowszy(wszystkie.map((a) => a.changeDate.slice(0, 19)), stan.ostatnio_widziany),
+    ostatnio_widziany: najnowszy(wszystkie.map((a) => a.changeDate.slice(0, 19)), stan.ostatnio_widziany, teraz),
     wpisy: wszystkie.map((a) => {
       const ogloszony = [a.promulgation, a.announcementDate].find((d) => DATA.test(d ?? ''));
       return {
@@ -156,7 +162,7 @@ async function czytajListe({ id, stan, teraz, stron, strona }) {
   }
   return {
     od: pierwszy ? granica : stan.ostatnio_widziany,
-    ostatnio_widziany: najnowszy(wszystkie.map((w) => w.data), stan.ostatnio_widziany),
+    ostatnio_widziany: najnowszy(wszystkie.map((w) => w.data), stan.ostatnio_widziany, teraz),
     wpisy: wszystkie.map((w) => ({
       klucz: w.link,
       id: w.link,

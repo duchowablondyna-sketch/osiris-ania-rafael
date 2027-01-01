@@ -596,3 +596,33 @@ test('workflow: permissions: {} na górze, „Czytaj” bez uprawnień, jedyny p
   const commity = linie.filter((l) => /\bgit\b.*\bcommit\b/.test(l) && !l.trim().startsWith('#'));
   assert.deepEqual(commity.map((l) => l.trim()), ['git -C dane commit -q -m "[CF-Pages-Skip] [Robot źródeł] Dziennik $(date -u +%Y-%m-%d)"']);
 });
+
+// ── Data z przyszłości (1.01.2027) ────────────────────────────────────────────────────────────────────────
+// Prawdziwy przypadek: 22.12.2026 ELI podało changeDate z grudnia 2027; robot zapamiętał ją jako „ostatnio widziany”
+// i przez 10 dni pytał o zmiany od 21.12.2027 – bez błędu, ale i bez nowych aktów.
+test('data z przyszłości: akt z changeDate 2027 nie zostaje „ostatnio widziany” (PRZYKŁAD TESTOWY)', async () => {
+  const eli = structuredClone(ELI);
+  eli.items[0].changeDate = '2027-12-18T00:00:00';
+  const w = await przebieg({ stan: null, teraz: TERAZ, pobierz: udawanySerwer({ eli }).pobierz });
+  const zapamietana = w.stan.zrodla.eli.ostatnio_widziany;
+  assert.ok(zapamietana && zapamietana < '2026-12-04', `ostatnio widziany: ${zapamietana}`);
+  assert.equal(zapamietana, ELI.items.slice(1).map((a) => a.changeDate.slice(0, 19)).sort().at(-1));
+});
+test('data z przyszłości już w pamięci: robot cofa się 14 dni, nadrabia i zapisuje to w raporcie (ELI i PEJ)', async () => {
+  const pierwszy = await przebieg({ stan: null, teraz: TERAZ, pobierz: udawanySerwer().pobierz });
+  const stan = structuredClone(pierwszy.stan);
+  stan.zrodla.eli.ostatnio_widziany = '2027-12-22T00:00:00';
+  stan.zrodla['pej-aktualnosci'].ostatnio_widziany = '2027-05-01';
+  const { pobierz, zapytania } = udawanySerwer();
+  const w = await przebieg({ stan, teraz: TERAZ, pobierz });
+  // TERAZ = 2.12.2026 05:23 w Warszawie; 14 dni wstecz = 18.11.2026 05:23; ELI pyta dzień wcześniej (odKiedy).
+  assert.ok(zapytania.some((z) => z.startsWith('/eli/changes/acts?since=2026-11-17T05:23:00')), zapytania.find((z) => z.includes('/changes/')));
+  const r = Object.fromEntries(w.zrodla.map((x) => [x.id, x]));
+  assert.deepEqual(r.eli.cofnieto, { z: '2027-12-22T00:00:00', do: '2026-11-18T05:23:00' });
+  assert.deepEqual(r['pej-aktualnosci'].cofnieto, { z: '2027-05-01', do: '2026-11-18' });
+  assert.equal(r.eli.stan, 'ok');
+  assert.ok(w.stan.zrodla.eli.ostatnio_widziany < '2026-12-04', w.stan.zrodla.eli.ostatnio_widziany);
+  assert.ok(w.stan.zrodla['pej-aktualnosci'].ostatnio_widziany < '2026-12-04', w.stan.zrodla['pej-aktualnosci'].ostatnio_widziany);
+  // Źródła z prawidłową datą – bez cofania.
+  assert.equal(r['sejm-api'].cofnieto, undefined);
+});
