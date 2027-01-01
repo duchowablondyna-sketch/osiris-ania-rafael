@@ -889,6 +889,9 @@ export default {
   'onas.strona_glowna': 'Strona główna',
   'onas.mapa': 'Mapa',
   'onas.zrodla_info': 'Źródła i licencje wszystkich danych – w stopce mapy.',
+  // Strona 404 (SEO, 1.01.2027) – ta sama treść po polsku i po angielsku na jednej stronie (404.html).
+  'blad404.tytul': 'Nie ma takiej strony',
+  'blad404.opis': 'Pod tym adresem nic nie ma. Może link jest stary albo ma literówkę.',
   // ── Strona „Polityka prywatności” (/polityka-prywatnosci/; decyzje Ani 1.01.2027: administratorzy – Anna Kołodziejczyk
   // i Rafael Knuth; maile 12 miesięcy od ostatniego kontaktu). Prosty język; tylko to, co strona naprawdę robi
   // (inwentaryzacja 1.01.2027: brak ciasteczek i analityki, localStorage – wielkość tekstu, sessionStorage – otwarte okna,

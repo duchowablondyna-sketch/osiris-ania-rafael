@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pl">
+  <!-- Strona 404 (SEO, 1.01.2027): Cloudflare Pages zwraca ją z kodem 404 dla każdego adresu, którego nie ma
+       (wcześniej każdy zły adres – także /robots.txt i /sitemap.xml – pokazywał stronę tytułową z kodem 200).
+       Jedna strona, dwa języki: treść z src/czesci/404-tresc.html wypełniana słownikiem PL i EN (scripts/jezyki.mjs,
+       znaczniki TRESC). Wygląd jak „O nas” (src/o-nas.css), bez skryptu. Nie jest w sitemap.xml (noindex). -->
+  <!-- BEZ STOPKI -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex" />
+    <style>
+      html, body { margin: 0; background: #05070d; color: #e8eef7; }
+    </style>
+    <title>404 · SOURCE</title>
+    <link rel="stylesheet" href="/src/o-nas.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="o-nas">
+    <header class="o-nas__gora">
+      <a class="o-nas__logo" href="/">SOURCE</a>
+    </header>
+    <main class="o-nas__tresc">
+      <!-- TRESC:pl -->
+      <!-- TRESC:en -->
+    </main>
+  </body>
+</html>

@@ -34,6 +34,8 @@
     <meta property="og:image:alt" content="{{meta.og_obraz_alt}}" />
     <meta property="og:locale" content="{{meta.og_locale}}" />
     <!-- Wersje językowe tej strony (PL i EN – scripts/jezyki.mjs). -->
+    <!-- Adres oryginału tej strony (SEO, 1.01.2027) – chroni przed duplikatami (np. adres z ?parametrem). -->
+    <link rel="canonical" href="{{@adres-pelny}}" />
     <link rel="alternate" hreflang="pl" href="{{@adres-pelny:pl}}" />
     <link rel="alternate" hreflang="en" href="{{@adres-pelny:en}}" />
     <link rel="alternate" hreflang="x-default" href="{{@adres-pelny:pl}}" />

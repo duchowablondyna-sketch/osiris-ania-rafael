@@ -180,3 +180,10 @@ body.o-nas {
 .o-nas__lista li {
   margin: 0 0 6px;
 }
+
+/* Strona 404 (1.01.2027): dwie wersje językowe jedna pod drugą, oddzielone linią. */
+.o-nas__blad + .o-nas__blad {
+  margin-top: 32px;
+  padding-top: 8px;
+  border-top: 1px solid var(--szklo-ramka);
+}

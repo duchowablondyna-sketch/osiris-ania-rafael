@@ -851,6 +851,9 @@ export default {
   'onas.strona_glowna': 'Home',
   'onas.mapa': 'Map',
   'onas.zrodla_info': 'Sources and licences for all data – in the map footer.',
+  // 404 page (SEO, 1.01.2027).
+  'blad404.tytul': 'Page not found',
+  'blad404.opis': 'There is nothing at this address. The link may be old or contain a typo.',
   // ── Privacy policy page (/en/privacy/) – same keys as pl.js (Ania's decisions 1.01.2027). ──
   'prywatnosc.meta.tytul': 'Privacy policy · SOURCE – energy in Poland',
   'prywatnosc.meta.opis': 'What data SOURCE collects, why, and how long we keep it. No cookies and no analytics.',

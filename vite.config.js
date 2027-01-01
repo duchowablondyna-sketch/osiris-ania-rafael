@@ -34,6 +34,8 @@ export default defineConfig({
         mapa: resolve(KATALOG, 'mapa/index.html'),
         onas: resolve(KATALOG, 'o-nas/index.html'),
         prywatnosc: resolve(KATALOG, 'polityka-prywatnosci/index.html'),
+        // SEO (1.01.2027): strona 404 – Cloudflare Pages zwraca ją dla adresów, których nie ma (scripts/jezyki.mjs).
+        blad404: resolve(KATALOG, '404.html'),
       },
     },
   },
