@@ -180,6 +180,8 @@ export default {
   'leg.morskie_duplikaty': (ile) => `· ${ile} – widoczne po przybliżeniu`,
   'leg.ladowe': 'Lądowe farmy wiatrowe od 10 MW',
   'leg.ladowe_opis': '– pełne kółko: działa; pierścień z kropką: w budowie',
+  'leg.pv': 'Farmy fotowoltaiczne od 10\u00a0MW',
+  'leg.pv_opis': '– tylko działające; farmy o tych samych współrzędnych w GEM mają jeden znaczek.',
   'leg.wegiel': 'Elektrownie węglowe',
   'leg.gaz': 'Elektrownie gazowe i olejowe',
   'leg.woda': 'Elektrownie wodne',
@@ -194,6 +196,7 @@ export default {
   'liczba.elektrownia': { one: 'elektrownia', few: 'elektrownie', many: 'elektrowni' },
   'liczba.farma_dziala': { one: 'farma działa', few: 'farmy działają', many: 'farm działa' },
   'liczba.farma': { one: 'farma', few: 'farmy', many: 'farm' },
+  'liczba.farma_pv': { one: 'farma fotowoltaiczna', few: 'farmy fotowoltaiczne', many: 'farm fotowoltaicznych' },
   'liczba.duplikat': { one: 'możliwy duplikat', few: 'możliwe duplikaty', many: 'możliwych duplikatów' },
   'liczba.planowana': { one: 'planowana', few: 'planowane', many: 'planowanych' },
   'liczba.odcinek': { one: 'odcinek', few: 'odcinki', many: 'odcinków' },
@@ -205,6 +208,8 @@ export default {
   'liczba.grupa': { one: 'grupa', few: 'grupy', many: 'grup' },
   'liczba.grupa_w': { one: 'grupie', few: 'grupach', many: 'grupach' },
   'licznik.ladowe': (farmy, moc, wBudowie) => `${farmy} · ${moc} · ${wBudowie} w budowie`,
+  // F1 (decyzje Ani 2.01.2027): druga liczba – wszystkie działające farmy PV w GEM (od 1 MW); bez dachów.
+  'licznik.pv': (farmy, moc, wszystkie) => `${farmy} od 10\u00a0MW · ${moc} (wszystkie działające farmy PV od 1\u00a0MW w GEM: ${wszystkie})`,
   'licznik.linie': (odcinki, data) => `${odcinki} · OSM ${data}`,
   // Licznik farm morskich: „26 wpisów · 1 w rozruchu, 25 planowanych” (części bez zer – src/main.js, licznikMorskich).
   'licznik.morskie': (ile, czesci) => `${ile} · ${czesci}`,
@@ -242,6 +247,16 @@ export default {
   'farmy.uruchomienie': (rok) => `, uruchomienie: ${rok}`,
   // Okienka GEM (D3, decyzje Ani 10.12.2026): właściciel dosłownie z GEM, nazwa bez tłumaczenia.
   'gem.nazwa_wg': 'nazwa według GEM',
+  'gem.nazwy_wg': 'nazwy według GEM',
+  // Farmy fotowoltaiczne (F1, src/farmy-pv.js): rodzaj mocy dosłownie z GEM (MWp/dc, MWac, unknown).
+  'pv.rodzaj': 'farma fotowoltaiczna (działa)',
+  'pv.moc.MWp/dc': (moc) => `moc: ${moc}\u00a0MWp (moc paneli)`,
+  'pv.moc.MWac': (moc) => `moc: ${moc}\u00a0MWac (moc oddawana do sieci)`,
+  'pv.moc.unknown': (moc) => `moc: ${moc}\u00a0MW (GEM nie podaje, czy to MWp, czy MWac)`,
+  'pv.te_same_wspolrzedne': 'te same współrzędne w GEM',
+  'pv.pytajnik_aria': 'Dlaczego suma mocy farm fotowoltaicznych jest przybliżona?',
+  'pv.niepewnosc': (farmy, mwp, mwac, nieznane) =>
+    `Suma mocy jest przybliżona, bo łączy różne miary: moc paneli (MWp) i moc oddawaną do sieci (MWac). Z ${farmy} farm od 10\u00a0MW GEM podaje MWp przy ${mwp}, MWac przy ${mwac}, a przy ${nieznane} nie podaje rodzaju mocy. Paneli na dachach tu nie ma.`,
   'gem.wlasciciel': (nazwa) => `właściciel: ${nazwa}`,
   'gem.wlasciciele': 'właściciele:',
   'gem.wlasciciel_brak': 'właściciel: brak danych w GEM',
@@ -825,6 +840,13 @@ export default {
     'Tylko lądowe farmy wiatrowe od 10 MW – mniejsze farmy i pojedyncze turbiny nie są pokazane.',
   'stopka.ladowe_znaczki':
     'Pełna kropka: działa; pierścień z kropką: w budowie; planowanych nie pokazujemy. Około połowy lokalizacji jest przybliżonych.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Farmy fotowoltaiczne od 10 MW”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
+  'stopka.pv':
+    'Farmy fotowoltaiczne: Global Energy Monitor, <a href="https://globalenergymonitor.org/projects/global-integrated-power-tracker/" target="_blank" rel="noopener">Global Integrated Power Tracker</a>, September 2026 release (dane o słońcu z Global Solar Power Tracker, luty 2026), <a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>, zmodyfikowane (wyciąg).',
+  'stopka.pv_tylko':
+    'Tylko działające farmy fotowoltaiczne od 10\u00a0MW – mniejszych farm i paneli na dachach nie pokazujemy.',
+  'stopka.pv_znaczki':
+    'Lokalizacja 78 z 98 farm jest przybliżona. Suma mocy łączy moc paneli (MWp) i moc oddawaną do sieci (MWac).',
   'stopka.elektrownie':
     'Elektrownie (kwadraty, kółka, romby): ten sam wyciąg GEM, CC BY 4.0, zmodyfikowane (bloki zsumowane do elektrowni); tylko działające.',
   'stopka.progi':

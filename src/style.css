@@ -21,6 +21,7 @@
   --kolor-wegiel-tekst: #f87171; /* duży procent węgla: jaśniejsza czerwień – kontrast ≥ 3:1 także nad jasnym tłem */
   --kolor-gaz: #8b5cf6;
   --kolor-woda: #3b82f6;
+  --kolor-pv: #fef08a; /* farmy fotowoltaiczne – src/farmy-pv.js */
   --ostrzezenie: #ff8a5b;
   --fokus: #8ccbff;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -3285,6 +3286,50 @@ button.panel-moce__nazwa:hover {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Farmy fotowoltaiczne (F1): znaczek w „Skąd” i w opisie znaczków, „?” obok pola, lista farm z jednego punktu. */
+.znak--pv {
+  fill: var(--kolor-pv);
+  stroke: var(--tlo);
+  stroke-width: 1.5;
+}
+
+/* „?” stoi obok pola, nie w nim – kliknięcie w „?” nie przełącza warstwy. */
+.karta__warstwy .warstwa-pv {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.karta__moc-pytajnik[hidden] {
+  display: none;
+}
+
+.okienko-gem__lista {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.okienko-gem__lista li {
+  padding: 6px 0;
+  border-top: 1px solid rgba(169, 183, 204, 0.3);
+}
+
+@media (max-width: 640px) {
+  /* Miejsce na niewidoczne pole dotyku „?” (44 px) – bez przewijania panelu w bok. */
+  .karta__warstwy .warstwa-pv {
+    padding-right: 14px;
+  }
+
+  .okienko-gem__lista .okienko-gem__wiki {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 /* Nagłówki sekcji „Co to jest” / „Czyje i od kiedy” (styl jak etykieta „ŹRÓDŁO”) */

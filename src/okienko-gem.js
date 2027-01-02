@@ -93,26 +93,30 @@ function naglowekSekcji(el, klucz) {
   el.append(h);
 }
 
+// Link „GEM.wiki ↗” (nowa karta). nazwa (opcjonalnie): dla czytnika – gdy w okienku jest kilka takich linków.
+function linkWiki(wiki, nazwa = '') {
+  const a = Object.assign(document.createElement('a'), { href: wiki, target: '_blank', rel: 'noopener noreferrer' });
+  a.className = 'okienko-gem__wiki';
+  a.append('GEM.wiki ↗');
+  const czytnik = document.createElement('span');
+  czytnik.className = 'tylko-czytnik';
+  czytnik.textContent = `${nazwa && ` – ${nazwa}`} ${t('onas.nowa_karta')}`;
+  a.append(czytnik);
+  return a;
+}
+
 // Dolna linijka: „lokalizacja: … · GEM.wiki ↗ · ŹRÓDŁO GEM · dane: …” – lokalizacja i link przed linijką źródła
 // (zrodlo: element <p class="zrodlo"> z linijkaZrodla w src/main.js).
 function linijkaDolna(zrodlo, dokladnosc, wiki) {
   const przed = [document.createTextNode(t(dokladnosc === 'exact' ? 'lokalizacja.dokladna' : 'lokalizacja.przyblizona'))];
-  if (wiki) {
-    const a = Object.assign(document.createElement('a'), { href: wiki, target: '_blank', rel: 'noopener noreferrer' });
-    a.className = 'okienko-gem__wiki';
-    a.append('GEM.wiki ↗');
-    const czytnik = document.createElement('span');
-    czytnik.className = 'tylko-czytnik';
-    czytnik.textContent = ` ${t('onas.nowa_karta')}`;
-    a.append(czytnik);
-    przed.push(document.createTextNode(' · '), a);
-  }
+  if (wiki) przed.push(document.createTextNode(' · '), linkWiki(wiki));
   przed.push(document.createTextNode(' · '));
   zrodlo.prepend(...przed);
   zrodlo.classList.add('okienko-gem__dol');
   return zrodlo;
 }
 
+// wlasciciele: null – okienko bez sekcji „Czyje i od kiedy” (farmy fotowoltaiczne, decyzja Ani 2.01.2027).
 // dane: { nazwa, co: [linijki], wlasciciele, jednostka, ileBlokow, lata, dokladnosc, wiki, zrodlo: element }
 export function budujOkienkoGem(dane) {
   const el = document.createElement('div');
@@ -123,13 +127,42 @@ export function budujOkienkoGem(dane) {
   dopisz(el, t('gem.nazwa_wg'), 'okienko-gem__podpis');
   naglowekSekcji(el, 'gem.sekcja.co');
   for (const linia of dane.co) dopisz(el, linia);
-  naglowekSekcji(el, 'gem.sekcja.czyje');
-  wlasnosc(el, dane.wlasciciele, dane.jednostka);
+  if (dane.wlasciciele) {
+    naglowekSekcji(el, 'gem.sekcja.czyje');
+    wlasnosc(el, dane.wlasciciele, dane.jednostka);
+  }
   if (dane.lata) {
     dopisz(el, dane.jednostka && dane.ileBlokow > 1
       ? t('gem.uruchomienie_bloki', dane.lata, tn(dane.jednostka, dane.ileBlokow))
       : t('gem.uruchomienie', dane.lata));
   }
   el.append(linijkaDolna(dane.zrodlo, dane.dokladnosc, dane.wiki));
+  return el;
+}
+
+// Kilka obiektów GEM w jednym punkcie (farmy fotowoltaiczne): lista – nazwa, opis i link przy każdym.
+// dane: { tytul, podtytul, co: [linijki], farmy: [{ nazwa, opis, wiki }], dokladnosc, zrodlo: element }
+export function budujOkienkoGrupyGem(dane) {
+  const el = document.createElement('div');
+  el.className = 'okienko-gem';
+  const tytul = document.createElement('strong');
+  tytul.textContent = dane.tytul;
+  el.append(tytul);
+  dopisz(el, dane.podtytul, 'okienko-gem__podpis');
+  for (const linia of dane.co) dopisz(el, linia);
+  const lista = document.createElement('ul');
+  lista.className = 'okienko-gem__lista';
+  for (const f of dane.farmy) {
+    const li = document.createElement('li');
+    const nazwa = document.createElement('strong');
+    nazwa.textContent = f.nazwa;
+    li.append(nazwa);
+    dopisz(li, f.opis);
+    if (f.wiki) li.append(linkWiki(f.wiki, f.nazwa));
+    lista.append(li);
+  }
+  el.append(lista);
+  dopisz(el, t('gem.nazwy_wg'), 'okienko-gem__podpis');
+  el.append(linijkaDolna(dane.zrodlo, dane.dokladnosc, null));
   return el;
 }

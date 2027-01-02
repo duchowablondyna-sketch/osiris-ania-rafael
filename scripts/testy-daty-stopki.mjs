@@ -170,6 +170,7 @@ const RECZNE = [
   'farmy.korekta.baltic_power',
   'stopka.baltic',
   'stopka.ladowe',
+  'stopka.pv',
   'stopka.dane',
   'tytulowa.wegiel_zrodlo',
   'tytulowa.ladowe_zrodlo',
@@ -192,4 +193,8 @@ test('daty ręczne: ta sama data w kilku kluczach – zgodna', () => {
   const wydanie = GEM.atrybucja.match(/(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4}) release/);
   assert.ok(wydanie, `zrodla-gem.geojson: w atrybucji brak „<miesiąc> RRRR release”: ${GEM.atrybucja}`);
   for (const s of [pl, en]) assert.ok(s['stopka.ladowe'].includes(wydanie[0]), `stopka.ladowe: wydanie GEM inne niż w zrodla-gem.geojson („${wydanie[0]}”)`);
+  // Farmy fotowoltaiczne (F1): to samo wydanie i miesiąc danych co w nagłówku farmy-pv.geojson.
+  const pv = czytaj('public/data/farmy-pv.geojson');
+  for (const s of [pl, en]) assert.ok(s['stopka.pv'].includes(pv.atrybucja.match(/\w+ \d{4} release/)[0]), 'stopka.pv: wydanie GEM inne niż w farmy-pv.geojson');
+  assert.ok(daty('stopka.pv').includes(pv.dane), `stopka.pv: brak miesiąca danych ${pv.dane}`);
 });

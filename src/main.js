@@ -16,6 +16,7 @@ import { poZmroku } from './slonce.js';
 import { wniosekCeny, tekstOgraniczenia, formatCeny, dobaPL } from './pse-teksty.js';
 import { oznaczTerminy, objasnienie, terminRce } from './terminy.js';
 import { podlaczMapeAtomu } from './atom.js';
+import { dodajFarmyPv } from './farmy-pv.js';
 import './czcionki.css';
 import './style.css';
 
@@ -414,6 +415,11 @@ function znaczekSdf(ksztalt) {
       let d; // odległość od krawędzi kształtu: dodatnia na zewnątrz
       if (ksztalt === 'kolo') {
         d = Math.hypot(px, py) - h;
+      } else if (ksztalt === 'trojkat') {
+        // trójkąt równoboczny wierzchołkiem do góry, podstawa = bok znaczka (odległość od najdalszej z trzech krawędzi)
+        const srodek = py - h / 6;
+        const r = BOK_ZNACZKA / (2 * Math.sqrt(3));
+        d = Math.max(srodek, (Math.abs(px) * Math.sqrt(3) - srodek) / 2) - r;
       } else {
         // romb = kwadrat obrócony o 45°, o przekątnej ok. 1,25 boku kwadratu
         const [u, v] = ksztalt === 'romb' ? [(px + py) / Math.SQRT2, (py - px) / Math.SQRT2] : [px, py];
@@ -441,6 +447,7 @@ const DANE_ELEKTROWNI = {
   pompowa: '2026-03',
 };
 const DANE_WIATR_GEM = '2026-02'; // Global Wind Power Tracker (lądowe farmy wiatrowe)
+const DANE_PV_GEM = '2026-02'; // Global Solar Power Tracker (farmy fotowoltaiczne)
 const STAN_OSM = '2026-11-19'; // linie 220/400 kV z OpenStreetMap
 const DANE_EMODNET = '2026-07-10'; // farmy morskie
 // Możliwe duplikaty innego wpisu EMODnet (puste kółka): widoczne dopiero od przybliżenia 9 (wariant C, decyzja Ani
@@ -618,11 +625,24 @@ map.on('load', () => {
     return { el, lngLat: obiekty[0].geometry.coordinates };
   } });
 
+  // Farmy fotowoltaiczne od 10 MW (GEM, etap F1): nad elektrowniami, pod farmami wiatrowymi.
+  dodajFarmyPv(map, {
+    okienka,
+    znaczekSdf,
+    ustawLicznik,
+    brakDanych,
+    zrodlo: () => linijkaZrodla('GEM', 'dane', formatMiesiaca(DANE_PV_GEM)),
+    kolor: KOLORY.slonce,
+    kolorObwodki: KOLORY.kosmos,
+    bokZnaczka: BOK_ZNACZKA,
+  });
+
   // Legenda: pola włączające i wyłączające warstwy (zwykłe pola wyboru – Tab, Spacja).
   const WARSTWY_LEGENDY = {
     linie: ['linie-nn-obwodka', 'linie-nn', 'linie-nn-klik'],
     morskie: ['farmy-pelne', 'farmy-puste', 'farmy-duplikaty'],
     ladowe: ['farmy-lad-dziala', 'farmy-lad-budowa', 'farmy-lad-budowa-srodek'],
+    pv: ['farmy-pv'],
     moce: ['moce-kola', 'moce-kola-obwodka', 'moce-podpis', 'moce'],
   };
   // Pola warstw: w legendzie i w zakładce „Skąd” Karty Polski. To samo data-warstwa = jeden stan
@@ -773,7 +793,7 @@ map.on('load', () => {
   // Okienko linii 220/400 kV: nazwa z OSM, napięcie, źródło. Linie są cienkie – klikamy w szerszy, niewidoczny pas
   // (warstwa „linie-nn-klik”). Gdy w tym samym miejscu jest farma albo elektrownia, wygrywa jej okienko
   // (leży wyżej na mapie). Tylko po kliknięciu – linie są wszędzie, okienko migałoby przy każdym ruchu myszy.
-  const KROPKI_I_ZNACZKI = ['elektrownie', 'farmy-lad-dziala', 'farmy-lad-budowa', 'farmy-pelne', 'farmy-puste', 'farmy-duplikaty', 'moce'];
+  const KROPKI_I_ZNACZKI = ['elektrownie', 'farmy-pv', 'farmy-lad-dziala', 'farmy-lad-budowa', 'farmy-pelne', 'farmy-puste', 'farmy-duplikaty', 'moce'];
   // Żeby było wiadomo, że linię można kliknąć: odcinek pod kursorem się podświetla, a po ok. 0,4 s bez ruchu
   // pojawia się podpowiedź (decyzja Ani 23.11.2026); w legendzie – dopisek o kliknięciu.
   okienka.dodaj({
