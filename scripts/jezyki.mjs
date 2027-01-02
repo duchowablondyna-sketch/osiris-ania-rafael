@@ -107,6 +107,35 @@ export function wypelnij(html, jezyk, strona, dane = null) {
   return wynik;
 }
 
+// ── SEO (1.01.2027): strona 404, sitemap.xml i robots.txt – z tej samej listy stron i ADRES_SERWISU (jedno miejsce). ──
+export const PLIK_404 = '404.html';
+const TRESC_404 = resolve(import.meta.dirname, '..', 'src', 'czesci', '404-tresc.html');
+
+/** Strona 404: w szablonie znaczniki <!-- TRESC:pl --> i <!-- TRESC:en --> → ta sama treść w obu językach. */
+export function zbuduj404(szablon, tresc = readFileSync(TRESC_404, 'utf-8')) {
+  let html = szablon;
+  for (const j of ['pl', 'en']) {
+    const znacznik = `<!-- TRESC:${j} -->`;
+    if (!html.includes(znacznik)) throw new Error(`Brak znacznika ${znacznik} w ${PLIK_404}`);
+    html = html.replace(znacznik, tresc.replace('<section ', `<section lang="${j}" `).replace(/\{\{[@\w.:-]+\}\}/g, (z) => wypelnij(z, j, 'onas')));
+  }
+  if (/\{\{/.test(html)) throw new Error(`Został znacznik {{…}} w ${PLIK_404}`);
+  return html;
+}
+
+/** sitemap.xml: każda strona PL i EN z parą hreflang (pl, en, x-default) – jak linki w <head>. */
+export function zbudujSitemap() {
+  const pelny = (s, j) => ADRES_SERWISU + (s[j] ?? s.pl);
+  const alternatywy = (s) =>
+    [['pl', pelny(s, 'pl')], ['en', pelny(s, 'en')], ['x-default', pelny(s, 'pl')]]
+      .map(([h, a]) => `    <xhtml:link rel="alternate" hreflang="${h}" href="${a}"/>`).join('\n');
+  const adresy = Object.values(STRONY).flatMap((s) => (s.en ? ['pl', 'en'] : ['pl']).map((j) => `  <url>\n    <loc>${pelny(s, j)}</loc>\n${alternatywy(s)}\n  </url>`));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${adresy.join('\n')}\n</urlset>\n`;
+}
+
+/** robots.txt: wszystkim wolno (wyszukiwarki i narzędzia AI), adres mapy strony. */
+export const zbudujRobots = () => `User-agent: *\nAllow: /\n\nSitemap: ${ADRES_SERWISU}/sitemap.xml\n`;
+
 const stronaZPliku = (plik) => Object.keys(STRONY).find((s) => STRONY[s].plik === plik.replace(/^\//, ''));
 
 export function wtyczkaJezykow() {
@@ -138,6 +167,12 @@ export function wtyczkaJezykow() {
         plik.source = wypelnij(szablon, 'pl', strona);
         if (s.en) this.emitFile({ type: 'asset', fileName: `${s.en.slice(1)}index.html`, source: wypelnij(szablon, 'en', strona) });
       }
+      // SEO (1.01.2027): strona 404 (obie wersje językowe w jednym pliku), sitemap.xml i robots.txt.
+      const plik404 = paczka[PLIK_404];
+      if (!plik404) throw new Error(`Brak ${PLIK_404} w gotowej stronie`);
+      plik404.source = zbuduj404(String(plik404.source));
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: zbudujSitemap() });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: zbudujRobots() });
       // M2b: zdania dla serwera MCP – z tych samych słowników i z datami z tych samych plików danych co stopka.
       const dane = czytajDaneDat();
       // M2c: zapis terminów – bajty pliku źródłowego bez zmian (bez Vite); sha256 tych bajtów idzie do teksty-mcp.json.
