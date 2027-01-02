@@ -204,6 +204,8 @@ export default {
   'leg.morskie_duplikaty': (ile) => `· ${ile} – visible when zoomed in`,
   'leg.ladowe': 'Onshore wind farms of 10 MW and above',
   'leg.ladowe_opis': '– filled dot: operating; ring with a dot: under construction',
+  'leg.pv': 'Solar farms of 10\u00a0MW and above',
+  'leg.pv_opis': '– operating only; farms with the same coordinates in GEM share one marker.',
   'leg.wegiel': 'Coal power plants',
   'leg.gaz': 'Gas and oil power plants',
   'leg.woda': 'Hydropower plants',
@@ -218,6 +220,7 @@ export default {
   'liczba.elektrownia': { one: 'power plant', other: 'power plants' },
   'liczba.farma_dziala': { one: 'farm operating', other: 'farms operating' },
   'liczba.farma': { one: 'farm', other: 'farms' },
+  'liczba.farma_pv': { one: 'solar farm', other: 'solar farms' },
   'liczba.duplikat': { one: 'possible duplicate', other: 'possible duplicates' },
   'liczba.planowana': { one: 'planned', other: 'planned' },
   'liczba.odcinek': { one: 'segment', other: 'segments' },
@@ -228,6 +231,7 @@ export default {
   'liczba.grupa': { one: 'group', other: 'groups' },
   'liczba.grupa_w': { one: 'group', other: 'groups' },
   'licznik.ladowe': (farmy, moc, wBudowie) => `${farmy} · ${moc} · ${wBudowie} under construction`,
+  'licznik.pv': (farmy, moc, wszystkie) => `${farmy} of 10\u00a0MW and above · ${moc} (all operating solar farms of 1\u00a0MW and above in GEM: ${wszystkie})`,
   'licznik.linie': (odcinki, data) => `${odcinki} · OSM ${data}`,
   'licznik.morskie': (ile, czesci) => `${ile} · ${czesci}`,
   'licznik.w_rozruchu': (n) => `${n} commissioning`,
@@ -263,6 +267,15 @@ export default {
   'farmy.uruchomienie': (rok) => `, commissioned: ${rok}`,
   // GEM pop-ups (D3): owner verbatim from GEM, names not translated.
   'gem.nazwa_wg': 'name as in GEM',
+  'gem.nazwy_wg': 'names as in GEM',
+  'pv.rodzaj': 'solar farm (operating)',
+  'pv.moc.MWp/dc': (moc) => `capacity: ${moc}\u00a0MWp (panel capacity)`,
+  'pv.moc.MWac': (moc) => `capacity: ${moc}\u00a0MWac (capacity delivered to the grid)`,
+  'pv.moc.unknown': (moc) => `capacity: ${moc}\u00a0MW (GEM does not say whether MWp or MWac)`,
+  'pv.te_same_wspolrzedne': 'the same coordinates in GEM',
+  'pv.pytajnik_aria': 'Why is the total capacity of solar farms approximate?',
+  'pv.niepewnosc': (farmy, mwp, mwac, nieznane) =>
+    `The total is approximate because it mixes different measures: panel capacity (MWp) and capacity delivered to the grid (MWac). Of the ${farmy} farms of 10\u00a0MW and above, GEM gives MWp for ${mwp}, MWac for ${mwac}, and for ${nieznane} it does not state the type. Rooftop panels are not included.`,
   'gem.wlasciciel': (nazwa) => `owner: ${nazwa}`,
   'gem.wlasciciele': 'owners:',
   'gem.wlasciciel_brak': 'owner: not given in GEM',
@@ -788,6 +801,13 @@ export default {
     'Only onshore wind farms of 10 MW and above – smaller farms and single turbines are not shown.',
   'stopka.ladowe_znaczki':
     'Filled dot: operating; ring with a dot: under construction; planned farms are not shown. About half of the locations are approximate.',
+  // Data ręczna – źródło i data sprawdzenia: ZRODLA.md → „Farmy fotowoltaiczne od 10 MW”; zmieniać razem z wpisem i w obu słownikach (test PL = EN: scripts/testy-daty-stopki.mjs).
+  'stopka.pv':
+    'Solar farms: Global Energy Monitor (GEM), <a href="https://globalenergymonitor.org/projects/global-integrated-power-tracker/" target="_blank" rel="noopener">Global Integrated Power Tracker</a>, September 2026 release (solar data from the Global Solar Power Tracker, February 2026), <a href="https://creativecommons.org/licenses/by/4.0/deed.en" target="_blank" rel="noopener">CC BY 4.0</a>, modified (extract).',
+  'stopka.pv_tylko':
+    'Only operating solar farms of 10\u00a0MW and above – smaller farms and rooftop panels are not shown.',
+  'stopka.pv_znaczki':
+    'The location of 78 of the 98 farms is approximate. The total capacity mixes panel capacity (MWp) and capacity delivered to the grid (MWac).',
   'stopka.elektrownie':
     'Power plants (squares, circles, diamonds): the same GEM extract, CC BY 4.0, modified (units summed per power plant); operating only.',
   'stopka.progi':

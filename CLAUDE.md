@@ -42,7 +42,7 @@ Następne w kolejce: operatorzy OSD – F2.2 Energa (w toku), potem Stoen (decyz
 W tle (nie blokują celu): Otwarte punkty Robota OSIRIS: patrz BEZPIECZENSTWO.md → Do zrobienia.
 
 Robimy tylko to, bez czego cel nie zostanie osiągnięty.
-Nie robimy teraz: innych animacji, nowych warstw danych na mapie i wersji na telefon (to później).
+Nie robimy teraz: innych animacji, nowych warstw danych na mapie i wersji na telefon (to później). Wyjątek (decyzja Ani 2.01.2027): farmy fotowoltaiczne od 10 MW z GEM (etap F1) – tylko działające, bez obrysów z OSM.
 Zanim zaproponujesz cokolwiek, sprawdź: czy bez tego cel zostanie osiągnięty? Jeśli tak — nie proponuj, dopisz najwyżej jedną linię do listy „Do zrobienia” w BEZPIECZENSTWO.md.
 
 ## Cel

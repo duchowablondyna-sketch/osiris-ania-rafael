@@ -13,6 +13,7 @@ const NAZWY = [
   ['linie', 'leg.linie'],
   ['morskie', 'leg.morskie'],
   ['ladowe', 'leg.ladowe'],
+  ['pv', 'leg.pv'],
   ['wegiel', 'mapa.brak_elektrownie'],
   ['gaz', 'mapa.brak_elektrownie'],
   ['woda', 'mapa.brak_elektrownie'],

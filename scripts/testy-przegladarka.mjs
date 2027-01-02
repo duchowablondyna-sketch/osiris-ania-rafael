@@ -832,11 +832,11 @@ async function sprawdzKalendarz(przegladarka, sciezka, viewport) {
 
 // ── D1: puste stany (decyzje Ani 10.12.2026: komunikat na dole – M2, pola szare – P2, Karta bez „⚠” przy starych danych – Z2) ──
 // Brak danych mapy: odcinamy pliki linii i GEM (404). Sprawdzamy komunikat (role="status", tekst ze słownika, ✕ zamyka,
-// na telefonie pole dotyku ✕ ≥ 44 × 44 px, nie nachodzi na Kartę Polski), 6 zablokowanych i odznaczonych pól z dopiskiem
+// na telefonie pole dotyku ✕ ≥ 44 × 44 px, nie nachodzi na Kartę Polski), 7 zablokowanych i odznaczonych pól z dopiskiem
 // widocznym przy zwiniętej legendzie (tryb spokojny) i brak przewijania w bok. Sprawdzenie odwrotne: pliki są –
 // nie ma komunikatu ani zablokowanych pól. Stare dane Karty: próbka PSE z 20.11.2026 (zawsze „ponad 6 h”) – bez „⚠”.
-const BRAK_PLIKI = new Set(['/data/linie-nn.geojson', '/data/zrodla-gem.geojson']);
-const BRAK_POLA = ['linie', 'ladowe', 'wegiel', 'gaz', 'woda', 'pompowa'];
+const BRAK_PLIKI = new Set(['/data/linie-nn.geojson', '/data/zrodla-gem.geojson', '/data/farmy-pv.geojson']);
+const BRAK_POLA = ['linie', 'ladowe', 'pv', 'wegiel', 'gaz', 'woda', 'pompowa'];
 const BRAK_WIDOKI = [
   { width: 1440, height: 900 },
   { width: 1024, height: 768 },
@@ -890,7 +890,7 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
     if (tryb === 'brak') {
       await komunikat.waitFor({ state: 'visible', timeout: 15_000 });
       if ((await komunikat.getAttribute('role')) !== 'status') bledy.push('komunikat bez role="status"');
-      const nazwy = ['leg.linie', 'leg.ladowe', 'mapa.brak_elektrownie'].map((k) => malaLitera(slownik[k], lokal));
+      const nazwy = ['leg.linie', 'leg.ladowe', 'leg.pv', 'mapa.brak_elektrownie'].map((k) => malaLitera(slownik[k], lokal));
       const oczekiwany = slownik['mapa.brak'](nazwy.join(', '));
       const tekst = (await strona.locator('#mapa-brak-tekst').textContent()).trim();
       if (tekst !== oczekiwany) bledy.push(`tekst komunikatu: „${tekst}” (oczekiwany „${oczekiwany}”)`);
@@ -933,7 +933,7 @@ async function sprawdzPusteStany(przegladarka, sciezka, viewport, { tryb }) {
       await strona.locator('#mapa-brak-zamknij').click();
       if (await komunikat.isVisible()) bledy.push('✕ nie zamyka komunikatu');
       // Dopisek „brak danych” przy polach warstw (D6.1: dawniej w legendzie) – widoczny po otwarciu pytania:
-      // 5 pól w „Skąd jest prąd?” (lądowe, węgiel, gaz, woda, pompowa), linie w „Gdzie się podłączyć?”.
+      // 6 pól w „Skąd jest prąd?” (lądowe, fotowoltaiczne, węgiel, gaz, woda, pompowa), linie w „Gdzie się podłączyć?”.
       const widoczneDopiski = () =>
         strona.locator('#panel .warstwa__brak').evaluateAll((el) => el.filter((e) => e.offsetParent !== null && e.textContent.trim()).length);
       let widoczne = 0;
@@ -1074,6 +1074,97 @@ async function sprawdzOkienkoGem(przegladarka, sciezka) {
   } finally {
     await kontekst.close();
   }
+}
+
+// ── F1: farmy fotowoltaiczne (decyzje Ani 2.01.2027) – pole i „?” w „Skąd”, okienko jednej farmy i grupy ──
+// Punkt z danych (jak przy Bełchatowie); gdy na nim leży inny znaczek – próby tuż obok, do 12 px.
+const PV_WIDOKI = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
+const PV_GRUPA = 'Kotuń Pilski solar project I';
+const PV_JEDNA = 'Zamość solar farm'; // daleko od innych znaczków (najbliższy: 34,6 km)
+async function sprawdzPv(przegladarka, sciezka, viewport) {
+  const bledy = [];
+  const slownik = sciezka.startsWith('/en/') ? en : pl;
+  const telefon = viewport.width <= 640;
+  const kontekst = await przegladarka.newContext({ viewport, reducedMotion: 'reduce', hasTouch: telefon });
+  await kontekst.route('**/*', (trasa) => {
+    const adres = new URL(trasa.request().url());
+    if (adres.origin !== BAZA) return trasa.abort('blockedbyclient');
+    if (BEZ_PSE.has(adres.pathname)) return trasa.fulfill({ status: 404, contentType: 'text/plain', body: 'brak (test bez PSE)' });
+    return trasa.continue();
+  });
+  const strona = await kontekst.newPage();
+  strona.on('pageerror', (blad) => bledy.push(`błąd JS: ${blad.message}`));
+  const dotknij = (x, y) => (telefon ? strona.touchscreen.tap(x, y) : strona.mouse.click(x, y));
+  const okienko = () =>
+    strona.evaluate(() => {
+      const okno = document.querySelector('.okienko.okienko--przypiete');
+      if (!okno) return null;
+      const r = okno.getBoundingClientRect();
+      return {
+        tekst: okno.textContent,
+        pozycje: okno.querySelectorAll('.okienko-gem__lista li').length,
+        linki: [...okno.querySelectorAll('a.okienko-gem__wiki')].map((a) => ({ href: a.href, rel: a.rel, h: a.getBoundingClientRect().height })),
+        miesciSie: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+      };
+    });
+  async function otworz(nazwa) {
+    const p = await strona.evaluate(async (n) => {
+      const geo = await (await fetch('/data/farmy-pv.geojson')).json();
+      return window.__sourceTest.punktNaEkranie(...geo.features.find((f) => f.properties.nazwa === n).geometry.coordinates);
+    }, nazwa);
+    for (const [dx, dy] of [[0, 0], ...[4, 8, 12].flatMap((d) => [[0, d], [0, -d], [d, 0], [-d, 0]])]) {
+      await strona.keyboard.press('Escape');
+      await dotknij(p.x + dx, p.y + dy);
+      await strona.waitForTimeout(700); // dłużej niż podwójne dotknięcie – ono przybliża mapę
+      const o = await okienko();
+      if (o?.tekst.includes(nazwa)) return o;
+    }
+    bledy.push(`nie otwarto okienka „${nazwa}” w (${Math.round(p.x)}, ${Math.round(p.y)})`);
+    return null;
+  }
+  const sprawdz = (o, nazwa, teksty, pozycje, linki) => {
+    for (const w of [...teksty, slownik['elektrownia.moc_zainstalowana']]) if (!o.tekst.includes(w)) bledy.push(`${nazwa}: brak „${w}”`);
+    if (o.tekst.includes(slownik['gem.sekcja.czyje'])) bledy.push(`${nazwa}: jest sekcja właściciela`);
+    if (o.pozycje !== pozycje || o.linki.length !== linki) bledy.push(`${nazwa}: pozycji ${o.pozycje}, linków ${o.linki.length} (oczekiwane ${pozycje} i ${linki})`);
+    if (o.linki.some((a) => !a.href.startsWith('https://www.gem.wiki/') || a.rel !== 'noopener noreferrer')) bledy.push(`${nazwa}: zły link GEM.wiki`);
+    if (telefon && pozycje && o.linki.some((a) => a.h < 44)) bledy.push(`${nazwa}: link niższy niż 44 px`);
+    if (!o.miesciSie) bledy.push(`${nazwa}: okienko wychodzi poza ekran`);
+  };
+  try {
+    await strona.goto(`${BAZA}${sciezka}?test=1`, { waitUntil: 'networkidle' });
+    await strona.waitForFunction(() => window.__sourceTest?.widocznoscWarstwy('farmy-pv') === 'visible', null, { timeout: 15_000 });
+    await strona.waitForTimeout(2500);
+    const jedna = await otworz(PV_JEDNA);
+    if (jedna) sprawdz(jedna, PV_JEDNA, [slownik['pv.moc.MWp/dc']('135'), slownik['lokalizacja.dokladna']], 0, 1);
+    const grupa = await otworz(PV_GRUPA);
+    if (grupa) sprawdz(grupa, PV_GRUPA, [slownik['pv.te_same_wspolrzedne'], slownik['pv.moc.unknown']('10'), slownik['lokalizacja.przyblizona']], 5, 5);
+    await strona.keyboard.press('Escape');
+
+    await otworzPytanie(strona, 'skad');
+    const licznik = (await strona.locator('.legenda__licznik[data-licznik="pv"]').textContent()).trim();
+    const oczekiwany = sciezka.startsWith('/en/') ? slownik['licznik.pv']('98 farms', '2.7\u00a0GW', '8.9\u00a0GW') : slownik['licznik.pv']('98 farm', '2,7\u00a0GW', '8,9\u00a0GW');
+    if (licznik !== oczekiwany) bledy.push(`licznik: „${licznik}”`);
+    const pole = strona.locator('input[data-warstwa="pv"]');
+    const pytajnik = strona.locator('#pv-pytajnik');
+    if (!(await pole.isChecked())) bledy.push('pole PV nie jest zaznaczone na starcie');
+    await pytajnik.scrollIntoViewIfNeeded();
+    await (telefon ? pytajnik.tap() : pytajnik.click());
+    const o = await okienko();
+    if (!o?.tekst.includes(slownik['pv.niepewnosc'](98, 16, 2, 80))) bledy.push('„?” nie otwiera wyjaśnienia sumy mocy');
+    if (!(await pole.isChecked())) bledy.push('„?” przełączył warstwę');
+    await strona.locator('.okienko__zamknij').click();
+    await pole.click();
+    if ((await strona.evaluate(() => window.__sourceTest.widocznoscWarstwy('farmy-pv'))) !== 'none') bledy.push('pole nie wyłącza warstwy');
+    if (await strona.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) bledy.push('przewijanie w bok');
+  } catch (blad) {
+    bledy.push(`błąd testu: ${blad.message.split('\n')[0]}`);
+  } finally {
+    await kontekst.close();
+  }
+  return { bledy };
 }
 
 // ── D6.1a: menu „4 pytania” i jeden panel (decyzje Ani 10.12.2026) ──
@@ -1740,7 +1831,7 @@ try {
   }
   for (const sciezka of ['/mapa/', '/en/map/']) {
     const przebiegi = [
-      ...BRAK_WIDOKI.map((v) => [v, 'brak', 'brak linii i GEM → komunikat, ✕, 6 pól z dopiskiem']),
+      ...BRAK_WIDOKI.map((v) => [v, 'brak', 'brak linii i GEM → komunikat, ✕, 7 pól z dopiskiem']),
       ...STARE_WIDOKI.map((v) => [v, 'jest', 'dane są → bez komunikatu i zablokowanych pól']),
       ...STARE_WIDOKI.map((v) => [v, 'stare', 'stare dane Karty → bez „⚠”']),
     ];
@@ -1777,6 +1868,14 @@ try {
     console.log(`${bledy.length ? '✗' : '✓'} okienko  ${sciezka} 1440×900  (${gdzie}; właściciel, lata, GEM.wiki, 320 px)`);
     for (const b of bledy) console.log(`    ${b}`);
     if (bledy.length) czerwone++;
+  }
+  for (const sciezka of ['/mapa/', '/en/map/']) {
+    for (const viewport of PV_WIDOKI) {
+      const { bledy } = await sprawdzPv(przegladarka, sciezka, viewport);
+      console.log(`${bledy.length ? '✗' : '✓'} farmy PV ${sciezka} ${viewport.width}×${viewport.height}  (jedna farma, grupa 5 farm, licznik, „?”, pole warstwy)`);
+      for (const b of bledy) console.log(`    ${b}`);
+      if (bledy.length) czerwone++;
+    }
   }
   for (const [sciezka, viewport] of ATOM_PRZEBIEGI) {
     const { bledy } = await sprawdzAtom(przegladarka, sciezka, viewport);

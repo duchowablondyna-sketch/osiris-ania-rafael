@@ -91,6 +91,10 @@
             <li><label><input type="checkbox" data-warstwa="ladowe" checked />
               <svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="4" fill="#4ade80" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="#05070d" stroke="#4ade80" stroke-width="2" /><circle cx="18" cy="8" r="1.5" fill="#4ade80" /></svg>
               <span><strong>{{leg.ladowe}}</strong> <span class="legenda__licznik" data-licznik="ladowe">{{wspolne.wczytywanie}}</span></span></label></li>
+            <li class="warstwa-pv"><label><input type="checkbox" data-warstwa="pv" checked />
+              <svg class="znak znak--pv" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><polygon points="12,1.5 19,14 5,14" /></svg>
+              <span><strong>{{leg.pv}}</strong> <span class="legenda__licznik" data-licznik="pv">{{wspolne.wczytywanie}}</span></span></label>
+              <button type="button" class="karta__moc-pytajnik" id="pv-pytajnik" aria-haspopup="dialog" aria-label="{{pv.pytajnik_aria}}" hidden>?</button></li>
             <li><label><input type="checkbox" data-warstwa="morskie" checked />
               <svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="5" fill="#5cc8ff" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="none" stroke="#5cc8ff" stroke-width="2" /></svg>
               <span><strong>{{leg.morskie}}</strong> <span class="legenda__licznik" data-licznik="morskie">{{wspolne.wczytywanie}}</span></span></label></li>
@@ -357,6 +361,9 @@
                 <span><strong>{{leg.morskie}}</strong> <span class="legenda__opis">{{leg.morskie_opis}} <span id="morskie-duplikaty"></span></span></span></li>
               <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="7" cy="8" r="4" fill="#4ade80" stroke="#05070d" stroke-width="1.5" /><circle cx="18" cy="8" r="4.5" fill="#05070d" stroke="#4ade80" stroke-width="2" /><circle cx="18" cy="8" r="1.5" fill="#4ade80" /></svg>
                 <span><strong>{{leg.ladowe}}</strong> <span class="legenda__opis">{{leg.ladowe_opis}}</span></span></li>
+              <!-- Jedno źródło wyjaśnienia: ten sam tekst (#pv-niepewnosc) pokazuje okienko C po kliknięciu „?” w „Skąd” (src/farmy-pv.js). -->
+              <li><svg class="znak znak--pv" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><polygon points="12,1.5 19,14 5,14" /></svg>
+                <span><strong>{{leg.pv}}</strong> <span class="legenda__opis">{{leg.pv_opis}} <span id="pv-niepewnosc"></span></span></span></li>
               <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect x="6" y="2" width="12" height="12" style="fill: var(--kolor-wegiel)" stroke="#05070d" stroke-width="1.5" /></svg>
                 <span><strong>{{leg.wegiel}}</strong> <span class="legenda__opis">{{leg.kwadrat}}</span></span></li>
               <li><svg class="znak" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect x="6" y="2" width="12" height="12" style="fill: var(--kolor-gaz)" stroke="#05070d" stroke-width="1.5" /></svg>

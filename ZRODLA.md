@@ -440,7 +440,7 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 - **Dane wiatrowe są starsze niż wydanie:** według arkusza About wydanie z września 2026 zawiera dane wiatrowe z **Global Wind Power Tracker z lutego 2026** („The second update in February 2026 incorporated the latest release of the Global Solar Plant Tracker and Global Wind Plant Tracker”).
 - **Surowy plik nie jest w repo** (`.gitignore`: `*.xlsx`, `Global Integrated Power*`). Wyciąg robi jednorazowo `scripts/wyciag-gem.py` (Python bez dodatkowych pakietów), wynik: `public/data/zrodla-gem.geojson` – 699 punktów (jeden punkt = jedna faza/blok), pola: typ, technologia, nazwa, faza, moc, status, rok uruchomienia, dokładność lokalizacji, identyfikatory GEM, link GEM.wiki, właściciel (od 10.12.2026).
 - **Wykluczenia:**
-  - fotowoltaika (typ „utility-scale solar”, 4778 wierszy dla Polski) – cała;
+  - fotowoltaika (typ „utility-scale solar”, 4778 wierszy dla Polski) – cała (od 2.01.2027 działające farmy od 10 MW są w osobnym pliku – wpis „Farmy fotowoltaiczne od 10 MW” niżej);
   - wiersze z oznaczeniem TransitionZero („TZ:” w kolumnie „Other IDs (unit/phase)”; arkusz About nazywa je „TZ ID”) – wg About pochodzą z TransitionZero Solar Asset Mapper na licencji **CC BY-NC 4.0**. Dla Polski: 2 wiersze, oba fotowoltaika. Skrypt wyklucza je dla każdego typu i wypisuje ich liczbę.
 - **Próg:** GEM obejmuje farmy wiatrowe **≥10 MW** („≥1MW data are provided for some countries when the data were readily available” – dla Polski najmniejsza działająca ma dokładnie 10 MW). **Kropki na mapie to tylko duże farmy** – mniejsze farmy i pojedyncze turbiny nie są pokazane.
 - **Na mapie:** tylko wiatr lądowy (`Onshore`) o statusie „operating” (pełna zielona kropka, 260 wierszy, 233 lokalizacje) i „construction” (pierścień z kropką, 7 wierszy, 313 MW). Nie pokazujemy: planowanych (pre-construction, announced), wstrzymanych ani anulowanych. Farmy morskie z GEM (28 wierszy) nie są pokazywane – morskie są z EMODnet.
@@ -482,6 +482,19 @@ Metoda dla paliw kopalnych: 820 g/kWh (IPCC, węgiel) × (wskaźnik KOBiZE paliw
 
   Możliwe przyczyny różnic (niezmierzone): progi GEM (węgiel od 30 MW, gaz od 20 MW w UE, woda od 30 MW – mniejsze bloki poza danymi); różne daty (PSE: 31.12.2025, GEM: marzec–sierpień 2026 – bloki wyłączone lub oddane w tym czasie); różne definicje (PSE dzieli na elektrownie zawodowe i „wiatrowe i inne odnawialne”, GEM ma też elektrownie przemysłowe; GEM „oil/gas” obejmuje gaz koksowniczy i olej); bloki przestawione na biomasę są w GEM jako bioenergia; PSE podaje wartości brutto. Węgiel brunatny w GEM o 2% więcej niż w PSE – niewyjaśnione.
   - Liczby porównania są tylko tutaj – na stronie ich nie ma (na stronie tylko moc poszczególnych elektrowni z GEM).
+
+### Farmy fotowoltaiczne od 10 MW (etap F1, od 2.01.2027)
+
+- **Co:** ten sam plik GEM („Global Integrated Power September 2026 V2.xlsx”, arkusz „Power facilities”), typ „utility-scale solar”, tylko Polska, status „operating”, od 10 MW (decyzje Ani 2.01.2027). Wyciąg: `scripts/wyciag-pv.py` → `public/data/farmy-pv.geojson` (pola: nazwa, moc, rodzaj mocy, rok, dokładność lokalizacji, identyfikatory, link GEM.wiki). Kod: `src/farmy-pv.js`, test: `scripts/testy-pv.mjs`.
+- **Atrybucja i licencja:** jak wyżej – „Global Energy Monitor, Global Integrated Power Tracker, September 2026 release.”, CC BY 4.0, zmodyfikowane (wyciąg). 2 wiersze TransitionZero („TZ:”, CC BY-NC 4.0) wykluczone.
+- **Data danych o słońcu:** luty 2026 – arkusz About, tabela progów: „Utility-scale solar | 46054” (46054 = luty 2026).
+- **Próg GEM (About, dosłownie):** „≥1MW for operating projects; announced, pre-construction, construction, and shelved projects with capacities greater than 20 MW.”
+- **Liczby (2.01.2027):** działające w GEM (od 1 MW): **4742 farmy, 8 896,6 MW**; od 10 MW, na mapie: **98 farm, 2 690,5 MW** (ok. 30% mocy). Wszystkie statusy bez „TZ:”: 4776 wierszy, 11 835,0 MW.
+- **Rodzaj mocy (kolumna „Capacity rating (solar only)”):** z 98 farm 16 w MWp/dc, 2 w MWac, 80 „unknown”. About: „Capacity may be reported as the DC / peak value the arrays could provide or as the AC value of what will be tied into the grid. This is often not specified”. Suma łączy więc różne miary – na stronie „?” przy liczniku i zdanie w stopce.
+- **Lokalizacja:** 78 z 98 „approximate”, 20 „exact”. 26 farm stoi w 10 grupach o identycznych współrzędnych (razem 82 miejsca) – jeden znaczek, w okienku lista z dopiskiem „te same współrzędne w GEM”. Czy to części jednej farmy – GEM nie podaje. Obrysów z OpenStreetMap nie używamy (osobny krok później).
+- **Czego nie pokazujemy:** właściciela (decyzja Ani 2.01.2027), mniejszych farm, planowanych i w budowie, paneli na dachach (liczba prosumentów to osobna informacja – wpis „Moc paneli fotowoltaicznych prosumentów”; nie sumujemy).
+- **Data sprawdzenia:** 2.01.2027
+- **Poziom weryfikacji:** 1
 
 ## OpenStreetMap: linie najwyższych napięć 220/400 kV
 <!-- zrodlo: osm-linie-nn -->
